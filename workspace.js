@@ -12,11 +12,18 @@ import { quests } from "./course/csa-quests/index.js";
 import { starters } from "./course/csa-quests/starters.js";
 import { startPair, swapPair, endPair, watchPair, roleOf, partner } from "./pairs.js";
 import { percolation } from "./course/percolation-work.js";
+import { queues } from "./course/queues-work.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-const TASKS = { crawler: { course: "csa", title: "Quests" }, percolation: { course: "dsa", title: "Project 6. Percolation" } };
-export const PROJECT_WORK = { 6: percolation };
+export const PROJECT_WORK = { 6: percolation, 7: queues };
+const projectOf = (task) => Object.values(PROJECT_WORK).find((p) => p.task === task);
+const TASKS = { crawler: { course: "csa", title: "Quests" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])) };
+// A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
+const openGates = (proj, work) => proj.gates.filter((g) => work?.passes?.[g.test]);
+// Which project the teacher's pages show, for each course.
+const picked = (course) => { const l = Object.keys(TASKS).filter((t) => TASKS[t].course === course); let t = ""; try { t = sessionStorage.getItem("work-task-" + course); } catch (e) {} return l.includes(t) ? t : l[0]; };
+const pick = (course, t) => { try { sessionStorage.setItem("work-task-" + course, t); } catch (e) {} };
 // Quests 41 and 42 need the game's log and a debugger, so for now they stay in VS Code.
 export const inEditor = (q) => q.n <= 40;
 const clock = (ms) => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min${m < 5 && s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`; };
@@ -74,7 +81,7 @@ export async function leave() { if (!live) return; const l = live; live = null; 
 /** id: "q18" for a quest, "percolation" for the project. */
 export async function renderWork(view, id, ctx) {
   await leave();
-  const q = /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : Object.values(PROJECT_WORK).find((p) => p.task === id);
+  const q = /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
   if ((!q && !proj) || (q && !inEditor(q))) { location.hash = "home"; return; }
   const task = q ? "crawler" : proj.task, sid = ctx.sid(), wid = ctx.backend.workId(sid, task), start = q ? starters : proj.starters;
   view.innerHTML = '<p class="muted">Opening your work...</p>';
@@ -88,10 +95,11 @@ export async function renderWork(view, id, ctx) {
     }
   } catch (e) { view.innerHTML = '<section class="panel"><h1>Your work did not load</h1><p>Check the connection, then reload the page. Nothing was lost.</p></section>'; return; }
   const fresh = !work;
-  work = { sid, task, files: {}, pass: "", runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
+  work = { sid, task, files: {}, passes: {}, runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
   const text = (f) => work.files[f] ?? start[f] ?? "";
   const names = () => (q ? [...questFiles(q), ...(q.n === 26 ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
-  const shut = (f) => !!proj && !work.pass && f !== proj.tests;
+  const gateOf = (f) => proj?.gates.find((g) => g.test + ".java" === f), isOpen = (g) => !!work.passes[g.test], allOpen = () => proj.gates.every(isOpen);
+  const shut = (f) => !!proj && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
   const watching = role === "navigator" || role === "wait", other = pair ? pair.names[partner(pair, sid)] || "your partner" : "";
   let follow = true, seq = 0, pushing = null, ran = 0, stops = [];
   let file = names()[0], ed = null, events = [], dirty = false, last = Date.now(), typing = 0, toldAway = 0, awayAt = 0, running = false;
@@ -117,13 +125,13 @@ export async function renderWork(view, id, ctx) {
       <h2>Hints</h2>${q.start.map((h, k) => `<details${k ? " hidden" : ""}><summary>Hint ${k + 1}</summary><div>${md(h)}</div></details>`).join("")}
       <h2>Challenge · ${esc(q.challenge.title)}</h2><p class="small muted">Extra. Not graded.</p>${md(q.challenge.body)}`;
     else el.innerHTML = `<p class="small"><a href="#projects">All projects</a> · <a href="#project-${proj.n}">Project page</a></p><h1>Project ${proj.n} · ${esc(proj.title)}</h1>
-      <ol class="wk-stages"><li class="${work.pass ? "done" : "now"}">Write tests</li><li class="${work.pass ? (work.best >= 100 ? "done" : "now") : ""}">Write the project</li><li class="${work.best >= 100 ? "done" : ""}">Pass the hidden tests</li></ol>
-      ${md(work.pass ? proj.building : proj.testing)}<h2>Percolation</h2>${md(proj.read)}`;
+      <ol class="wk-stages">${proj.gates.map((g) => { const many = proj.gates.length > 1, o = isOpen(g), next = !o && g === proj.gates.find((x) => !isOpen(x)); return `<li class="${o ? "done" : next ? "now" : ""}">${many ? `Tests for ${g.cls}` : "Write tests"}</li><li class="${o ? (work.best >= 100 ? "done" : "now") : ""}">${many ? g.opens.map((f) => f.replace(".java", "")).join(", ") : "Write the project"}</li>`; }).join("")}<li class="${work.best >= 100 ? "done" : ""}">Pass the hidden tests</li></ol>
+      ${proj.gates.filter((g, k, l) => isOpen(g) || g === l.find((x) => !isOpen(x))).sort((a, b) => isOpen(b) - isOpen(a) || (isOpen(a) ? proj.gates.indexOf(b) - proj.gates.indexOf(a) : 0)).map((g) => md(isOpen(g) ? g.building : g.testing)).join("<hr>")}<h2>What it promises</h2>${md(proj.read)}`;
     $$("details", el).forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; }));
   }
   function tabs() {
     $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (q?.n === 26 && !watching ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
-    $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; follow = false; tabs(); show(); ed.textarea.focus(); push(); if (watching) banner(); }));
+    $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; follow = false; tabs(); show(); bar(); ed.textarea.focus(); push(); if (watching) banner(); }));
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };
   }
   const guard = { clip: "", blocked: (kind, n) => blocked(kind, n) };
@@ -188,7 +196,7 @@ export async function renderWork(view, id, ctx) {
     const url = ctx.runner(); if (!url) return { error: "Running code is not turned on yet. Your work is saved." };
     const files = Object.fromEntries(q ? Object.entries(work.files).filter(([f, v]) => v !== start[f]) : names().filter((f) => !shut(f)).map((f) => [f, text(f)]));
     const token = await ctx.backend.token();
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, pass: work.pass, files, ...(mate ? { partner: partner(pair, sid) } : {}), ...extra }) });
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, ...(proj ? { passes: work.passes } : {}), files, ...(mate ? { partner: partner(pair, sid) } : {}), ...extra }) });
     return r.json();
   }
   async function run(action, label, extra) {
@@ -199,30 +207,32 @@ export async function renderWork(view, id, ctx) {
     if (r.compile) rec.compile = 1; if (r.score !== undefined) { rec.score = r.score; work.best = Math.max(work.best || 0, r.score); work.report = r.text; } if (r.caught !== undefined) rec.caught = r.caught;
     if (q && r.text) { const m = r.text.match(/points: (\d+) of (\d+)/); if (m && +action) { (work.quests ||= {})[action] = { got: +m[1], of: +m[2], t: Date.now() }; } }
     if (!r.error) { work.runs.push(rec); if (work.runs.length > 400) work.runs.shift(); }
-    const opened = r.pass && !work.pass; if (r.pass) work.pass = r.pass; dirty = true;
-    if (mate) { if (!r.error) mate.runs = [...(mate.runs || []), { ...rec, pair: 1 }].slice(-400); if (r.score !== undefined) { mate.best = Math.max(mate.best || 0, r.score); mate.report = r.text; } if (q && work.quests?.[action]) (mate.quests ||= {})[action] = work.quests[action]; if (r.partnerPass) mate.pass ||= r.partnerPass; const { pass, partnerPass, ...rest } = r; ctx.backend.saveLive(pair.id, "result", { r: JSON.stringify({ ...rest, opened }), label, at: Date.now() }).catch(() => {}); }
+    const opened = !!r.pass && !work.passes[r.test]; if (r.pass) work.passes[r.test] = r.pass; dirty = true;
+    if (mate) { if (!r.error) mate.runs = [...(mate.runs || []), { ...rec, pair: 1 }].slice(-400); if (r.score !== undefined) { mate.best = Math.max(mate.best || 0, r.score); mate.report = r.text; } if (q && work.quests?.[action]) (mate.quests ||= {})[action] = work.quests[action]; if (r.partnerPass) (mate.passes ||= {})[r.test] ||= r.partnerPass; const { pass, partnerPass, ...rest } = r; ctx.backend.saveLive(pair.id, "result", { r: JSON.stringify({ ...rest, opened }), label, at: Date.now() }).catch(() => {}); }
     flush();
     if (opened) { work.opened = Date.now(); flush(); read(); tabs(); }
+    if (proj && r.score >= 100) read();
     bar(); out.innerHTML = result(r, opened); out.scrollTop = 0; out.classList.toggle("bad", !r.ok); jumps(out);
-    $("#wkopen", out)?.addEventListener("click", () => { file = "Percolation.java"; tabs(); show(); ed.textarea.focus(); });
+    $("#wkopen", out)?.addEventListener("click", () => { file = gateOf(r.test + ".java").opens[0]; tabs(); show(); bar(); ed.textarea.focus(); });
     if (opened) $("#wkread").scrollTop = 0;
   }
   // "Monster.java:12: error" and "Percolation.java, line 19" jump to that line.
-  function jumps(el) { $$("[data-line]", el).forEach((b) => (b.onclick = () => { const f = names().find((x) => base(x) === b.dataset.file && !shut(x)); if (!f) return; if (f !== file) { file = f; tabs(); show(); } ed.mark(+b.dataset.line, "err"); ed.focusLine(+b.dataset.line); })); }
+  function jumps(el) { $$("[data-line]", el).forEach((b) => (b.onclick = () => { const f = names().find((x) => base(x) === b.dataset.file && !shut(x)); if (!f) return; if (f !== file) { file = f; tabs(); show(); bar(); } ed.mark(+b.dataset.line, "err"); ed.focusLine(+b.dataset.line); })); }
   const linked = (s) => esc(s).replace(/([A-Z]\w*\.java)(:|, line | line )(\d+)/g, '<button class="linkish" data-file="$1" data-line="$3">$1$2$3</button>');
   function result(r, opened) {
     if (r.error) return `<p><b>${esc(r.error)}</b></p>`;
     if (r.compile) return `<p><b>It does not compile, so nothing ran.</b> Fix the first error first.</p><pre>${linked(r.compile)}</pre>`;
     const rows = (r.tests || []).map((t) => `<li class="${t.ok ? "ok" : "no"}"><b>${t.ok ? "PASS" : "FAIL"}</b> ${esc(t.name)}${t.why ? `<br><span class="small">${linked(t.why)}</span>` : ""}</li>`).join("");
-    if (r.bugs) return `${opened || r.ok ? `<p class="big-ok"><b>Your tests are accepted.</b> They catch ${r.caught} of ${r.bugs.length} broken versions.</p>${opened ? '<button class="btn primary" id="wkopen">Open Percolation.java</button>' : ""}`
-        : !r.fair ? "<p><b>A test fails on a correct Percolation, so the test is wrong.</b> Draw its grid and work out the answer again. No broken versions count until every test passes here.</p>"
+    if (r.bugs) return `${opened || r.ok ? `<p class="big-ok"><b>Your tests are accepted.</b> They catch ${r.caught} of ${r.bugs.length} broken versions.</p>${opened ? `<button class="btn primary" id="wkopen">Open ${esc(gateOf(r.test + ".java").opens[0])}</button>` : ""}`
+        : !r.fair ? `<p><b>A test fails on a correct ${esc(r.test.replace(/Test$/, ""))}, so the test is wrong.</b> Draw it and work out the answer again. No broken versions count until every test passes here.</p>`
         : `<p><b>Not yet.</b> Your tests catch ${r.caught} of ${r.bugs.length} broken versions. You need ${r.need}${r.tests.length < r.needTests ? `, and at least ${r.needTests} tests. You have ${r.tests.length}` : ""}.</p>`}
-      <h3>Your tests on a correct Percolation</h3><ul class="wk-list">${rows || "<li>There are no tests yet.</li>"}</ul>
+      <h3>Your tests on a correct ${esc(r.test.replace(/Test$/, ""))}</h3><ul class="wk-list">${rows || "<li>There are no tests yet.</li>"}</ul>
       ${r.fair ? `<h3>Broken versions, by what is broken</h3><ul class="wk-list two">${r.bugs.map((b) => `<li class="${b.caught ? "ok" : "no"}"><b>${b.caught ? "CAUGHT" : "MISSED"}</b> ${esc(b.area)}</li>`).join("")}</ul>` : ""}`;
     if (r.tests) return `<p><b>${r.ok ? "Every test you wrote passes." : "Some of your tests fail."}</b></p><ul class="wk-list">${rows}</ul>${r.text ? `<h3>Printed</h3><pre>${esc(r.text)}</pre>` : ""}`;
     if (r.score !== undefined) return `<p class="${r.ok ? "big-ok" : ""}"><b>Hidden tests: ${r.score.toFixed(2)} of 100.</b>${work.best > r.score ? ` Your best is ${work.best.toFixed(2)}.` : ""}</p><pre>${linked(r.text)}</pre>`;
     return `<pre>${linked(r.text || "It printed nothing.").replace(/^( *)(PASS)/gm, '$1<b class="t-ok">$2</b>').replace(/^( *)(FAIL)/gm, '$1<b class="t-no">$2</b>')}</pre>`;
   }
+  let mainArgs = proj?.main.args || "", mainInput = proj?.main.inputs?.[0] || "";
   // ---- the navigator's side: the driver's code as it changes, and each result
   function banner(seen) {
     const el = $("#wkpair"); if (!el) return;
@@ -242,18 +252,18 @@ export async function renderWork(view, id, ctx) {
   }
   function shown(d) {
     if (d.at <= ran) return; ran = d.at; const out = $("#wkout"); if (!d.r) { out.innerHTML = `<p class="muted">${esc(d.label)}...</p>`; return; }
-    const r = JSON.parse(d.r); if (r.opened) { ctx.backend.loadWork(wid).then((w) => { if (w?.pass) work.pass = w.pass; else work.pass = "on"; read(); tabs(); bar(); }); }
+    const r = JSON.parse(d.r); if (r.opened) { ctx.backend.loadWork(wid).then((w) => { work.passes = { ...work.passes, [r.test]: "on", ...w?.passes }; read(); tabs(); bar(); }); }
     if (r.score !== undefined) work.best = Math.max(work.best || 0, r.score); out.innerHTML = result(r, false); out.scrollTop = 0; out.classList.toggle("bad", !r.ok); jumps(out);
   }
   function bar() {
-    const el = $("#wkbar"), d = running ? "disabled" : "";
+    const el = $("#wkbar"), d = running ? "disabled" : "", g = gateOf(file), gate = g && !isOpen(g) ? g : null;
     if (watching) { el.innerHTML = `<span class="small muted">${role === "wait" ? "" : `${esc(other)} runs the code. Results show below for both of you.`}</span>`; return; }
     el.innerHTML = q ? `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`
-      : !work.pass ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
-      : `<button class="btn primary" id="b1" ${d}>Run my tests</button><button class="btn" id="b2" ${d}>Submit</button><form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button><input name="args" size="8" value="200 100" aria-label="n and trials"></form>`;
-    $("#b1").onclick = () => (q ? run(String(q.n), "Checking Quest " + q.n) : work.pass ? run("run", "Running your tests") : run("tests", "Checking your tests"));
-    const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This takes about 15 seconds"));
-    const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); run("main", "Running main", { args: new FormData(m).get("args") }); };
+      : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
+      : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button><input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
+    $("#b1").onclick = () => (q ? run(String(q.n), "Checking Quest " + q.n) : gate ? run("tests", "Checking your tests", { test: gate.test }) : run("run", "Running your tests"));
+    const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This can take half a minute"));
+    const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); const v = new FormData(m); mainArgs = v.get("args"); mainInput = v.get("input") || ""; run("main", "Running main", { args: mainArgs, input: mainInput }); };
   }
   const me = { flush, blocked, stop() { me.pair(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
   me.pair = () => { clearTimeout(pushing); stops.forEach((s) => s()); };
@@ -283,14 +293,14 @@ export async function renderWork(view, id, ctx) {
 }
 
 // ---------------------------------------------------------------- the teacher's side
-const score = (w, task) => (!w ? "" : task === "crawler" ? Object.entries(w.quests || {}).map(([n, x]) => `Q${n} ${x.got}/${x.of}`).join(", ") : w.best !== undefined ? `Submitted: best ${w.best.toFixed(1)}` : w.pass ? "Writing the project" : "Writing tests");
+const score = (w, task) => (!w ? "" : task === "crawler" ? Object.entries(w.quests || {}).map(([n, x]) => `Q${n} ${x.got}/${x.of}`).join(", ") : w.best !== undefined ? `Submitted: best ${w.best.toFixed(1)}` : (() => { const p = projectOf(task), o = openGates(p, w), next = p.gates.find((g) => !o.includes(g)); return p.gates.length === 1 ? (o.length ? "Writing the project" : "Writing tests") : [...(next ? [`Writing tests for ${next.cls}`] : ["Everything is open"]), ...(next && o.length ? [`${o.map((g) => g.cls).join(", ")} open`] : [])].join(". "); })());
 export async function renderWorkList(view, ctx) {
   const tasks = Object.entries(TASKS).filter(([, t]) => t.course === ctx.course().id); if (!tasks.length) { location.hash = "teacher"; return; }
-  const [task, info] = tasks[0]; view.innerHTML = '<p class="muted">Loading the class...</p>';
-  const list = (await ctx.backend.listStudents(ctx.course().id)).sort(ctx.byLastName), [work, pairs] = await Promise.all([ctx.backend.loadWorkMany(list.map((s) => ctx.backend.workId(s.id, task))), ctx.backend.listPairs(ctx.course().id)]);
+  const task = picked(ctx.course().id), info = TASKS[task]; view.innerHTML = '<p class="muted">Loading the class...</p>';
+  const list = (await ctx.backend.listStudents(ctx.course().id)).sort(ctx.byLastName), [work, pairs] = await Promise.all([ctx.backend.loadWorkMany(list.map((s) => ctx.backend.workId(s.id, task))), ctx.backend.listPairs(ctx.course().id).then((l) => l.filter((p) => p.task === task))]);
   const nameOf = (s) => s.name || s.login || s.email || s.id, inPair = (id) => pairs.find((p) => p.sids.includes(id)), free = list.filter((s) => !inPair(s.id)), opts = (none) => `<option value="">${none}</option>` + free.map((s) => `<option value="${esc(s.id)}">${esc(nameOf(s))}</option>`).join("");
   const rows = list.map((s) => ({ s, w: work[ctx.backend.workId(s.id, task)] }));
-  view.innerHTML = `<section class="hero"><h1>Student work</h1><p class="muted">${esc(info.title)}. Open a student to play back how the code was written.</p></section>
+  view.innerHTML = `<section class="hero"><h1>Student work</h1><p class="muted">${esc(info.title)}. Open a student to play back how the code was written.</p>${tasks.length > 1 ? `<label>Project <select id="wktask">${tasks.map(([t, x]) => `<option value="${t}" ${t === task ? "selected" : ""}>${esc(x.title.replace("Project ", ""))}</option>`).join("")}</select></label>` : ""}</section>
     <section class="panel"><h2>Pairs</h2>
       ${pairs.length ? `<div class="tablewrap"><table class="ctable"><thead><tr><th>Driver, who types</th><th>Navigator, who watches</th><th></th></tr></thead><tbody>${pairs.map((p) => `<tr><td>${esc(p.names[p.driver])}</td><td>${esc(p.names[partner(p, p.driver)])}</td><td class="row"><button class="btn small" data-swap="${p.id}" ${p.status === "on" ? "" : "disabled"}>Swap</button><button class="btn small ghost" data-end="${p.id}">End</button></td></tr>`).join("")}</tbody></table></div>
       <div class="row"><button class="btn" id="swapall">Swap every pair</button><button class="btn ghost" id="endall">End every pair</button></div>` : '<p class="muted">No one is in a pair.</p>'}
@@ -300,35 +310,36 @@ export async function renderWorkList(view, ctx) {
     ${rows.map(({ s, w }) => `<tr><td><a href="#work-of-${encodeURIComponent(s.id)}">${esc(s.name || s.login || s.email)}</a></td><td>${w ? esc(score(w, task)) || "Started" : '<span class="muted">Not started</span>'}${inPair(s.id) ? `<br><span class="small muted">${inPair(s.id).driver === s.id ? "Driving" : "Navigating"} with ${esc(inPair(s.id).names[partner(inPair(s.id), s.id)])}</span>` : ""}</td><td>${w ? clock(w.ms || 0) : ""}</td><td>${w?.away?.length ? `${w.away.length} (${clock(w.away.reduce((t, a) => t + a.s, 0) * 1000)})` : ""}</td><td>${w?.blocked?.n || ""}</td><td>${w ? when(w.updated) : ""}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="row"><button class="btn" id="wkzip">Download everyone's code</button></div>
-    <p class="small muted">Times away and stopped pastes are reasons to look at the playback, not proof of anything. ${task === "percolation" ? "The download is ready for <code>grade.sh --all</code>." : ""}</p></section>`;
+    <p class="small muted">Times away and stopped pastes are reasons to look at the playback, not proof of anything. ${projectOf(task) ? "The download is ready for <code>grade.sh --all</code>." : ""}</p></section>`;
   const again = () => { if (location.hash === "#work-list") renderWorkList(view, ctx); }, say = (m) => { const el = $("#pairmsg"); if (el) el.textContent = m; };
   const act = async (label, f) => { $$("#pairform button, [data-swap], [data-end], #swapall, #endall").forEach((b) => (b.disabled = true)); say(label); try { await f(); again(); } catch (e) { console.error(e); const m = "That did not work: " + (e.message || e); await renderWorkList(view, ctx); say(m); } };
+  if ($("#wktask")) $("#wktask").onchange = (e) => { pick(ctx.course().id, e.target.value); renderWorkList(view, ctx); };
   $$("[data-swap]").forEach((b) => (b.onclick = () => act("Swapping...", () => swapPair(ctx.backend, pairs.find((p) => p.id === b.dataset.swap)))));
   $$("[data-end]").forEach((b) => (b.onclick = () => act("Ending the pair...", () => endPair(ctx.backend, pairs.find((p) => p.id === b.dataset.end)))));
   if ($("#swapall")) { $("#swapall").onclick = () => act("Swapping every pair...", async () => { for (const p of pairs) if (p.status === "on") await swapPair(ctx.backend, p); }); $("#endall").onclick = () => act("Ending every pair...", async () => { for (const p of pairs) await endPair(ctx.backend, p); }); }
   const pf = $("#pairform"); if (pf) pf.onsubmit = (e) => { e.preventDefault(); const d = new FormData(pf), driver = d.get("driver"), navigator = d.get("navigator"); if (driver === navigator) return say("Choose two different students."); const names = Object.fromEntries([driver, navigator].map((id) => [id, nameOf(list.find((s) => s.id === id))]));
-    act("Making the pair. This takes a few seconds...", () => startPair({ backend: ctx.backend, course: ctx.course().id, task, driver, navigator, from: d.get("from") === "navigator" ? navigator : driver, names, starts: task === "crawler" ? starters : Object.values(PROJECT_WORK).find((p) => p.task === task).starters, diff, grant: (sid) => askPass(ctx, task, sid) })); };
+    act("Making the pair. This takes a few seconds...", () => startPair({ backend: ctx.backend, course: ctx.course().id, task, driver, navigator, from: d.get("from") === "navigator" ? navigator : driver, names, starts: task === "crawler" ? starters : projectOf(task).starters, diff, grant: (sid) => askPass(ctx, task, sid) })); };
   $("#wkzip").onclick = () => { const files = {}; for (const { s, w } of rows) if (w) for (const [f, v] of Object.entries(w.files)) files[`${(s.name || s.id).replace(/[^\w.@ -]/g, "").trim().replace(/ /g, "_")}/${f}`] = v; download(`${task}.zip`, zip(files)); };
 }
-/** Asks the server for the pass that opens a project. Only a teacher's sign-in gets one this way. */
+/** Asks the server for the passes that open a project, one for each gate. Only a teacher's sign-in gets one this way. */
 async function askPass(ctx, task, sid) {
   const token = await ctx.backend.token(), r = await (await fetch(ctx.runner(), { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action: "grant", sid }) })).json();
-  if (!r.pass) throw new Error(r.error || "The server did not answer."); return r.pass;
+  if (!r.passes) throw new Error(r.error || "The server did not answer."); return r.passes;
 }
 /** One student: the code now, and a slider that goes through every change. */
 export async function renderWorkOf(view, sid, ctx) {
-  const task = Object.entries(TASKS).find(([, t]) => t.course === ctx.course().id)?.[0]; if (!task) { location.hash = "teacher"; return; }
+  const task = picked(ctx.course().id), proj = projectOf(task); if (!task) { location.hash = "teacher"; return; }
   const id = ctx.backend.workId(sid, task), [s, w, log] = await Promise.all([ctx.backend.findStudent({ email: sid }).then((x) => x || (sid.startsWith("gh-") ? ctx.backend.findStudent({ ghId: sid.slice(3) }) : null)), ctx.backend.loadWork(id), ctx.backend.loadLog(id)]);
   const name = s?.name || s?.login || sid;
-  if (!w) { view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1><p>Nothing has been written yet.</p>${task === "percolation" ? '<button class="btn" id="wkgrant">Open the project without tests</button>' : ""}</section>`; grant(); return; }
+  if (!w) { view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1><p>Nothing has been written yet for ${esc(TASKS[task].title)}.</p>${proj ? '<button class="btn" id="wkgrant">Open all of the project without tests</button>' : ""}</section>`; grant(); return; }
   const ev = log.flatMap((p) => { try { return JSON.parse(p.ev); } catch (e) { return []; } }), start = log[0]?.start ? JSON.parse(log[0].start) : {};
   // Bursts: long stretches with hardly a pause or a deletion read like copying. The page shows the numbers and leaves the judgment to the teacher.
   // Between "pair" marks, the code came from whoever was driving. Only their own typing counts in the numbers here.
   let by = sid; const typed = [], own = []; for (const e of ev) { if (e[2] === "driver" && !e[1]) by = e[3]; if (!e[1]) continue; typed.push(e); if (by === sid && !e[5]) own.push(e); }
   const added = own.reduce((t, e) => t + e[4].length, 0), removed = own.reduce((t, e) => t + e[3], 0);
   view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1>
-      <p>${esc(score(w, task)) || "Started"} · ${clock(w.ms || 0)} writing · ${added} characters typed, ${removed} taken out · ${w.runs?.length || 0} run${w.runs?.length === 1 ? "" : "s"} · away ${w.away?.length || 0} time${w.away?.length === 1 ? "" : "s"} · ${w.blocked?.n || 0} paste${w.blocked?.n === 1 ? "" : "s"} stopped</p>
-      ${task === "percolation" && !w.pass ? '<button class="btn small" id="wkgrant">Open the project without tests</button>' : ""}</section>
+      ${proj ? `<p class="small muted">${esc(TASKS[task].title)}</p>` : ""}<p>${esc(score(w, task)) || "Started"} · ${clock(w.ms || 0)} writing · ${added} characters typed, ${removed} taken out · ${w.runs?.length || 0} run${w.runs?.length === 1 ? "" : "s"} · away ${w.away?.length || 0} time${w.away?.length === 1 ? "" : "s"} · ${w.blocked?.n || 0} paste${w.blocked?.n === 1 ? "" : "s"} stopped</p>
+      ${proj && openGates(proj, w).length < proj.gates.length ? '<button class="btn small" id="wkgrant">Open all of the project without tests</button>' : ""}</section>
     ${w.kept?.length ? `<section class="panel"><h2>Before the pair</h2><p>${esc(name)} had different code in ${w.kept[w.kept.length - 1].files ? Object.keys(w.kept[w.kept.length - 1].files).map((f) => `<code>${esc(base(f))}</code>`).join(", ") : ""} before a pair began on ${when(w.kept[w.kept.length - 1].at)}. It is kept here.</p><details><summary>Read it</summary>${Object.entries(w.kept[w.kept.length - 1].files).map(([f, v]) => `<h3>${esc(base(f))}</h3><pre class="wk-show">${hl(v)}</pre>`).join("")}</details><div class="row" style="margin-top:10px"><button class="btn small" id="wkrestore">Put it back</button><span class="small muted" id="wkrestoremsg"></span></div></section>` : ""}
     <section class="panel"><h2>Playback</h2><div class="row"><button class="btn primary" id="pbplay">Play</button><label class="small">Speed <select id="pbspeed"><option value="20">20 times</option><option value="60" selected>60 times</option><option value="300">300 times</option></select></label><span class="small" id="pbat"></span></div>
       <input type="range" id="pb" min="0" max="${ev.length}" value="${ev.length}" aria-label="Change number"><p class="small" id="pbnote" role="status"></p><div class="wk-tabs" id="pbtabs"></div><pre class="wk-show" id="pbcode"></pre></section>
@@ -355,7 +366,7 @@ export async function renderWorkOf(view, sid, ctx) {
   };
   const ends = Object.entries(w.files).filter(([f, v]) => { seek(ev.length); return files[f] !== v; }).map(([f]) => base(f));
   if (ends.length) $("#pbnote").textContent = `The playback does not end at the saved code in ${ends.join(", ")}. A piece of the log is missing, or the file was changed some other way.`;
-  function grant() { const b = $("#wkgrant"); if (b) b.onclick = async () => { try { const pass = await askPass(ctx, task, sid); const { id: _, ...rest } = w || {}; await ctx.backend.saveWork(id, { sid, task, files: {}, runs: [], away: [], blocked: { n: 0 }, ms: 0, n: 0, started: Date.now(), ...rest, pass, opened: Date.now(), granted: true }); renderWorkOf(view, sid, ctx); } catch (e) { ctx.toast("That did not work: " + (e.message || e)); } }; }
+  function grant() { const b = $("#wkgrant"); if (b) b.onclick = async () => { try { const passes = await askPass(ctx, task, sid); const { id: _, ...rest } = w || {}; await ctx.backend.saveWork(id, { sid, task, files: {}, runs: [], away: [], blocked: { n: 0 }, ms: 0, n: 0, started: Date.now(), ...rest, passes, opened: Date.now(), granted: true }); renderWorkOf(view, sid, ctx); } catch (e) { ctx.toast("That did not work: " + (e.message || e)); } }; }
 }
 
 // ---------------------------------------------------------------- a plain .zip, nothing compressed

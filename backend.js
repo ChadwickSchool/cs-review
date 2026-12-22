@@ -13,7 +13,7 @@
 //   edits/{deck}:{item} { deck, item, fields, answer?, hidden?, by, ts }  a teacher's change to a question (see edits.js).
 //   assessments/{id} { courses, deck, name, date, topics, by, ts }  a quiz or test a teacher put on the calendar, with the
 //                    units ("u2") or topics ("2.3") it covers. Students see a countdown and a review set for it.
-//   work/{student}__{task} { sid, task, files, pass, runs, away, blocked, ms, ... }   code written in the editor (workspace.js)
+//   work/{student}__{task} { sid, task, files, passes, runs, away, blocked, ms, ... }   code written in the editor (workspace.js)
 //   work/{id}/log/{n}  { at, ev }   every change typed, added a piece at a time and never changed
 //   roster/, users/                      the layout before 11/1, read once to move it over.
 

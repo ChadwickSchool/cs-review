@@ -1,7 +1,7 @@
 // Project 6, Percolation, in the editor: what the student reads beside the code, and the files they start with.
 export const percolation = {
   task: "percolation", n: 6, title: "Percolation",
-  tests: "PercolationTest.java",
+  main: { file: "PercolationStats.java", args: "200 100", label: "n and trials" },
   read: `A grid of sites, n by n. Every site starts **blocked**. Water is poured on the top. It moves through **open** sites: up, down, left, and right, never corner to corner.
 
 - An open site is **full** if water reaches it from the top row.
@@ -18,7 +18,9 @@ export const percolation = {
 
 - Rows and columns count from **1**. The top left site is (1, 1).
 - A row or column that is not from 1 to n throws an \`IllegalArgumentException\`. So does \`new Percolation(n)\` when n is 0 or less.`,
-  testing: `**You write the tests first.** \`Percolation.java\` opens when they are good enough.
+  gates: [{
+    test: "PercolationTest", cls: "Percolation", opens: ["Percolation.java", "PercolationStats.java"],
+    testing: `**You write the tests first.** \`Percolation.java\` opens when they are good enough.
 
 Your tests run on a correct \`Percolation\`, where all of them must pass. Then they run on 14 broken ones. Your job is to catch at least 11, with at least 8 tests.
 
@@ -28,7 +30,7 @@ Your tests run on a correct \`Percolation\`, where all of them must pass. Then t
 4. Press **Check my tests**. The list shows which kinds of mistakes your tests catch, and which they miss.
 
 Give each test one idea and a name that says what it is. A test that opens every site and checks one thing catches very little.`,
-  building: `**Your tests are accepted. Now write the project.**
+    building: `**Your tests are accepted. Now write the project.**
 
 1. \`Percolation\`: use \`WeightedQuickUnionUF\` from \`algs4\`. No method except the constructor may loop over the grid.
 2. Press **Run my tests** as you go. You can add tests at any time.
@@ -44,6 +46,7 @@ Give each test one idea and a name that says what it is. A test that opens every
 | \`main\` | Takes n and trials, and prints three lines: \`mean = \`, \`stddev = \`, and \`95% confidence interval = [low, high]\`. |
 
 You may use only \`java.lang\`, and \`StdIn\`, \`StdOut\`, \`StdRandom\`, \`StdStats\`, and \`WeightedQuickUnionUF\` from \`algs4\`.`,
+}],
   starters: {
     "PercolationTest.java": `import static org.junit.Assert.*;
 

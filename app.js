@@ -280,7 +280,7 @@ function renderBar() {
   $("#bar").innerHTML = `<div class="bar-in">
     <a class="mark" href="#home"><span class="tile" aria-hidden="true"></span>${esc(site.name)}</a>
     ${coursePickers(mine)}
-    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && (r.startsWith("quest-") || r.startsWith("work-q"))) || (h === "projects" && (r.startsWith("project-") || r === "work-percolation")) || (h === "work-list" && r.startsWith("work-of-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
+    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && (r.startsWith("quest-") || r.startsWith("work-q"))) || (h === "projects" && (r.startsWith("project-") || (r.startsWith("work-") && !/^work-(q\d|list|of-)/.test(r)))) || (h === "work-list" && r.startsWith("work-of-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     ${user ? `<div class="who">${user.photo ? `<img src="${esc(user.photo)}" alt="">` : ""}<a href="#account" title="Your account">${esc(displayName())}</a><button class="btn ghost small" id="signout">Sign out</button></div>` : ""}
   </div>`;
   $("#signout")?.addEventListener("click", async () => { await backend.signOut(); location.hash = ""; });

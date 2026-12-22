@@ -9,7 +9,7 @@
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const roleOf = (p, sid) => (!p || p.status === "done" ? "solo" : p.status === "starting" ? "wait" : p.driver === sid ? "driver" : "navigator");
 export const partner = (p, sid) => p.sids.find((s) => s !== sid);
-const blank = (sid, task) => ({ sid, task, files: {}, pass: "", runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now() });
+const blank = (sid, task) => ({ sid, task, files: {}, passes: {}, runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now() });
 
 /** Starts a pair from one student's code. The other student's code is kept in their account, in `kept`, and in their playback. */
 export async function startPair({ backend, course, task, driver, navigator, from, names, starts, diff, grant }) {
@@ -20,7 +20,8 @@ export async function startPair({ backend, course, task, driver, navigator, from
     await wait(2500); // anyone with the editor open saves what they have first
     const docs = Object.fromEntries(await Promise.all(sids.map(async (s) => { const w = (await backend.loadWork(backend.workId(s, task))) || blank(s, task); delete w.id; return [s, w]; })));
     const src = docs[from], other = docs[partner(pair, from)], files = { ...src.files }, now = Date.now(), changed = {}, ev = [];
-    if (src.pass && !other.pass) other.pass = await grant(other.sid);
+    // Whatever is open for one is open for both. The server signs a pass for each student.
+    const need = Object.keys(src.passes || {}).filter((t) => !other.passes?.[t]); if (need.length) { const all = await grant(other.sid); other.passes = { ...other.passes, ...Object.fromEntries(need.map((t) => [t, all[t]])) }; }
     for (const f of new Set([...Object.keys(files), ...Object.keys(other.files)])) {
       const was = other.files[f] ?? starts[f] ?? "", will = files[f] ?? starts[f] ?? "";
       if (was !== will) { if (was !== (starts[f] ?? "")) changed[f] = was; ev.push([now, f, ...diff(was, will), 1]); }
