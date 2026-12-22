@@ -5,6 +5,7 @@ import { courses, courseById, coursesOf, loadDeck } from "./courses.js";
 import { snapshot, applyEdits, everyItem, editableFields, editId, originalOf, diffOf, pointsOf } from "./edits.js";
 import katex from "./vendor/katex.js";
 import { site } from "./site.js";
+import { renderProjectList, renderProject } from "./projects-ui.js";
 import { examModule } from "./exams.js";
 // The Quests tab (AP CSA, spring): the crawler quests, with a walkthrough video slot a teacher fills in.
 import { renderQuestList, renderQuest, renderSetup } from "./quests-ui.js";
@@ -225,6 +226,10 @@ function fmtTime(secs) {
 }
 // Videos are read once per visit to the Quests tab and kept; a teacher's save updates the copy.
 let videoCache = null;
+const projectApi = {
+  stats: (skill) => { const cards = deckState().cards, its = openItems(deck).filter((it) => it.skill === skill); return { total: its.length, seen: its.filter((it) => cards[it.id]?.n).length }; },
+  review: (skill) => { const s = deck.skills.find((x) => x.id === skill); startProject(skill, "Project " + s.name); },
+};
 const questApi = {
   get courseId() { return course.id; },
   isTeacher: () => isTeacher() && teacherCourses().includes(course),
@@ -260,14 +265,14 @@ function coursePickers(mine) {
 }
 function renderBar() {
   const r = location.hash.slice(1) || "home";
-  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ["review", "Review"], ["misses", "My misses"], ...(deck.mock ? [["mock", deck.mock.name]] : [])];
+  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ["review", "Review"], ["misses", "My misses"], ...(deck.mock ? [["mock", deck.mock.name]] : [])];
   if (isTeacher()) links.push(["teacher", "Class"]);
   if (canEdit()) links.push(["questions", "Questions"]);
   const mine = user && onRosterOrTeacher() ? myCourses() : [];
   $("#bar").innerHTML = `<div class="bar-in">
     <a class="mark" href="#home"><span class="tile" aria-hidden="true"></span>${esc(site.name)}</a>
     ${coursePickers(mine)}
-    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && r.startsWith("quest-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
+    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && r.startsWith("quest-")) || (h === "projects" && r.startsWith("project-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     ${user ? `<div class="who">${user.photo ? `<img src="${esc(user.photo)}" alt="">` : ""}<a href="#account" title="Your account">${esc(displayName())}</a><button class="btn ghost small" id="signout">Sign out</button></div>` : ""}
   </div>`;
   $("#signout")?.addEventListener("click", async () => { await backend.signOut(); location.hash = ""; });
@@ -304,7 +309,7 @@ function renderSignIn() {
         : `<button class="btn primary big" id="signin">${ghIcon} Sign in with GitHub</button>
         <p class="small muted">Use the GitHub account you made or gave in class. No GitHub account? Use your school email below.</p>`}
     </div>
-    <p class="small">AP CSA, first time here? Start with <a href="#setup">Setup day</a>.</p>
+    <p class="small">First time here? Start with <a href="#setup">Setup day</a>.</p>
     <form class="stack" id="pwform" autocomplete="on">
       <b>Or sign in with your school email</b>
       <label class="small muted" for="pwemail">School email</label>
@@ -446,6 +451,11 @@ function renderHome() {
       ${upcoming().slice(0, 3).map((a) => `<div class="assess"><div><b>${esc(a.name)}</b> <span class="small muted">· ${esc(dayLabel(a.date))} · ${deck.items.filter(covers(a)).length} questions on ${esc(coversText(a))}</span></div>
         <div class="row small"><button class="btn small" data-focus="a:${esc(a.id)}">Review for it</button>${(deck.forms || []).filter((f) => f.items.length && f.items.every(covers(a))).map((f) => `<button class="btn ghost small" data-startform="${esc(f.id)}" title="${esc(f.name)}">${esc(f.short || f.name)} quiz</button>`).join("")}</div></div>`).join("")}
     </div>
+    ${course.projects ? `<div class="panel mode">
+      <span class="eyebrow">Projects</span>
+      <p class="small muted">Twelve projects, from a search tree to data compression. Each page has the starting code, a path through the project, and hints.</p>
+      <div class="row"><a class="btn big" href="#projects">Open the projects</a></div>
+    </div>` : ""}
     ${course.quests ? `<div class="panel mode">
       <span class="eyebrow">Quests</span>
       <p class="small muted">Write the classes that run the dungeon crawler, one quest at a time, in VS Code on your own computer.</p>
@@ -875,6 +885,12 @@ function drillSkill(skill) {
 }
 // One CED topic (deck.guide): missed review questions first, then the topic's other review questions, then its questions
 // on practice forms dated before today, except the form just taken. Multiple choice only.
+// Review for one project: due and new questions on it, ten at a time.
+function startProject(skill, name) {
+  const s = buildSession(deck, deckState().cards, { skills: [skill], size: 10, longCap: 2 });
+  app.session = { queue: s.items.map((it) => ({ it, again: false })), i: 0, marks: [], extra: s.extra, requeued: {}, focus: name };
+  if (location.hash === "#review") renderReview(); else location.hash = "review";
+}
 function drillTopic(topic, except) {
   const cards = deckState().cards, today = new Date().toISOString().slice(0, 10);
   const choice = (it) => !["wr", "fr", "code", "essay", "frq"].includes(it.type);
@@ -1799,12 +1815,20 @@ function routeNow() {
   if (r === "teacher" && isTeacher()) return renderTeacher();
   if (r.startsWith("student-") && isTeacher()) return renderStudent(decodeURIComponent(r.slice(8)));
   if (r === "questions" && canEdit()) return renderQuestions();
-  if ((r === "quests" || r === "setup" || r.startsWith("quest-")) && !course.quests) {
+  if ((r === "projects" || r.startsWith("project-")) && !course.projects) {
+    const other = myCourses().find((c) => c.projects);
+    if (!other) { location.hash = "home"; return; }
+    setCourse(other.id); renderBar();
+    if (deck.lazy) return route();
+  }
+  if ((r === "quests" || (r === "setup" && !course.projects) || r.startsWith("quest-")) && !course.quests) {
     const withQuests = myCourses().find((c) => c.quests);
     if (!withQuests) { location.hash = "home"; return; }
     setCourse(withQuests.id); renderBar();
     if (deck.lazy) return route();
   }
+  if (course.projects && r === "projects") return renderProjectList(view, projectApi);
+  if (course.projects && /^project-\d+$/.test(r)) return renderProject(view, +r.slice(8), projectApi);
   if (r === "quests") { videoCache = null; return renderQuestList(view, questApi); }
   if (/^quest-\d+$/.test(r)) return renderQuest(view, +r.slice(6), questApi);
   if (r === "setup") return renderSetup(view);

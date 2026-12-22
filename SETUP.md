@@ -62,6 +62,10 @@ Name in class, school email, github-username
 - `ChadwickSchool/ap-csa-crawler` must be public, with **Settings > Template repository** checked. The Setup page links to it.
 - Do the Setup page once on a school laptop, start to finish, to see whether installs are allowed.
 
+## 10. Before the first Post AP I project
+
+Each of the twelve project repositories needs **Settings > Template repository** checked. **Get the project** on a project page opens GitHub's new repository form with that template picked, so a student's copy is private and has none of the old history.
+
 ## If something breaks
 
 | What you see | Cause |

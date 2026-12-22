@@ -127,7 +127,7 @@ export function renderSetup(view) {
   let n = 0;
   view.innerHTML = `<article class="quest">
     <nav class="questnav noprint"><a href="#home">Home</a><button class="btn ghost small" id="setupprint">Print</button></nav>
-    <section class="hero"><span class="eyebrow">${esc(site.school)} · AP CSA</span><h1>Setup day</h1><p>${inline(SETUP.intro)}</p></section>
+    <section class="hero"><span class="eyebrow">${esc(site.school)}</span><h1>Setup day</h1><p>${inline(SETUP.intro)}</p></section>
     ${SETUP.parts.map((part) => `<h2 class="setuppart">${esc(part.title)}</h2><p class="small muted">${inline(part.note)}</p>${part.steps.map((st) => step(st, ++n)).join("")}`).join("")}
     <section class="panel"><h2>If something breaks</h2>${md(SETUP.trouble)}</section>
     <section class="panel"><h2>Every day after this</h2>${md(SETUP.daily)}</section>

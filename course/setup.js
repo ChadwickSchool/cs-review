@@ -4,9 +4,9 @@ const ORG = "ChadwickSchool", TEMPLATE = "ap-csa-crawler", REPO = "csa-crawler",
 const F = "```";
 
 export const SETUP = {
-  intro: "By the end, your laptop can run Java, and you have your own copy of the dungeon crawler on GitHub. Do the steps in order. Do not go on until you see what each green box says.",
+  intro: "**Post AP I: do Part 1 only**, then open the [Projects](#projects) page. **AP CSA:** do both parts. By the end, your laptop can run Java, and you have your own copy of the dungeon crawler on GitHub. Do the steps in order. Do not go on until you see what each green box says.",
   parts: [
-    { title: "Part 1 · Wednesday 1/6", note: "35 minutes. Start the downloads in Steps 2 and 3 early, and do the other steps while they run.", steps: [
+    { title: "Part 1 · Wednesday 1/6 · everyone", note: "35 minutes. Start the downloads in Steps 2 and 3 early, and do the other steps while they run.", steps: [
       { title: "GitHub account",
         both: `Go to [github.com](https://github.com). If you have an account, sign in. If not, press **Sign up**.
 
@@ -34,7 +34,7 @@ Then come back to this site and press **Sign in with GitHub** on the first page.
         after: "In VS Code, click the Extensions icon on the left edge (four squares). Search for **Extension Pack for Java**, the one by Microsoft, and press **Install**.",
         see: "**Extension Pack for Java** in the list of installed extensions." },
     ] },
-    { title: "Part 2 · Thursday 1/7", note: "About 20 minutes at the start of class. If Part 1 went quickly, go on to this today.", steps: [
+    { title: "Part 2 · Thursday 1/7 · AP CSA", note: "About 20 minutes at the start of class. If Part 1 went quickly, go on to this today.", steps: [
       { title: "Your own copy of the crawler",
         both: `Open [this link](https://github.com/new?template_owner=${ORG}&template_name=${TEMPLATE}) while signed in to GitHub. It starts a new repository from the class template.
 

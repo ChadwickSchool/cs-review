@@ -6,7 +6,7 @@ const dsa = { id: "dsa", lazy: () => import("./decks/dsa.js") };
 
 export const courses = [
   { id: "csa", name: "AP Computer Science A", short: "AP CSA", period: "F Block", quests: true, passwords: true, decks: [csa] },
-  { id: "dsa", name: "Post AP I: Data Structures and Algorithms", short: "Post AP I", period: "Post AP I", passwords: true, decks: [dsa] },
+  { id: "dsa", name: "Post AP I: Data Structures and Algorithms", short: "Post AP I", period: "Post AP I", projects: true, passwords: true, decks: [dsa] },
 ];
 export const courseById = (id) => courses.find((c) => c.id === id);
 export const coursesOf = (rosterEntry) => (rosterEntry?.courses || []).filter((id) => courseById(id));

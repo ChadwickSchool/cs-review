@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 39, on nine topics | none yet | |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: 12 projects, 4 to 15 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
 - **Setup** (`#setup`) opens without signing in, so students can use it before they have an account.
@@ -24,7 +24,9 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | To change | Edit |
 |---|---|
 | Test dates in the countdown, and when each Unit 4 topic opens | the top of `decks/csa.js` (`DATES`, `OPENS`) |
-| When a Post AP I topic opens | `OPENS` in `decks/dsa.js` |
+| When a project's review opens | `OPENS` in `decks/dsa.js` |
+| Project pages: words, dates, Classroom links | `course/dsa-projects.js` (add `date` and `day`, or `accept`) |
+| The account the project repositories are in | `OWNER` in `course/dsa-projects.js` |
 | Quest dates | `DAYS` in `tools/make-quests.mjs`, or `date` and `day` in `course/csa-quests/index.js` |
 | The setup steps | `course/setup.js` |
 | The school name and the first password | `site.js` |
@@ -47,5 +49,5 @@ A teacher can also add a test on the **Class** tab, with no change to any file.
 
 - The Unit 4 opening dates are estimates from the 2025-26 pace. Quests 20 and later have no dates.
 - Quest 24 is left out: it cuts up a project this class has not written.
-- The Post AP I block and the dates of its topics are not set. All of its topics are open.
+- The Post AP I block and the project dates are not set. Review for every project is open.
 - Practice tests from the first site have no difficulty labels.

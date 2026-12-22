@@ -54,7 +54,13 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
   await p.screenshot({ path: `${out}/07-tests.png`, fullPage: true });
   await p.click("[data-form=u3a]"); await p.waitForSelector("textarea, input[type=radio], .choice, button"); await p.screenshot({ path: `${out}/08-test.png` });
   await p.reload(); await p.waitForSelector("#coursepick"); await p.selectOption("#coursepick", "dsa"); await p.waitForFunction(() => document.querySelector("#view").textContent.includes("Data Structures and Algorithms"));
-  ok(!(await p.$("nav a[href='#mock']")) && !(await p.$("nav a[href='#quests']")), "Post AP I has review only");
+  ok(!(await p.$("nav a[href='#mock']")) && !(await p.$("nav a[href='#quests']")), "Post AP I has no quests or tests");
+  await go(p, "projects", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === 12, "twelve projects");
+  await p.screenshot({ path: `${out}/12-projects.png`, fullPage: true });
+  for (let k = 4; k <= 15; k++) { await go(p, "project-" + k, `h1:has-text('Project ${k} ')`); ok(!/undefined|NaN/.test((await p.textContent("h1")) + (await p.textContent(".hints"))), "project " + k); ok(await p.$$eval("a.primary[href^='https://github.com/new?template_owner=']", (x) => x.length) === 1, "copy link " + k); }
+  await go(p, "project-6", "h1:has-text('Percolation')"); await p.screenshot({ path: `${out}/13-project.png`, fullPage: true });
+  await p.click("#preview"); await p.waitForSelector("#card"); ok((await text(p)).includes("Project 6. Percolation"), "review for one project");
+  await go(p, "setup", ".setupstep"); await go(p, "home", ".choices-home"); ok((await text(p)).includes("Seam Carver"), "skills are the projects");
   await p.screenshot({ path: `${out}/09-dsa.png`, fullPage: true });
 }
 { // After the test, Unit 4 opens
@@ -76,7 +82,7 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
   await p.screenshot({ path: `${out}/10-class.png`, fullPage: true });
   await go(p, "questions", "h1"); await go(p, "quest-18", "#vidform");
 }
-for (const h of ["home", "setup", "quests", "quest-18", "mock"]) { // A phone
+for (const h of ["home", "setup", "quests", "quest-18", "mock", "projects", "project-7"]) { // A phone
   const p = await open("2027-01-07T08:00:00", { viewport: { width: 390, height: 800 } }); await p.click("[data-as=student]"); await p.waitForSelector(".choices-home");
   await go(p, h, h === "home" ? ".choices-home" : "h1, h2"); ok(await wide(p) <= 0, `${h} fits a phone (${await wide(p)} px over)`);
   if (h === "setup") await p.screenshot({ path: `${out}/11-phone-setup.png` });

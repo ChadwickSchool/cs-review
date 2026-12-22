@@ -633,3 +633,5 @@ details.xexits ul { margin: 4px 0 0; padding-left: 1.1em; }
 .osrow > div { min-width: 0; }
 .setupstep .check { background: var(--good-soft); padding: 8px 12px; border-radius: var(--r); margin: 12px 0 0; }
 @media (max-width: 640px) { .osrow { grid-template-columns: 1fr; gap: 8px; } }
+
+.quest .panel + .panel { margin-top: 14px; }

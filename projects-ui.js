@@ -1,0 +1,44 @@
+// The Projects tab (Post AP I): one page for each project. The words are in course/dsa-projects.js.
+import { projects, OWNER } from "./course/dsa-projects.js";
+import { md } from "./md.js";
+import { esc } from "./editor.js";
+export { projects };
+const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+const F = "```";
+const list = (tag, items) => `<${tag}>${items.map((x) => `<li>${inline(x)}</li>`).join("")}</${tag}>`;
+const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
+
+export function renderProjectList(view, api) {
+  view.innerHTML = `<section class="hero"><h1>Projects</h1>
+      <p class="muted">The course is built on these projects. Each one uses the data structures from the ones before it. You do the work in VS Code on your own computer. First time? Do <a href="#setup">Setup, Part 1</a>.</p></section>
+    <section class="panel"><ol class="questlist">${projects.map((p) => { const s = api.stats("p" + p.n); return `<li><a href="#project-${p.n}"><span class="qdate">${esc(p.day || "Project " + p.n)}</span><span class="qname">${esc(p.title)}<br><span class="small muted">${esc(p.topic)}</span></span><span class="qmeta">${s.seen} of ${s.total} reviewed</span></a></li>`; }).join("")}</ol></section>`;
+}
+
+export function renderProject(view, n, api) {
+  const i = projects.findIndex((p) => p.n === n);
+  if (i < 0) { location.hash = "projects"; return; }
+  const p = projects[i], prev = projects[i - 1], next = projects[i + 1];
+  const repo = `https://github.com/${OWNER}/${p.repo}`, copy = p.accept || `https://github.com/new?template_owner=${OWNER}&template_name=${p.repo}`;
+  const nav = `<nav class="questnav noprint"><a href="#projects">All projects</a><span>${prev ? `<a href="#project-${prev.n}">← ${esc(prev.title)}</a>` : ""}${next ? `<a href="#project-${next.n}">${esc(next.title)} →</a>` : ""}</span></nav>`;
+  view.innerHTML = `<article class="quest">${nav}
+    <section class="panel"><p class="small muted">${esc(p.topic)}${p.day ? " · " + esc(p.day) : ""}</p>
+      <h1>Project ${p.n} · ${esc(p.title)}</h1><p>${inline(p.intro)}</p>
+      <div class="row noprint"><a class="btn primary" href="${esc(copy)}" target="_blank" rel="noopener">Get the project</a><button class="btn" id="preview">Review for this project</button><button class="btn ghost small" id="pprint">Print</button></div>
+      <p class="small">${p.spec ? `Read the full assignment first: ${link(p.spec, "specification")} and ${link(p.faq, "questions and tips")}. It is by Robert Sedgewick, Kevin Wayne, and others at Princeton. The page here is a guide to it, not a replacement. The specification ends with the library classes you may use.` : `The full assignment is in the project's ${link(repo + "#readme", "README")}.`}</p></section>
+    <section class="panel"><h2>What you write</h2>${list("ul", p.files)}<h2>What it uses</h2>${list("ul", p.know)}</section>
+    <section class="panel"><h2>Open it in VS Code</h2>${list("ol", [
+      p.accept ? "Press **Get the project** and accept the assignment." : "Press **Get the project**. Choose **Private**, then **Create repository**.",
+      "In VS Code, open the Command Palette (Mac: Cmd+Shift+P. Windows: Ctrl+Shift+P), type **Git: Clone**, and pick your new repository. Press **Open**, then **Yes, I trust the authors**.",
+      "Wait for **Java: Ready** at the bottom of the window.",
+      "In the terminal: `git switch -c development`"])}
+      <h3>Run the tests</h3><p>Click the flask icon on the left edge, then the play button. To see one line for each test, use the terminal (Windows: Git Bash):</p>
+      ${md(`${F}\nbash scripts/test.sh\nbash scripts/test.sh ${p.test}\n${F}`)}
+      <p class="small">Most tests fail before you start, and that is right. <code>....</code> is a test that is yours to write.</p></section>
+    <section class="panel"><h2>A path through it</h2>${list("ol", p.steps)}<h2>How to know it is done</h2>${list("ul", [...p.goals, "Every test passes, with the ones you wrote."])}</section>
+    <section class="panel"><h2>Hints</h2><p class="small muted">Open one. Try again. Open the next only if you are still stuck.</p><div class="hints">${p.hints.map((h, k) => `<details${k ? " hidden" : ""}><summary>Hint ${k + 1}</summary><div>${md(h)}</div></details>`).join("")}</div></section>
+    ${nav}</article>`;
+  const all = [...view.querySelectorAll(".hints details")];
+  all.forEach((d, k) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; }));
+  view.querySelector("#preview").onclick = () => api.review("p" + p.n);
+  view.querySelector("#pprint").onclick = () => window.print();
+}
