@@ -65,7 +65,7 @@ service cloud.firestore {
     // Teachers' edits to questions. Everyone signed in reads them (the site lays them over the questions); a teacher writes
     // only edits to a deck one of their courses uses. The map lists each deck's courses (courses.js).
     function deckCourses(d) {
-      return {'csa': ['csa'], 'dsa': ['dsa']}.get(d, []);
+      return {'csa': ['csa'], 'dsa': ['dsa'], 'ml': ['ml']}.get(d, []);
     }
     function validEdit(id, d) {
       return d.keys().hasOnly(['deck', 'item', 'fields', 'answer', 'hidden', 'by', 'ts'])
@@ -143,6 +143,13 @@ service cloud.firestore {
           && request.resource.data.at > request.time.toMillis() - 86400000 && request.resource.data.at < request.time.toMillis() + 600000 && request.resource.size() < 500000
           && (myWork(id) || teachesWork(id) || (partnersWork(id, workDoc()) && drives(pairDoc(workDoc().pair))));
       }
+    }
+
+    // The Python Test (Python for AI). A teacher of the course adds its files. Students read them only while it is open.
+    match /pytests/{course} {
+      allow read: if allMine([course]) || (signedIn() && resource.data.open == true);
+      allow write: if allMine([course]) && request.resource.data.keys().hasOnly(['files', 'open', 'ts'])
+        && request.resource.data.files is map && request.resource.data.open is bool && request.resource.size() < 100000;
     }
 
     match /assessments/{id} {

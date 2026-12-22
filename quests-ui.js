@@ -117,6 +117,19 @@ export async function renderQuest(view, n, api) {
   }
 }
 
+/** The walkthrough video of an assignment, and a teacher's form for its link. */
+export async function videoSlot(el, n, api, title, again) {
+  const videos = await api.videos(), key = videoKey(api.courseId, n), vid = videos[key]?.yt || null; if (!el) return;
+  el.innerHTML = `${vid ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}" title="Walkthrough video: ${esc(title)}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : ""}
+    ${api.isTeacher() ? `<form class="row small"><label>YouTube link <input name="yt" size="32" value="${vid ? `https://youtu.be/${esc(vid)}` : ""}" placeholder="https://youtu.be/..."></label><button class="btn small">Save</button><span class="muted" role="status"></span></form>` : ""}`;
+  const form = $("form", el); if (!form) return;
+  form.onsubmit = async (e) => {
+    e.preventDefault(); const msg = $("[role=status]", form), text = String(new FormData(form).get("yt")).trim(), id = youtubeId(text);
+    if (text && !id) { msg.textContent = "That is not a YouTube link."; return; }
+    try { if (id) await api.saveVideo(key, id); else if (vid) await api.removeVideo(key); again(); } catch (err) { msg.textContent = "Could not save: " + (err.message || err); }
+  };
+}
+
 // ------------------------------------------------------------------ setup day
 // Open without signing in: a student has to be able to read it before their account exists.
 export function renderSetup(view) {

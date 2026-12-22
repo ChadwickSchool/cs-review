@@ -132,6 +132,9 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
     async saveLive(id, part, data) { await fb.setDoc(fb.doc(db, "pairs", id, "live", part), data); },
     async loadLive(id, part) { const d = await fb.getDoc(fb.doc(db, "pairs", id, "live", part)); return d.exists() ? d.data() : null; },
     watchLive(id, part, cb) { return fb.onSnapshot(fb.doc(db, "pairs", id, "live", part), (d) => { if (d.exists() && !d.metadata.hasPendingWrites) cb(d.data()); }, () => {}); },
+    // The Python Test (lessons-ui.js): pytests/{course} { files, open, ts }. A student is refused unless it is open.
+    async getTest(course) { return get("pytests", course); },
+    async saveTest(course, d) { await fb.setDoc(fb.doc(db, "pytests", course), d); },
     async token() { return auth.currentUser ? auth.currentUser.getIdToken() : ""; },
     async saveAssessment(id, data) { await fb.setDoc(fb.doc(db, "assessments", id), data); },
     async deleteAssessment(id) { await fb.deleteDoc(fb.doc(db, "assessments", id)); },
@@ -292,6 +295,8 @@ export function demoBackend({ adminGithubIds, seed }) {
     },
     async loadLive(id, part) { return copy(works().live[id]?.[part]) || null; },
     watchLive(id, part, cb) { return poll(() => works().live[id]?.[part] || null, (d) => d && cb(d)); },
+    async getTest(course) { const t = works().tests?.[course]; if (t && !t.open && !isDemoTeacher()) throw denied(); return copy(t) || null; },
+    async saveTest(course, d) { if (!isDemoTeacher()) throw denied(); const x = works(); (x.tests ||= {})[course] = copy(d); saveWorks(x); },
     async token() { return ""; },
     async saveAssessment(id, data) { (s.assessments ||= {})[id] = copy(data); persist(); },
     async deleteAssessment(id) { delete (s.assessments || {})[id]; persist(); },

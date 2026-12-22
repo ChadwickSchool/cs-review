@@ -3,10 +3,12 @@
 // passwords: true lets students sign in with a school email and password. A student with GitHub on the roster uses GitHub.
 const csa = { id: "csa", lazy: () => import("./decks/csa.js") };
 const dsa = { id: "dsa", lazy: () => import("./decks/dsa.js") };
+const ml = { id: "ml", lazy: () => import("./decks/ml.js") };
 
 export const courses = [
   { id: "csa", name: "AP Computer Science A", short: "AP CSA", period: "F Block", quests: true, passwords: true, decks: [csa] },
   { id: "dsa", name: "Post AP I: Data Structures and Algorithms", short: "Post AP I", period: "Post AP I", projects: true, passwords: true, decks: [dsa] },
+  { id: "ml", name: "Python for AI: Classical Machine Learning", short: "Python for AI", period: "A Period", lessons: true, passwords: true, decks: [ml] },
 ];
 export const courseById = (id) => courses.find((c) => c.id === id);
 export const coursesOf = (rosterEntry) => (rosterEntry?.courses || []).filter((id) => courseById(id));

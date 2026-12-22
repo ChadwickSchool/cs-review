@@ -12,6 +12,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: 12 projects, 4 to 15 |
+| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
 - **Setup** (`#setup`) opens without signing in, so students can use it before they have an account.
@@ -30,6 +31,19 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 - **What it cannot do.** It cannot see a phone or a second computer. A student can still copy from one by hand. The playback is where that shows.
 
 `tools/e2e-editor.mjs` tests all of this against a server on your computer. In the demo, `?demo&runner=8080` uses one.
+
+## Python for AI
+
+A01 to A28 are typed and run on the site, except A16. A16 (packages with uv) and everything from A29, when students choose their own dataset, is in VS Code. A01 has both: the first program here, then the laptop setup.
+
+- **Python runs in the student's browser**, not on a server (`py-core.js`, `py-worker.js`, `python-run.js`). It is Pyodide: Python 3.14 with NumPy, pandas, Matplotlib, and pytest, loaded from `cdn.jsdelivr.net`. It works with `runner` empty. A school filter has to allow that address.
+- **The box under the editor takes the same commands as a terminal**: `uv run ex04.py first second`, `uv run --with pytest pytest test_stats.py`.
+- **What is kept.** A run counts when the output matches the assignment. A Study Drill needs a prediction first, and the prediction locks when the drill runs. Break It keeps the last line of the error. Reflection answers are typed on the page, and pasting is off there too. **Work** shows all of it for each student, by assignment, with the grading table.
+- **The Python Test** (A17) is not in this repository. On test day, open A17 as the teacher, press **Add the three files**, then **Open the test**. The files are in the course folder. Students can read them only while the test is open.
+- **VS Code pages** have **Download my files**, a .zip of every program the student wrote here.
+- **The words** are in `course/python/lessons.js`, which `site.py` in the course folder's `_builder` writes from the same specs as the handouts. Do not edit it by hand. `WHERE` in `site.py` says which assignments are in VS Code. After `site.py`, run `node tools/site-output.mjs <pyodide folder>`.
+- **Small differences** from Python on a laptop: whole-number arrays are `int32` and not `int64`, ties can sort in another order (Ex 31, and drill 5 of Ex 35 scores 68 and not 67), and version numbers are a little older.
+- Answers to the drills and questions are only in the answer keys. Never put them here.
 
 ## Where to change things
 
@@ -55,6 +69,8 @@ A teacher can also add a test on the **Class** tab, with no change to any file.
 |---|---|
 | `node tools/verify-java.mjs decks/csa-u3/review.js` (any question file) | compiles and runs every block of Java and compares it with the answer (needs Java 21) |
 | `node tools/measure-mcq.mjs decks/csa.js` | how often the right answer is the longest or shortest choice |
+| `node tools/e2e-python.mjs`, `node tools/e2e-python-pairs.mjs` | types and runs every Python program in a browser. The top of each file says what to serve |
+| `node tools/verify-python.mjs` | compares the site's Python with ordinary Python, on every program, drill, and break |
 | `node tools/e2e.mjs` | the whole site in a browser (needs Playwright; build and serve on port 8765 first) |
 
 ## Known limits

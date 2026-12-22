@@ -666,3 +666,19 @@ body.nocopy :not(input):not(textarea) { -webkit-user-select: none; user-select: 
 .ed .ln.mate { background: rgb(240 164 67 / 22%); }
 #pairform { margin-top: 12px; } #pairform select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); max-width: 220px; }
 .wk-guide { margin: 0 0 12px; } .wk-guide summary { cursor: pointer; } .wk-guide table { font-size: .9rem; }
+
+/* ---- assignments (Python for AI) */
+.wk-cmd { display: flex; gap: 8px; align-items: center; width: 100%; margin: 0 !important; } .wk-cmd span { color: var(--muted); font-family: var(--font-mono); } .wk-cmd input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: .92rem; }
+.wk-read .ex { border-top: 2px solid var(--line); margin-top: 26px; } .wk-read .exh { font-size: 1.25rem; margin: 18px 0 8px; } .wk-read .ex h3 { font-size: 1.02rem; margin: 20px 0 6px; } .wk-read pre.code { margin: 0 0 12px; overflow-x: auto; }
+.ans { width: 100%; resize: vertical; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: inherit; font-size: .94rem; display: block; margin: 2px 0 8px; } .ans[readonly] { background: var(--surface-2); color: var(--muted); }
+ol.variants { list-style: none; padding: 0; margin: 0 0 12px; counter-reset: v; } ol.variants > li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); counter-increment: v; } ol.variants > li > div::before { content: counter(v) ". "; font-weight: 700; }
+.tick { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--line); border-radius: 50%; font-size: .78rem; vertical-align: 2px; } .tick.on { background: var(--good); border-color: var(--good); color: var(--surface); }
+.printed { margin: 6px 0 8px; padding: 8px 10px; background: var(--code-bg); color: var(--code-fg); border-radius: 6px; font-size: .84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.preds { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .preds label { display: grid; grid-template-columns: 24px 1fr; align-items: baseline; font-size: .9rem; color: var(--muted); } .preds .ans { color: var(--fg); }
+.stdin { font: inherit; border: 0; border-bottom: 2px solid var(--accent); background: none; color: inherit; width: 50%; min-width: 140px; outline: none; }
+.wk-out .pic { margin: 12px 0; } .wk-out .pic img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; } .wk-out table.two { font-size: .88rem; margin: 0 0 10px; } .wk-out table.two th { text-align: left; padding-right: 10px; vertical-align: top; } .wk-out table.two code { white-space: pre-wrap; }
+.wk-out details { margin: 0 0 6px; } .answers td { vertical-align: top; } .answers .printed { margin: 0 0 4px; }
+.questlist.lessons a { grid-template-columns: 5em 1fr auto; }
+.wk.lesson { grid-template-columns: minmax(300px, 45%) 1fr; } .wk-read pre.prog, .wk-read .ex pre.code { font-size: .8rem; padding: 10px 12px; } ol.variants label { display: block; margin-top: 4px; color: var(--muted); }
+@media (max-width: 860px) { .wk.lesson { grid-template-columns: 1fr; } .preds { grid-template-columns: 1fr; } }
+ol.variants [data-rec] { display: block; margin-top: 6px; }

@@ -1,12 +1,12 @@
-// The editor for the quests (AP CSA) and the projects (Post AP I). A student writes Java here, and a server compiles and runs it
-// (algs-grader/server, its address in site.js). What makes it more than a text box:
+// The editor for the quests (AP CSA), the projects (Post AP I), and the assignments (Python for AI). Java is compiled and run by a
+// server (algs-grader/server, its address in site.js). Python runs in the student's own browser (python-run.js), with no server. What makes it more than a text box:
 //   * Text gets in by typing. Code can be moved around inside the workspace, and nothing can be pasted or dropped in from
 //     outside, or copied out. See makeEditor's guard in editor.js.
 //   * Every change is kept with its time (work/{id}/log), so a teacher can play back how the code was written.
 //   * Leaving the page covers the editor until the student comes back. The time away is kept.
 //   * A project's own files stay shut until the student's tests are accepted. The server decides that, and gives a pass it checks later.
 // None of this can see a phone or a second computer. The playback is what shows code that was copied out by hand.
-import { esc, makeEditor, hl } from "./editor.js";
+import { esc, makeEditor, hl, langOf } from "./editor.js";
 import { md } from "./md.js";
 import { quests } from "./course/csa-quests/index.js";
 import { starters } from "./course/csa-quests/starters.js";
@@ -17,12 +17,14 @@ import { collinear } from "./course/collinear-work.js";
 import { puzzle } from "./course/puzzle-work.js";
 import { kdtree } from "./course/kdtree-work.js";
 import { reportGuide } from "./course/report-guide.js";
+import { lessons, lessonOf, lessonHTML, stepsOf, isDone, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
+import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
 const projectOf = (task) => Object.values(PROJECT_WORK).find((p) => p.task === task);
-const TASKS = { crawler: { course: "csa", title: "Quests" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])) };
+const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
 const openGates = (proj, work) => proj.gates.filter((g) => work?.passes?.[g.test]);
 // Which project the teacher's pages show, for each course.
@@ -82,12 +84,14 @@ export function shield(on, toast) {
 // ---------------------------------------------------------------- the workspace
 export async function leave() { if (!live) return; const l = live; live = null; l.stop(); await l.flush(); document.body.classList.remove("working"); }
 
-/** id: "q18" for a quest, "percolation" for the project. */
+/** id: "q18" for a quest, "percolation" for the project, "a05" for an assignment, "a17t" for the Python Test. */
 export async function renderWork(view, id, ctx) {
   await leave();
   const q = /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
-  if ((!q && !proj) || (q && !inEditor(q))) { location.hash = "home"; return; }
-  const task = q ? "crawler" : proj.task, sid = ctx.sid(), wid = ctx.backend.workId(sid, task), start = q ? starters : proj.starters;
+  let les = lessonOf(id);
+  if (id === TEST_ID) { const t = await ctx.getTest().catch(() => null); if (!t || (!t.open && !ctx.isTeacher())) { ctx.toast("The Python Test is not open."); location.hash = "lesson-17"; return; } les = testLesson(t); }
+  if ((!q && !proj && !les) || (q && !inEditor(q))) { location.hash = "home"; return; }
+  const task = q ? "crawler" : les ? "python" : proj.task, sid = ctx.sid(), wid = ctx.backend.workId(sid, task), start = q ? starters : les ? les.start || {} : proj.starters;
   view.innerHTML = '<p class="muted">Opening your work...</p>';
   let work, pair = null, mate = null, role = "solo", mwid = "";
   try {
@@ -101,7 +105,8 @@ export async function renderWork(view, id, ctx) {
   const fresh = !work;
   work = { sid, task, files: {}, passes: {}, runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
   const text = (f) => work.files[f] ?? start[f] ?? "";
-  const names = () => (q ? [...questFiles(q), ...(q.n === 26 ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
+  const names = () => (les ? (les.isTest ? ["python_test.py"] : [...new Set(les.exercises.flatMap((x) => x.programs.flatMap((p) => [...(p.uses || []), p.file])))].sort((a, b) => order(a) - order(b))) : q ? [...questFiles(q), ...(q.n === 26 ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
+  const order = (f) => { const k = les.exercises.flatMap((x) => x.programs.map((p) => p.file)).indexOf(f); return k < 0 ? 99 : k; };
   const gateOf = (f) => proj?.gates.find((g) => g.test + ".java" === f), isOpen = (g) => !!work.passes[g.test], allOpen = () => proj.gates.every(isOpen);
   const shut = (f) => !!proj && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
   const watching = role === "navigator" || role === "wait", other = pair ? pair.names[partner(pair, sid)] || "your partner" : "";
@@ -123,6 +128,7 @@ export async function renderWork(view, id, ctx) {
   // ---- what to read
   function read() {
     const el = $("#wkread");
+    if (les) return readLesson(el);
     if (q) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#quest-${q.n}">Quest page</a></p><h1>Quest ${q.n} · ${esc(q.title)}</h1><p>${inline(q.intro)}</p>
       <h2>What you write</h2>${md(q.write)}<h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
       ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(q.yours.body)}` : ""}
@@ -133,16 +139,91 @@ export async function renderWork(view, id, ctx) {
       ${proj.gates.filter((g, k, l) => isOpen(g) || g === l.find((x) => !isOpen(x))).sort((a, b) => isOpen(b) - isOpen(a) || (isOpen(a) ? proj.gates.indexOf(b) - proj.gates.indexOf(a) : 0)).map((g) => md(isOpen(g) ? g.building : g.testing)).join("<hr>")}<h2>What it promises</h2>${md(proj.read)}`;
     $$("details", el).forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; }));
   }
+  // ---- an assignment: predictions, results, and answers are kept in the work, beside the files
+  function readLesson(el) {
+    const y = el.scrollTop, on = document.activeElement?.dataset?.ans, at = document.activeElement?.selectionStart, open = $$("details", el).map((d) => d.open);
+    el.innerHTML = les.isTest ? testHTML(les, work) : lessonHTML(les, work, { watching });
+    $$("details", el).forEach((d, k) => { d.open = !!open[k]; });
+    $$("[data-ans]", el).forEach((t) => {
+      const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }; if (t.value) grow();
+      t.oninput = () => { (work.answers ||= {})[t.dataset.ans] = t.value; dirty = true; grow(); const now = Date.now(); if (now - typing < 60000) work.ms += now - typing; typing = now; const s = $("#wksaved"); if (s) s.textContent = "Saving..."; count(); };
+      for (const k of ["paste", "drop"]) t.addEventListener(k, (e) => { e.preventDefault(); e.stopPropagation(); blocked(k, (e.clipboardData?.getData("text/plain") || "").length); });
+      if (t.dataset.ans === on) { t.focus(); try { t.setSelectionRange(at, at); } catch (e) {} }
+    });
+    $$("[data-open]", el).forEach((b) => (b.onclick = () => { openFile(b.dataset.open); }));
+    $$("[data-rec]", el).forEach((b) => (b.onclick = () => record(b.dataset.rec)));
+    $$("[data-back]", el).forEach((b) => (b.onclick = () => putBack(les.exercises.find((x) => x.n === +b.dataset.back))));
+    el.scrollTop = y;
+  }
+  const count = () => { const p = progress(work, les), el = $("#stepcount"); if (el) el.textContent = `${p.got} of ${p.of} steps done`; };
+  const mainCmd = (f) => les.isTest ? "uv run pytest test_python_test.py" : les.exercises.flatMap((x) => x.programs).find((p) => p.file === f)?.cmd.replace(/^(uv run \w+\.py) .*$/, "$1") || `uv run ${f}`;
+  let cmd = "";
+  function openFile(f) { if (f !== file) { file = f; cmd = mainCmd(f); tabs(); show(); bar(); push(); } ed.textarea.focus(); }
+  const filesOf = (x) => x.programs.flatMap((p) => [...(p.uses || []), p.file]);
+  const readyFor = (x) => x.runs.every((_, i) => work.did?.[`${x.n}-r${i + 1}`]);
+  /** Runs what is in the editor and keeps what it printed as the result of one drill or break. */
+  function record(key) {
+    const s = stepsOf(les).find((k) => k.key === key), x = s.x, mine = filesOf(x);
+    if (!readyFor(x)) return ctx.toast(`First run Ex ${x.n} and match the output.`);
+    if (s.kind === "drill" && !(work.answers?.[key] || "").trim()) { ctx.toast("Write your prediction first."); $(`[data-ans="${key}"]`).focus(); return; }
+    if (s.d.edit && mine.every((f) => work.good?.[f] === undefined || text(f).trimEnd() === work.good[f].trimEnd())) return ctx.toast("Make the change in the editor first.");
+    if (!mine.includes(file)) { file = x.programs[x.programs.length - 1].file; cmd = mainCmd(file); tabs(); show(); bar(); }
+    runCommand(key);
+  }
+  function putBack(x) { let n = 0; for (const f of filesOf(x)) { const g = work.good?.[f]; if (g !== undefined && g !== text(f)) { change(f, g); n++; } } if (n) show(); ctx.toast(n ? "Your program is back the way it was." : readyFor(x) ? "Nothing has changed." : "The output has not matched yet, so there is nothing to put back."); }
+  /** A run, with a line to type in when the program asks. A program that asks starts again with everything typed so far. */
+  async function runCommand(key, typed = []) {
+    if (running || watching) return; const line = cmd.trim() || mainCmd(file), x = les.exercises.find((e) => e.predict && e.runs[0].cmd === line);
+    if (x && !isDone(work, stepsOf(les).find((s) => s.key === x.n + "-p"))) { ctx.toast(`Fill in all ${x.predict} predictions first.`); $$(`[data-ans^="${x.n}-p"]`).find((t) => !t.value.trim())?.focus(); return; }
+    if (les.isTest && !ctx.isTeacher()) { const t = await ctx.getTest().catch(() => null); if (!t?.open) { ctx.toast("The test is closed."); await flush(); location.hash = "lesson-17"; return; } }
+    running = true; bar(); const out = $("#wkout"); if (!typed.length) { out.innerHTML = `<p class="muted">Running...</p>`; flush(); }
+    const files = les.isTest ? { "python_test.py": text("python_test.py") } : Object.fromEntries([...new Set([...Object.keys(work.files).filter((f) => f !== "python_test.py"), ...names()])].map((f) => [f, text(f)]));
+    let shownAt = Date.now(); const see = (t) => { if (Date.now() - shownAt < 250) return; shownAt = Date.now(); out.innerHTML = `<pre>${esc(t.slice(-20000))}</pre>`; out.scrollTop = out.scrollHeight; };
+    const r = await runPython({ command: line, files, typed }, { see, note: (p) => { out.innerHTML = `<p class="muted">Loading ${esc({ numpy: "NumPy", matplotlib: "Matplotlib", pytest: "pytest" }[p] || p)}. The first time takes a few seconds...</p>`; } });
+    running = false; if (live !== me) return; bar();
+    if (r.status === "input") {
+      out.innerHTML = `<pre>${esc(r.text)}<input class="stdin" aria-label="Type what the program asked for, then press Enter" autocomplete="off" spellcheck="false"></pre><p class="small muted">The program is waiting. Type, then press Enter.</p>`; out.classList.remove("bad");
+      const i = $(".stdin", out); i.focus(); i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); runCommand(key, [...typed, i.value]); } }; return;
+    }
+    if (r.status === "broken") { out.innerHTML = "<p><b>Python did not load.</b> Check the connection, then press Run again. Your work is saved.</p>"; return; }
+    finish(r, line, key);
+  }
+  function finish(r, line, key) {
+    const did = (work.did ||= {}), now = Date.now(), ran = (n, ok) => { work.runs.push({ t: now, a: line, ok }); if (work.runs.length > 400) work.runs.shift(); };
+    let say = "", good = r.status === "ok";
+    if (les.isTest) {
+      const last = r.text.trimEnd().split("\n").pop(), num = (w) => +(last.match(new RegExp(`(\\d+) ${w}`))?.[1] || 0), got = num("passed"), of = Math.max(got + num("failed"), 6);
+      work.test = { got, of, t: now }; good = got === of; ran(line, good); const el = $("#tscore"); if (el) { el.hidden = false; el.innerHTML = `<b>${got} of ${of} tests pass.</b>`; }
+    } else if (key) {
+      const s = stepsOf(les).find((k) => k.key === key), base = s.x.runs.findIndex((k) => k.cmd === line), i = base < 0 ? s.x.runs.length - 1 : base, before = s.x.runs[i].expect ?? did[`${s.x.n}-r${i + 1}`]?.full;
+      did[key] = { t: now, out: changed(before, r.text, r.status) }; ran(line, good); good = true; say = `<p class="big-ok">Kept as <b>${key.includes("-d") ? "Study Drill" : "Break It"} ${key.match(/\d+$/)[0]}</b>. Undo the change before the next one, unless the assignment says to leave it.</p>`;
+      if (s.kind === "drill" && !isDone(work, s)) say += "<p>Now write what you saw.</p>";
+    } else {
+      const tries = les.exercises.flatMap((x) => x.runs.map((k, i) => ({ x, k, id: `${x.n}-r${i + 1}` }))).filter(({ k }) => k.cmd === line.replace(/\s+/g, " ")).map((e) => ({ ...e, off: compare(e.k, r.text, r.status) }));
+      const hit = tries.find((e) => !e.off); ran(line, hit ? true : good);
+      if (hit) { const fresh = !did[hit.id]; if (fresh || hit.k.last) { (work.good ||= {}); for (const f of filesOf(hit.x)) work.good[f] = text(f); } if (fresh) did[hit.id] = { t: now, ...(hit.k.lines ? { full: r.text.slice(0, 4000) } : {}) }; good = true; say = `<p class="big-ok"><b>${hit.k.lines ? `${hit.k.lines} lines. Compare them with your predictions.` : hit.k.last ? `The last line says ${esc(hit.k.last)}.` : "The output matches."}</b></p>`; }
+      else if (tries.length && !did[tries[tries.length - 1].id]) { const o = tries.find((e) => !did[e.id])?.off; if (o) say = o.line ? `<p><b>Not the same yet.</b> Look at line ${o.line} of the output.</p><table class="two"><tr><th>Yours</th><td><code>${o.got === undefined ? "nothing" : esc(o.got) || "a blank line"}</code></td></tr><tr><th>Expected</th><td><code>${o.want === undefined ? "nothing" : esc(o.want) || "a blank line"}</code></td></tr></table>` : o.say ? `<p>${inline(o.say)}</p>` : ""; }
+    }
+    dirty = true; const pics = (r.wrote || []).filter((f) => f.png).map((f) => ({ name: f.name, url: f.url || dataURL(f.png) })), docs = (r.wrote || []).filter((f) => !f.png);
+    const shown = { py: 1, ok: good, say, text: r.text.slice(0, 60000), pics, docs };
+    if (mate) { Object.assign(mate, { answers: { ...mate.answers, ...work.answers }, did: { ...mate.did, ...did }, good: work.good, runs: [...(mate.runs || []), { t: now, a: line, ok: good, pair: 1 }].slice(-400) }); const small = JSON.stringify(shown).length < 700000 ? shown : { ...shown, pics: [] }; ctx.backend.saveLive(pair.id, "result", { r: JSON.stringify(small), label: "Running", at: now }).catch(() => {}); ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), answers: JSON.stringify(work.answers || {}), did: JSON.stringify(did), file, sel: [0, 0], seq: ++seq }).catch(() => {}); }
+    flush(); readLesson($("#wkread")); const out = $("#wkout"); out.innerHTML = result(shown); out.scrollTop = 0; out.classList.toggle("bad", !good); jumps(out);
+  }
+  const dataURL = (b) => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:image/png;base64," + btoa(s); };
+  const pyResult = (r) => `${r.say}<pre>${esc(r.text || "It printed nothing.").replace(/File &quot;\/python-for-ai\/(\w+\.py)&quot;, line (\d+)/g, (m, f, n) => (names().includes(f) ? `<button class="linkish" data-file="${f}" data-line="${n}">${m}</button>` : m))}</pre>
+    ${r.pics.map((p) => `<figure class="pic"><img src="${p.url}" alt="${esc(p.name)}"><figcaption class="small">${esc(p.name)}</figcaption></figure>`).join("")}
+    ${r.docs.length ? `<h3>Files it wrote</h3>${r.docs.map((d) => `<details><summary>${esc(d.name)} <span class="small muted">${d.size.toLocaleString("en-US")} bytes</span></summary><pre>${esc(d.text)}${d.size > 4000 ? "\n..." : ""}</pre></details>`).join("")}` : ""}`;
+
   function tabs() {
     $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (q?.n === 26 && !watching ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
-    $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; follow = false; tabs(); show(); bar(); ed.textarea.focus(); push(); if (watching) banner(); }));
+    $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; if (les) cmd = mainCmd(file); follow = false; tabs(); show(); bar(); ed.textarea.focus(); push(); if (watching) banner(); }));
     const on = $("#wktabs .on"); if (on) $("#wktabs").scrollLeft = Math.max(0, on.offsetLeft - $("#wktabs").offsetLeft - 40);
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };
   }
   const guard = { clip: "", blocked: (kind, n) => blocked(kind, n) };
   function show() {
     const host = $("#wked"); host.innerHTML = ""; host.className = "";
-    ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, watch: watching, onChange: (v) => change(file, v) });
+    ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, watch: watching, lang: langOf(file), onChange: (v) => change(file, v) });
     if (role === "driver") for (const t of ["keyup", "click"]) ed.textarea.addEventListener(t, () => push());
   }
   function change(f, v) {
@@ -160,14 +241,14 @@ export async function renderWork(view, id, ctx) {
   // In a pair, the driver's code goes to the partner's screen about twice a second while it changes.
   function push(now) {
     if (role !== "driver") return; if (pushing && !now) return; clearTimeout(pushing);
-    const send = async () => { pushing = null; try { await ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq }); } catch (e) { console.error(e); } };
+    const send = async () => { pushing = null; try { await ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), ...(les ? { answers: JSON.stringify(work.answers || {}), did: JSON.stringify(work.did || {}) } : {}), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq }); } catch (e) { console.error(e); } };
     if (now) return send(); pushing = setTimeout(send, 450);
   }
   // The same work goes into the partner's account: the files, the runs, and the log. Their own pastes and times away stay theirs.
   async function saveMate(ev) {
     if (!mate) return;
     if (ev.some((e) => e[1])) { await ctx.backend.addLog(mwid, { at: Date.now(), ev: JSON.stringify(ev.filter((e) => e[1] || e[2] === "driver")), ...(mate.n ? {} : { start: JSON.stringify(start) }) }); mate.n = (mate.n || 0) + 1; }
-    Object.assign(mate, { files: work.files, updated: work.updated }); await ctx.backend.saveWork(mwid, mate);
+    Object.assign(mate, { files: work.files, updated: work.updated, ...(les ? { answers: { ...mate.answers, ...work.answers } } : {}) }); await ctx.backend.saveWork(mwid, mate);
   }
   async function flush() {
     if (watching) return; if (saving) await saving; if (pushing) await push(true); if (!dirty && !events.length) return;
@@ -225,6 +306,7 @@ export async function renderWork(view, id, ctx) {
   function jumps(el) { $$("[data-line]", el).forEach((b) => (b.onclick = () => { const f = names().find((x) => base(x) === b.dataset.file && !shut(x)); if (!f) return; if (f !== file) { file = f; tabs(); show(); bar(); } ed.mark(+b.dataset.line, "err"); ed.focusLine(+b.dataset.line); })); }
   const linked = (s) => esc(s).replace(/([A-Z]\w*\.java)(:|, line | line )(\d+)/g, '<button class="linkish" data-file="$1" data-line="$3">$1$2$3</button>');
   function result(r, opened) {
+    if (r.py) return pyResult(r);
     if (r.error) return `<p><b>${esc(r.error)}</b></p>`;
     if (r.compile) return `<p><b>It does not compile, so nothing ran.</b> Fix the first error first.</p><pre>${linked(r.compile)}</pre>`;
     const rows = (r.tests || []).map((t) => `<li class="${t.ok ? "ok" : "no"}"><b>${t.ok ? "PASS" : "FAIL"}</b> ${esc(t.name)}${t.why ? `<br><span class="small">${linked(t.why)}</span>` : ""}</li>`).join("");
@@ -250,6 +332,7 @@ export async function renderWork(view, id, ctx) {
   }
   let theirs = null;
   function take(d) {
+    if (les && d.answers) { const now = d.answers + d.did; if (take.was !== now) { take.was = now; work.answers = JSON.parse(d.answers); work.did = JSON.parse(d.did); readLesson($("#wkread")); } }
     theirs = d; const files = JSON.parse(d.files), before = names().join(); work.files = files; const moved = follow && d.file && d.file !== file && names().includes(d.file); if (moved) file = d.file;
     if (moved || names().join() !== before) { tabs(); if (moved) show(); }
     const v = text(file); if (ed.value !== v) { const box = $(".wk-ed"), y = box.scrollTop; ed.value = v; box.scrollTop = y; }
@@ -263,6 +346,11 @@ export async function renderWork(view, id, ctx) {
   function bar() {
     const el = $("#wkbar"), d = running ? "disabled" : "", g = gateOf(file), gate = g && !isOpen(g) ? g : null;
     if (watching) { el.innerHTML = `<span class="small muted">${role === "wait" ? "" : `${esc(other)} runs the code. Results show below for both of you.`}</span>`; return; }
+    if (les) {
+      el.innerHTML = `<form class="wk-cmd"><span aria-hidden="true">$</span><input name="cmd" value="${esc(cmd ||= mainCmd(file))}" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false">${running ? '<button type="button" class="btn" id="wkstop">Stop</button>' : '<button class="btn primary">Run</button>'}</form>`;
+      const f = $(".wk-cmd", el); f.cmd.oninput = () => { cmd = f.cmd.value; }; f.onsubmit = (e) => { e.preventDefault(); cmd = f.cmd.value; runCommand(null); };
+      const st = $("#wkstop"); if (st) st.onclick = stopPython; return;
+    }
     el.innerHTML = q ? `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`
       : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
       : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) || proj.main.all && !allOpen() ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button>${proj.main.choices ? `<select name="args" aria-label="${esc(proj.main.label)}">${proj.main.choices.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">`}${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
@@ -270,7 +358,7 @@ export async function renderWork(view, id, ctx) {
     const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This can take half a minute"));
     const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); const v = new FormData(m); mainArgs = v.get("args"); mainInput = v.get("input") || ""; run("main", "Running main", { args: mainArgs, input: mainInput }); };
   }
-  const me = { flush, blocked, stop() { me.pair(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
+  const me = { flush, blocked, stop() { me.pair(); if (les) stopPython(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
   me.pair = () => { clearTimeout(pushing); stops.forEach((s) => s()); };
   live = me; read(); tabs(); show(); bar(); banner.on = false; banner();
   if (!ctx.isTeacher()) {
@@ -291,6 +379,9 @@ export async function renderWork(view, id, ctx) {
     if (role === "navigator") { stops.push(ctx.backend.watchLive(pair.id, "code", (d) => { if (live === me) take(d); })); stops.push(ctx.backend.watchLive(pair.id, "result", (d) => { if (live === me) shown(d); })); }
     if (role === "driver") { const c = await ctx.backend.loadLive(pair.id, "code").catch(() => null); seq = c?.seq || 0; push(); }
   }
+  if (les) $(".wk").classList.add("lesson");
+  if (les?.isTest && !ctx.isTeacher()) { const look = setInterval(async () => { const t = await ctx.getTest().catch((e) => (e?.code === "permission-denied" ? null : { open: true })); if (t?.open || live !== me) return; clearInterval(look); await flush(); if (live !== me) return; ctx.toast("The test is closed. Your work is saved."); location.hash = "lesson-17"; }, 10000); stops.push(() => clearInterval(look)); }
+  if (les && !watching) { prepare(les.data, ctx.pyodide()).then(() => { if (les.given) addFiles(les.given); }).catch((e) => { console.error(e); if (live === me) ctx.toast("Python did not load. Check the connection, then reload the page."); }); }
   $("#wkout").innerHTML = `<p class="muted">${fresh ? "Results show here." : "Your work is where you left it. Results show here."}</p>`;
   if (fresh && !watching) dirty = true;
   // Once someone has been in a pair, the log says who is typing at the start of each stretch.
@@ -298,7 +389,7 @@ export async function renderWork(view, id, ctx) {
 }
 
 // ---------------------------------------------------------------- the teacher's side
-const score = (w, task) => (!w ? "" : task === "crawler" ? Object.entries(w.quests || {}).map(([n, x]) => `Q${n} ${x.got}/${x.of}`).join(", ") : w.best !== undefined ? `Submitted: best ${w.best.toFixed(1)}` : (() => { const p = projectOf(task), o = openGates(p, w), next = p.gates.find((g) => !o.includes(g)); return p.gates.length === 1 ? (o.length ? "Writing the project" : "Writing tests") : [...(next ? [`Writing tests for ${next.cls}`] : ["Everything is open"]), ...(next && o.length ? [`${o.map((g) => g.cls).join(", ")} open`] : [])].join(". "); })());
+const score = (w, task) => (!w ? "" : task === "python" ? listScore(w) : task === "crawler" ? Object.entries(w.quests || {}).map(([n, x]) => `Q${n} ${x.got}/${x.of}`).join(", ") : w.best !== undefined ? `Submitted: best ${w.best.toFixed(1)}` : (() => { const p = projectOf(task), o = openGates(p, w), next = p.gates.find((g) => !o.includes(g)); return p.gates.length === 1 ? (o.length ? "Writing the project" : "Writing tests") : [...(next ? [`Writing tests for ${next.cls}`] : ["Everything is open"]), ...(next && o.length ? [`${o.map((g) => g.cls).join(", ")} open`] : [])].join(". "); })());
 export async function renderWorkList(view, ctx) {
   const tasks = Object.entries(TASKS).filter(([, t]) => t.course === ctx.course().id); if (!tasks.length) { location.hash = "teacher"; return; }
   const task = picked(ctx.course().id), info = TASKS[task]; view.innerHTML = '<p class="muted">Loading the class...</p>';
@@ -323,7 +414,7 @@ export async function renderWorkList(view, ctx) {
   $$("[data-end]").forEach((b) => (b.onclick = () => act("Ending the pair...", () => endPair(ctx.backend, pairs.find((p) => p.id === b.dataset.end)))));
   if ($("#swapall")) { $("#swapall").onclick = () => act("Swapping every pair...", async () => { for (const p of pairs) if (p.status === "on") await swapPair(ctx.backend, p); }); $("#endall").onclick = () => act("Ending every pair...", async () => { for (const p of pairs) await endPair(ctx.backend, p); }); }
   const pf = $("#pairform"); if (pf) pf.onsubmit = (e) => { e.preventDefault(); const d = new FormData(pf), driver = d.get("driver"), navigator = d.get("navigator"); if (driver === navigator) return say("Choose two different students."); const names = Object.fromEntries([driver, navigator].map((id) => [id, nameOf(list.find((s) => s.id === id))]));
-    act("Making the pair. This takes a few seconds...", () => startPair({ backend: ctx.backend, course: ctx.course().id, task, driver, navigator, from: d.get("from") === "navigator" ? navigator : driver, names, starts: task === "crawler" ? starters : projectOf(task).starters, diff, grant: (sid) => askPass(ctx, task, sid) })); };
+    act("Making the pair. This takes a few seconds...", () => startPair({ backend: ctx.backend, course: ctx.course().id, task, driver, navigator, from: d.get("from") === "navigator" ? navigator : driver, names, starts: task === "crawler" ? starters : task === "python" ? {} : projectOf(task).starters, diff, grant: (sid) => askPass(ctx, task, sid) })); };
   $("#wkzip").onclick = () => { const files = {}; for (const { s, w } of rows) if (w) for (const [f, v] of Object.entries(w.files)) files[`${(s.name || s.id).replace(/[^\w.@ -]/g, "").trim().replace(/ /g, "_")}/${f}`] = v; download(`${task}.zip`, zip(files)); };
 }
 /** Asks the server for the passes that open a project, one for each gate. Only a teacher's sign-in gets one this way. */
@@ -345,17 +436,19 @@ export async function renderWorkOf(view, sid, ctx) {
   view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1>
       ${proj ? `<p class="small muted">${esc(TASKS[task].title)}</p>` : ""}<p>${esc(score(w, task)) || "Started"} · ${clock(w.ms || 0)} writing · ${added} characters typed, ${removed} taken out · ${w.runs?.length || 0} run${w.runs?.length === 1 ? "" : "s"} · away ${w.away?.length || 0} time${w.away?.length === 1 ? "" : "s"} · ${w.blocked?.n || 0} paste${w.blocked?.n === 1 ? "" : "s"} stopped</p>
       ${proj && openGates(proj, w).length < proj.gates.length ? '<button class="btn small" id="wkgrant">Open all of the project without tests</button>' : ""}</section>
-    ${w.kept?.length ? `<section class="panel"><h2>Before the pair</h2><p>${esc(name)} had different code in ${w.kept[w.kept.length - 1].files ? Object.keys(w.kept[w.kept.length - 1].files).map((f) => `<code>${esc(base(f))}</code>`).join(", ") : ""} before a pair began on ${when(w.kept[w.kept.length - 1].at)}. It is kept here.</p><details><summary>Read it</summary>${Object.entries(w.kept[w.kept.length - 1].files).map(([f, v]) => `<h3>${esc(base(f))}</h3><pre class="wk-show">${hl(v)}</pre>`).join("")}</details><div class="row" style="margin-top:10px"><button class="btn small" id="wkrestore">Put it back</button><span class="small muted" id="wkrestoremsg"></span></div></section>` : ""}
+    ${w.kept?.length ? `<section class="panel"><h2>Before the pair</h2><p>${esc(name)} had different code in ${w.kept[w.kept.length - 1].files ? Object.keys(w.kept[w.kept.length - 1].files).map((f) => `<code>${esc(base(f))}</code>`).join(", ") : ""} before a pair began on ${when(w.kept[w.kept.length - 1].at)}. It is kept here.</p><details><summary>Read it</summary>${Object.entries(w.kept[w.kept.length - 1].files).map(([f, v]) => `<h3>${esc(base(f))}</h3><pre class="wk-show">${hl(v, langOf(f))}</pre>`).join("")}</details><div class="row" style="margin-top:10px"><button class="btn small" id="wkrestore">Put it back</button><span class="small muted" id="wkrestoremsg"></span></div></section>` : ""}
+    ${task === "python" ? `<section class="panel"><h2>Answers</h2><label>Assignment <select id="ansof">${lessons.filter((l) => l.exercises).map((l) => { const p = progress(w, l); return `<option value="${l.n}">A${String(l.n).padStart(2, "0")} · ${p.got} of ${p.of}</option>`; }).join("")}</select></label>${w.test ? `<p>Python Test: <b>${w.test.got} of ${w.test.of}</b> tests pass, last run ${when(w.test.t)}.</p>` : ""}<div id="answers"></div></section>` : ""}
     <section class="panel"><h2>Playback</h2><div class="row"><button class="btn primary" id="pbplay">Play</button><label class="small">Speed <select id="pbspeed"><option value="20">20 times</option><option value="60" selected>60 times</option><option value="300">300 times</option></select></label><span class="small" id="pbat"></span></div>
       <input type="range" id="pb" min="0" max="${ev.length}" value="${ev.length}" aria-label="Change number"><p class="small" id="pbnote" role="status"></p><div class="wk-tabs" id="pbtabs"></div><pre class="wk-show" id="pbcode"></pre></section>
     <section class="panel"><h2>Runs</h2><div class="tablewrap"><table class="ctable"><tbody>${(w.runs || []).slice(-60).reverse().map((r) => `<tr><td>${when(r.t)}</td><td>${esc(r.a)}</td><td>${r.compile ? "did not compile" : r.score !== undefined ? r.score + " of 100" : r.caught !== undefined ? `caught ${r.caught}` : r.ok ? "passed" : "failed"}</td></tr>`).join("") || "<tr><td>None yet</td></tr>"}</tbody></table></div></section>
     ${w.report ? `<section class="panel"><h2>Last hidden test report</h2><pre class="wk-show">${esc(w.report)}</pre></section>` : ""}`;
+  if (task === "python") { const sel = $("#ansof"), begun = lessons.filter((l) => l.exercises && progress(w, l).got); let was = 0; try { was = +sessionStorage.getItem("answers-of"); } catch (e) {} sel.value = String(was || begun[begun.length - 1]?.n || 1); const fill = () => { $("#answers").innerHTML = answersHTML(w, +sel.value); }; fill(); sel.onchange = () => { try { sessionStorage.setItem("answers-of", sel.value); } catch (e) {} fill(); }; }
   let files = {}, at = 0, shown = null, timer = null; const reset = () => { files = { ...start }; at = 0; };
   const seek = (n) => { if (n < at || !at) reset(); while (at < n) { const e = ev[at++]; if (e[1]) files[e[1]] = apply(files[e[1]] || "", e.slice(2)); } };
   const draw = (n, follow = true) => {
     seek(n); const e = ev[n - 1]; if (follow && e?.[1]) shown = e[1]; const f = shown || Object.keys(w.files)[0] || Object.keys(start)[0]; shown = f;
     const touched = [...new Set(typed.map((x) => x[1]))]; $("#pbtabs").innerHTML = touched.map((x) => `<button class="${x === f ? "on" : ""}" data-f="${esc(x)}">${esc(base(x))}</button>`).join(""); $$("[data-f]", $("#pbtabs")).forEach((b) => (b.onclick = () => { shown = b.dataset.f; draw(at, false); }));
-    $("#pbcode").innerHTML = hl(n === ev.length && w.files[f] !== undefined ? w.files[f] : files[f] || ""); $("#pbat").textContent = e ? `${when(e[0])}, change ${n} of ${ev.length}` : "The start";
+    $("#pbcode").innerHTML = hl(n === ev.length && w.files[f] !== undefined ? w.files[f] : files[f] || "", langOf(f)); $("#pbat").textContent = e ? `${when(e[0])}, change ${n} of ${ev.length}` : "The start";
     const gap = n > 1 && e ? e[0] - ev[n - 2][0] : 0; $("#pbnote").textContent = !e ? "" : e[2] === "pair" ? (e[4] ? `A pair with ${e[4]} starts here.` : "") : e[2] === "driver" ? (e[4] ? `${e[4]} is typing from here.` : `${name} is typing alone from here.`) : e[2] === "away" ? `Left the page for ${clock(e[3] * 1000)}.` : !e[1] ? `Tried to ${e[2] === "paste" ? "paste" : e[2] === "drop" ? "drop in" : "add"} ${e[3] || "some"} characters from outside. It was stopped.` : e[5] ? (e[5] === 2 ? "Their own code from before the pair, put back." : "Copied in from the other student's code when the pair began.") : gap > 60000 ? `After a pause of ${clock(gap)}.` : e[4].length > 30 ? `Moved ${e[4].length} characters from inside the workspace.` : "";
   };
   $("#pb").oninput = (e) => { clearTimeout(timer); timer = null; $("#pbplay").textContent = "Play"; draw(+e.target.value); };
@@ -381,4 +474,4 @@ export function zip(files) {
   for (const [name, text] of Object.entries(files)) { const n = enc.encode(name), d = enc.encode(text), c = crc(d), common = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [c, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]]; const h = le([0x04034b50, 4], ...common); parts.push(h, n, d); dir.push(le([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [at, 4]), n); at += h.length + n.length + d.length; }
   const size = dir.reduce((t, x) => t + x.length, 0), k = Object.keys(files).length; return new Blob([...parts, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [k, 2], [k, 2], [size, 4], [at, 4], [0, 2])], { type: "application/zip" });
 }
-function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+export function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }

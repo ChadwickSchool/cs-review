@@ -1,4 +1,4 @@
-import { renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield } from "./workspace.js";
+import { renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield, zip, download } from "./workspace.js";
 import { firebaseConfig, teacherGithubIds, teacherName, firebaseSdk } from "./firebase-config.js";
 import { firebaseBackend, demoBackend, studentId } from "./backend.js";
 import { openItems, blankCard, grade, skillMastery, buildSession, counts, buildMock, partBPoints, partBMax, rowsMax, normOut, normCell, DAY } from "./srs.js";
@@ -10,6 +10,8 @@ import { renderProjectList, renderProject } from "./projects-ui.js";
 import { examModule } from "./exams.js";
 // The Quests tab (AP CSA, spring): the crawler quests, with a walkthrough video slot a teacher fills in.
 import { renderQuestList, renderQuest, renderSetup } from "./quests-ui.js";
+// The Assignments tab (Python for AI): one page for each class meeting, written and run in the browser.
+import { renderLessonList, renderLesson } from "./lessons-ui.js";
 
 // ------------------------------------------------------------------------------------------ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -236,7 +238,17 @@ const projectApi = {
 const workApi = {
   get backend() { return backend; }, sid: () => progressId(), isTeacher: () => isTeacher(), course: () => course, toast, byLastName: (a, b) => byLastName(a, b),
   runner: () => (demo && /^\d+$/.test(params.get("runner") || "") ? `http://localhost:${params.get("runner")}/` : site.runner || ""),
+  // In the demo, ?pyodide=/some/folder/ uses a copy of Pyodide served beside the site, for testing.
+  pyodide: () => (demo && /^\/[\w/.-]+\/$/.test(params.get("pyodide") || "") ? location.origin + params.get("pyodide") : ""),
+  getTest: () => backend.getTest(course.id),
 };
+const lessonApi = {
+  get courseId() { return course.id; }, isTeacher: () => questApi.isTeacher(), videos: () => questApi.videos(), saveVideo: (a, b) => questApi.saveVideo(a, b), removeVideo: (a) => questApi.removeVideo(a), toast: (m) => toast(m),
+  work: () => backend.loadWork(backend.workId(progressId(), "python")), zip: (name, files) => download(name, zip(files)),
+  getTest: () => backend.getTest(course.id), saveTest: (d) => backend.saveTest(course.id, { ...d, ts: Date.now() }),
+};
+// A course with no review questions yet has no review pages.
+const hasReview = () => deck.items?.length > 0;
 const questApi = {
   get courseId() { return course.id; },
   isTeacher: () => isTeacher() && teacherCourses().includes(course),
@@ -272,15 +284,15 @@ function coursePickers(mine) {
 }
 function renderBar() {
   const r = location.hash.slice(1) || "home";
-  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ["review", "Review"], ["misses", "My misses"], ...(deck.mock ? [["mock", deck.mock.name]] : [])];
+  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ...(course.lessons ? [["lessons", "Assignments"]] : []), ...(hasReview() ? [["review", "Review"], ["misses", "My misses"]] : []), ...(deck.mock ? [["mock", deck.mock.name]] : [])];
   if (isTeacher()) links.push(["teacher", "Class"]);
-  if (isTeacher() && (course.quests || course.projects)) links.push(["work-list", "Work"]);
-  if (canEdit()) links.push(["questions", "Questions"]);
+  if (isTeacher() && (course.quests || course.projects || course.lessons)) links.push(["work-list", "Work"]);
+  if (canEdit() && hasReview()) links.push(["questions", "Questions"]);
   const mine = user && onRosterOrTeacher() ? myCourses() : [];
   $("#bar").innerHTML = `<div class="bar-in">
     <a class="mark" href="#home"><span class="tile" aria-hidden="true"></span>${esc(site.name)}</a>
     ${coursePickers(mine)}
-    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && (r.startsWith("quest-") || r.startsWith("work-q"))) || (h === "projects" && (r.startsWith("project-") || (r.startsWith("work-") && !/^work-(q\d|list|of-)/.test(r)))) || (h === "work-list" && r.startsWith("work-of-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
+    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && (r.startsWith("quest-") || r.startsWith("work-q"))) || (h === "lessons" && (r.startsWith("lesson-") || /^work-a\d/.test(r))) || (h === "projects" && (r.startsWith("project-") || (r.startsWith("work-") && !/^work-(q\d|a\d|list|of-)/.test(r)))) || (h === "work-list" && r.startsWith("work-of-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     ${user ? `<div class="who">${user.photo ? `<img src="${esc(user.photo)}" alt="">` : ""}<a href="#account" title="Your account">${esc(displayName())}</a><button class="btn ghost small" id="signout">Sign out</button></div>` : ""}
   </div>`;
   $("#signout")?.addEventListener("click", async () => { await backend.signOut(); location.hash = ""; });
@@ -450,7 +462,12 @@ function renderHome() {
   </section>
   <div id="exambanner">${exams.homeHTML()}</div>
   <section class="choices-home">
-    <div class="panel mode">
+    ${course.lessons ? `<div class="panel mode">
+      <span class="eyebrow">Assignments</span>
+      <p class="small muted">Learn Python by typing and running it here, one assignment for each class. Then move to VS Code with a dataset of your own.</p>
+      <div class="row"><a class="btn primary big" href="#lessons">Open the assignments</a></div>
+    </div>` : ""}
+    ${hasReview() ? `<div class="panel mode">
       <span class="eyebrow">Review</span>
       <div class="row"><span class="num">${c.due}</span><span class="muted">due now</span><span class="num">${c.fresh}</span><span class="muted">new</span></div>
       <p class="small muted">${c.due + c.fresh ? "Ten at a time. Anything you miss comes back in the same set." : `All caught up. The next card is due in ${esc(nextTxt)}. Keep going to practice the ones you know least.`}</p>
@@ -458,7 +475,7 @@ function renderHome() {
       ${deck.focus ? `<div class="row small"><span class="muted">Only:</span>${deck.focus.filter(hasItems).map((f) => `<button class="btn ghost small" data-focus="${f.id}">${esc(f.name)}</button>`).join("")}</div>` : ""}
       ${upcoming().slice(0, 3).map((a) => `<div class="assess"><div><b>${esc(a.name)}</b> <span class="small muted">· ${esc(dayLabel(a.date))} · ${deck.items.filter(covers(a)).length} questions on ${esc(coversText(a))}</span></div>
         <div class="row small"><button class="btn small" data-focus="a:${esc(a.id)}">Review for it</button>${(deck.forms || []).filter((f) => f.items.length && f.items.every(covers(a))).map((f) => `<button class="btn ghost small" data-startform="${esc(f.id)}" title="${esc(f.name)}">${esc(f.short || f.name)} quiz</button>`).join("")}</div></div>`).join("")}
-    </div>
+    </div>` : ""}
     ${course.projects ? `<div class="panel mode">
       <span class="eyebrow">Projects</span>
       <p class="small muted">Twelve projects, from a search tree to data compression. Each page has the starting code, a path through the project, and hints.</p>
@@ -476,7 +493,7 @@ function renderHome() {
       <a class="btn big" href="#mock">${esc(deck.mock.cta || `Take a ${deck.mock.name.toLowerCase()}`)}</a>
     </div>` : ""}
   </section>
-  ${missesPanel(st.cards)}
+  ${hasReview() ? `${missesPanel(st.cards)}
   <section class="panel">
     <div class="row spread"><h2>Skills</h2><span class="small muted">${answered} answered</span></div>
     <div class="skills">
@@ -486,7 +503,7 @@ function renderHome() {
         <span class="pct">${pct(sm[s.id].value)}%</span></div>`).join("")}
     </div>
     <p class="small muted">A skill is full when every item in it has been answered right three times in a row, spaced out over days.</p>
-  </section>`;
+  </section>` : ""}`;
   bindDrills();
   // Exams change during the day (opened, closed, released): look again each time Home opens.
   exams.load().then(() => { const el = $("#exambanner"); if (el && location.hash.slice(1) in { "": 1, home: 1 }) el.innerHTML = exams.homeHTML(); });
@@ -1803,7 +1820,7 @@ async function route() {
 function routeNow() {
   renderBar();
   // Students cannot copy out of, or print, the pages they work from.
-  shield(!!me && !isTeacher() && /^#(quest|project|work)/.test(location.hash), toast);
+  shield(!!me && !isTeacher() && /^#(quest|project|work|lesson-(?!1$|16$|29$))/.test(location.hash), toast);
   if (!location.hash.startsWith("#work-") || location.hash.startsWith("#work-list") || location.hash.startsWith("#work-of-")) leaveWork();
   // Setup is open to everyone, before sign-in and before a student is on a roster.
   if (location.hash === "#setup" && (!user || !onRosterOrTeacher())) return renderSetup(view);
@@ -1820,7 +1837,7 @@ function routeNow() {
   if (r === "work-list" && isTeacher()) return renderWorkList(view, workApi);
   if (r.startsWith("work-of-") && isTeacher()) return renderWorkOf(view, decodeURIComponent(r.slice(8)), workApi);
   if (r.startsWith("work-") && !r.startsWith("work-of-") && r !== "work-list") {
-    const need = /^work-q\d+$/.test(r) ? "quests" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
+    const need = /^work-q\d+$/.test(r) ? "quests" : /^work-a\d\dt?$/.test(r) ? "lessons" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
     if (!c) { location.hash = "home"; return; }
     if (c !== course) { setCourse(c.id); renderBar(); }
     document.documentElement.style.setProperty("--wk-top", $("#bar").offsetHeight + ($("#demoband").hidden ? 0 : $("#demoband").offsetHeight) + "px");
@@ -1828,6 +1845,7 @@ function routeNow() {
   }
   if (r === "cards" && isTeacher()) return renderCards();
   clearInterval(app.clock);
+  if (/^(misses|review|questions)$/.test(r) && !hasReview()) { location.hash = "home"; return; }
   if (r === "misses") return renderMisses();
   if (r === "review") { if (!app.session || app.session.i >= app.session.queue.length) app.session = null; return renderReview(); }
   if (r === "mock" && !deck.mock) { location.hash = "home"; return; }
@@ -1846,6 +1864,10 @@ function routeNow() {
     if (!withQuests) { location.hash = "home"; return; }
     setCourse(withQuests.id); renderBar();
     if (deck.lazy) return route();
+  }
+  if (r === "lessons" || r.startsWith("lesson-")) {
+    if (!course.lessons) { const other = myCourses().find((c) => c.lessons); if (!other) { location.hash = "home"; return; } setCourse(other.id); renderBar(); if (deck.lazy) return route(); }
+    videoCache = null; return r === "lessons" ? renderLessonList(view, lessonApi) : renderLesson(view, +r.slice(7), lessonApi);
   }
   if (course.projects && r === "projects") return renderProjectList(view, projectApi);
   if (course.projects && /^project-\d+$/.test(r)) return renderProject(view, +r.slice(8), projectApi);

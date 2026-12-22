@@ -61,6 +61,8 @@ Name in class, school email, github-username
 
 The editor needs it. It is in the private `algs-grader` project, and `server/README.md` there has the steps: about 15 minutes, once. It needs billing turned on for the Firebase project (the Blaze plan). Then put its address in `site.js` as `runner`, run `npm run build`, commit, and push. Publish `firestore.rules` again too: student work has its own rules.
 
+The Python for AI assignments do not need this server. They run in the student's browser.
+
 ## 9. Before setup day
 
 - `ChadwickSchool/ap-csa-crawler` must be public, with **Settings > Template repository** checked. The Setup page links to it.

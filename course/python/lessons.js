@@ -1,0 +1,4339 @@
+// Generated from the course's specs by site.py in the course folder's _builder. Change the spec, not this file.
+export const UNITS = [[1,"Python",1,17],[2,"NumPy",18,23],[3,"pandas",24,29]];
+export const lessons = [
+ {
+  "n": 1,
+  "where": "both",
+  "day": "W1 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 0,
+    "title": "The Setup",
+    "pre": "The first program is one line. Type it in the editor. The box under the editor holds the command that runs it. Press **Run**.",
+    "programs": [
+     {
+      "file": "ex00.py",
+      "code": "print(\"Hello from Python.\")\n",
+      "cmd": "uv run ex00.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex00.py",
+      "expect": "Hello from Python."
+     }
+    ],
+    "drills": [],
+    "breaks": [],
+    "csq": [],
+    "after": "### In Java you wrote\n\n```\npublic class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello from Java.\");\n    }\n}\n```\n\nand ran it with two commands:\n\n```\njavac Hello.java\njava Hello\n```",
+    "file": "ex00.py"
+   }
+  ],
+  "reflect": [
+   [
+    "How many commits does your repository have, and which one is yours?",
+    "do **On your laptop** on the assignment page first. Then run `git log --oneline` in the terminal."
+   ],
+   [
+    "Delete the closing quotation mark in `ex00.py` and run it. What is the last line of the output, and which character does the `^` point at?",
+    "run it, read the output, then put the quotation mark back and run it again."
+   ],
+   [
+    "The Java program needed a class, a `main` method, and two commands. What did `ex00.py` need?",
+    "count the lines in `ex00.py` and the commands you ran."
+   ]
+  ],
+  "grading": [
+   [
+    "Outputs of Steps 2, 3, 4, and 5 on your laptop, in `evidence/A01.md`",
+    4
+   ],
+   [
+    "`ex00.py` runs here and on your laptop, and the commit is pushed",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "laptop": "Every output goes under its heading in `evidence/A01.md`, in your repository. Type every command.\n\n## Step 1. Open a terminal\n\nOpen VS Code. Choose **Terminal > New Terminal**.\n\n## Step 2. Check Git\n\n```\ngit --version\n```\n\n*You should see* one line that starts with `git version`.\n\n## Step 3. Install uv\n\nMac:\n\n```\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n```\n\nWindows (PowerShell):\n\n```\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n```\n\nClose the terminal. Open a new one.\n\n```\nuv --version\n```\n\n*You should see* one line that starts with `uv`.\n\n*If it broke:* `command not found` means the terminal is the old one. Close VS Code, open it, and run `uv --version` again.\n\n## Step 4. Install Python\n\n```\nuv python install\n```\n\n*You should see* a line that starts with `Installed Python 3.`\n\n```\nuv run python --version\n```\n\n*You should see* a line like `Python 3.14.6`. The numbers after `3.` may differ.\n\n## Step 5. Make your repository\n\n1. Open the template repository link in Portal.\n2. Click **Use this template**, then **Create a new repository**.\n3. Name it `python-for-ai`. Choose **Private**. Click **Create repository**.\n4. Click **Code** and copy the HTTPS address.\n\nIn the terminal:\n\n```\ngit clone PASTE-THE-ADDRESS-HERE\n```\n\n```\ncd python-for-ai\n```\n\nIn VS Code, choose **File > Open Folder** and open `python-for-ai`. Open a new terminal.\n\n```\ngit status\n```\n\n*You should see* `On branch main` and `nothing to commit, working tree clean`.\n\n## Step 6. Check that the AI features are off\n\nThe repository ships `.vscode/settings.json` with this line:\n\n```\n\"chat.disableAIFeatures\": true\n```\n\nOpen `.vscode/settings.json` and confirm the line is there. Copilot and chat assistants are off for this course.\n\n## Step 7. Run the same program here\n\nMake a new file named `ex00.py`. Type the line you ran on the site:\n\n```\nprint(\"Hello from Python.\")\n```\n\nSave it. Run it:\n\n```\nuv run ex00.py\n```\n\n*You should see*\n\n```\nHello from Python.\n```\n\n## Step 8. Fill in the evidence file\n\nOpen `evidence/A01.md`. Paste the output of Steps 2, 3, 4, 5, and 7 under the matching headings.\n\n## Step 9. Commit and push\n\n```\ngit add ex00.py evidence/A01.md\n```\n\n```\ngit commit -m \"A01: setup and ex00\"\n```\n\n```\ngit push\n```\n\nThe first push opens a browser window. Sign in to GitHub.\n\n*You should see* a line that ends with `main -> main`.\n\n*If it broke:* `Author identity unknown` means Git does not know your name. Run these two commands with your own email and name, then commit again.\n\n```\ngit config --global user.email \"you@example.com\"\n```\n\n```\ngit config --global user.name \"Your Name\"\n```",
+  "titles": [
+   [
+    0,
+    "The Setup"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 2,
+  "where": "site",
+  "day": "W1 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 1,
+    "title": "A Good First Program",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex01.py",
+      "code": "# ex01.py\n# A line that starts with a pound sign is a comment. Python skips it.\nprint(\"Hello from Python.\")\nprint(\"This file has no class and no main method.\")\nprint(\"Each line runs in order, top to bottom.\")\nprint('Single quotes work too.')\nprint(\"Use double quotes when the text has an apostrophe: it's fine.\")\nprint(\"A model\", \"is\", \"a function.\")  # commas put a space between the pieces\nprint(\"Lines printed:\", 7)\n",
+      "cmd": "uv run ex01.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex01.py",
+      "expect": "Hello from Python.\nThis file has no class and no main method.\nEach line runs in order, top to bottom.\nSingle quotes work too.\nUse double quotes when the text has an apostrophe: it's fine.\nA model is a function.\nLines printed: 7"
+     }
+    ],
+    "drills": [
+     {
+      "text": "Add `print()` with nothing inside the parentheses, between any two lines.",
+      "edit": true
+     },
+     {
+      "text": "Add `, sep=\"-\"` after `\"a function.\"` and inside the parentheses.",
+      "edit": true
+     },
+     {
+      "text": "Add `, end=\"\"` after `\"Hello from Python.\"` and inside the parentheses.",
+      "edit": true
+     },
+     {
+      "text": "Put `# ` in front of the `print` that uses single quotes.",
+      "edit": true
+     },
+     {
+      "text": "Put a semicolon at the end of the last line.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Delete the closing parenthesis on any `print` line.",
+      "edit": true
+     },
+     {
+      "text": "Add four spaces in front of any `print` line.",
+      "edit": true
+     },
+     {
+      "text": "Change one `print` to `Print`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Do I need semicolons?",
+      "No. The end of the line ends the statement."
+     ],
+     [
+      "Single or double quotes?",
+      "They mean the same thing. Pick the one the text does not contain."
+     ],
+     [
+      "Why `uv run` and not `python`?",
+      "`uv run` uses the Python that uv installed in Ex 0. The box under the editor takes the same commands as your laptop."
+     ]
+    ],
+    "file": "ex01.py"
+   },
+   {
+    "n": 2,
+    "title": "Numbers, Math, and Names",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex02.py",
+      "code": "# ex02.py\nquiz_1 = 18\nquiz_2 = 15\nquiz_3 = 20\npoints_possible = 20\n\ntotal = quiz_1 + quiz_2 + quiz_3\naverage = total / 3\n\nprint(\"Total:\", total)\nprint(\"Average:\", average)\nprint(\"Whole points in the average:\", total // 3)\nprint(\"Points left over:\", total % 3)\nprint(\"Quiz 1 as a fraction:\", quiz_1 / points_possible)\n\nprint(\"20 / 4 =\", 20 / 4)\nprint(\"20 // 4 =\", 20 // 4)\nprint(\"7 / 2 =\", 7 / 2)\nprint(\"7 // 2 =\", 7 // 2)\nprint(\"-7 // 2 =\", -7 // 2)\nprint(\"2 ** 10 =\", 2 ** 10)\nprint(\"Is quiz 3 a perfect score?\", quiz_3 == points_possible)\n\n# One name can hold three different types.\nscore = 18\nprint(score, type(score))\nscore = 18.5\nprint(score, type(score))\nscore = \"eighteen\"\nprint(score, type(score))\n",
+      "cmd": "uv run ex02.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex02.py",
+      "expect": "Total: 53\nAverage: 17.666666666666668\nWhole points in the average: 17\nPoints left over: 2\nQuiz 1 as a fraction: 0.9\n20 / 4 = 5.0\n20 // 4 = 5\n7 / 2 = 3.5\n7 // 2 = 3\n-7 // 2 = -4\n2 ** 10 = 1024\nIs quiz 3 a perfect score? True\n18 <class 'int'>\n18.5 <class 'float'>\neighteen <class 'str'>"
+     }
+    ],
+    "drills": [
+     {
+      "text": "Change `quiz_2` to `16`. Predict the first four lines of output.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(round(average, 2))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(7 % 2, 8 % 2)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(int(17.9))`.",
+      "edit": true
+     },
+     {
+      "text": "Add these three lines:\n   ```python\n   x = 5\n   x += 1\n   print(x)\n   ```",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `total` to `totl` inside the first `print`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(\"18\" + 2)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(10 / 0)` at the bottom.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Where do I declare the type?",
+      "You do not. A name takes the type of whatever value it holds."
+     ],
+     [
+      "Why is `20 / 4` equal to `5.0` and not `5`?",
+      "`/` gives a float every time, even when the division comes out even."
+     ],
+     [
+      "Where is `x++`?",
+      "Python does not have it. Write `x += 1`."
+     ],
+     [
+      "Why `quiz_1` and not `quiz1` or `quizOne`?",
+      "Python names use lowercase words joined by underscores."
+     ]
+    ],
+    "note": "**`/` always gives a decimal and `//` always rounds down.** `7 // 2` is `3` and `-7 // 2` is `-4`.",
+    "drillOutro": "Change `quiz_2` back to `15` when you finish.",
+    "file": "ex02.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Your `ex02.py` output shows the average as `17.666666666666668`. The last digit is 8. Run `print(0.1 + 0.2)` and write what it prints. What do the two outputs have in common?",
+    "add the line at the bottom of `ex02.py` and run it."
+   ],
+   [
+    "The average prints as `17.666666666666668` and the whole points print as `17`. Which operator produced each one?",
+    "find the two lines in your output and the two lines of code that printed them."
+   ],
+   [
+    "Add `print(int(-7 / 2))` and run it. It does not print what `-7 // 2` printed. What does each one do with -3.5?",
+    "run it and compare the result with the `-7 // 2` line of your output."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    1,
+    "A Good First Program"
+   ],
+   [
+    2,
+    "Numbers, Math, and Names"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 3,
+  "where": "site",
+  "day": "W1 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 3,
+    "title": "Strings and f-strings",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex03.py",
+      "code": "# ex03.py\nmodel = \"nearest neighbor\"\nrows = 344\naccuracy = 0.91279\nnote = \"\"\"Triple quotes\nkeep the line breaks\nyou type.\"\"\"\n\nprint(model)\nprint(len(model))\nprint(model.upper())\nprint(model.title())\nprint(model.split())\nprint(model.replace(\"nearest\", \"closest\"))\nprint(model[0], model[-1])\nprint(model + \" classifier\")\nprint(\"-\" * 30)\n\nprint('She said \"run it\" twice.')\nprint(note)\nprint(\"-\" * 30)\n\n# An f-string starts with f. Anything inside { } is Python code.\nprint(f\"The {model} model saw {rows} rows.\")\nprint(f\"Accuracy: {accuracy}\")\nprint(f\"Accuracy to two places: {accuracy:.2f}\")\nprint(f\"Accuracy as a percent: {accuracy:.1%}\")\nprint(f\"Rows times 1000: {rows * 1000:,}\")\nprint(f\"[{rows:>8}]\")\nprint(f\"[{model:<20}]\")\n",
+      "cmd": "uv run ex03.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex03.py",
+      "expect": "nearest neighbor\n16\nNEAREST NEIGHBOR\nNearest Neighbor\n['nearest', 'neighbor']\nclosest neighbor\nn r\nnearest neighbor classifier\n------------------------------\nShe said \"run it\" twice.\nTriple quotes\nkeep the line breaks\nyou type.\n------------------------------\nThe nearest neighbor model saw 344 rows.\nAccuracy: 0.91279\nAccuracy to two places: 0.91\nAccuracy as a percent: 91.3%\nRows times 1000: 344,000\n[     344]\n[nearest neighbor    ]"
+     }
+    ],
+    "drills": [
+     {
+      "text": "Add `print(model[0:7])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(model.count(\"n\"))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(\"neigh\" in model)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(f\"{accuracy:.0%}\")`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(f\"{accuracy=}\")`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(\"Rows: \" + rows)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Delete the `f` in front of the first f-string. This one is not an error. Read the line that changed.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(model[40])` at the bottom.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why is the length 16?",
+      "The space counts."
+     ],
+     [
+      "Can I change one character of a string?",
+      "No. `model[0] = \"N\"` is an error. Build a new string with a method such as `replace`."
+     ],
+     [
+      "What does `model.upper` print without the parentheses?",
+      "The method itself, not its result. Add `()` to call it."
+     ]
+    ],
+    "note": "**Python will not join a string and a number with `+`.** Use an f-string.",
+    "file": "ex03.py"
+   },
+   {
+    "n": 4,
+    "title": "Asking Questions",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex04.py",
+      "code": "# ex04.py\nimport sys\n\nprint(\"This file is\", sys.argv[0])\nprint(\"Everything after uv run:\", sys.argv)\n\nname = input(\"Name: \")\nclasses = int(input(\"Classes today: \"))\nminutes = float(input(\"Minutes per class: \"))\n\ntotal = classes * minutes\nprint(f\"{name} has {total} minutes of class today.\")\nprint(f\"That is {total / 60:.1f} hours.\")\nprint(type(name), type(classes), type(minutes))\n",
+      "cmd": "uv run ex04.py first second"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex04.py first second",
+      "typed": [
+       "Sam",
+       "4",
+       "80"
+      ],
+      "expect": "This file is ex04.py\nEverything after uv run: ['ex04.py', 'first', 'second']\nName: Sam\nClasses today: 4\nMinutes per class: 80\nSam has 320.0 minutes of class today.\nThat is 5.3 hours.\n<class 'str'> <class 'int'> <class 'float'>"
+     }
+    ],
+    "drills": [
+     {
+      "text": "Run it and enter `Sam`, `4`, and `45.5`. Predict the two lines that start `Sam has` and `That is`."
+     },
+     {
+      "text": "Change `:.1f` to `:.3f`. Enter `Sam`, `4`, and `80`. Predict the line that starts `That is`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(name * 3)` at the bottom. Enter `Sam`, `4`, and `80`. Predict the new last line.",
+      "edit": true
+     },
+     {
+      "text": "Run `uv run ex04.py` with no extra words. Predict the line that starts `Everything after uv run:`."
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change nothing. Run it and type `ten` for the number of classes."
+     },
+     {
+      "text": "Change nothing. Run it and type `2.5` for the number of classes."
+     },
+     {
+      "text": "Add `print(sys.argv[1])` at the bottom. Run `uv run ex04.py` with no extra words.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Does `int()` round?",
+      "No. `int(4.9)` is `4`."
+     ],
+     [
+      "Why does `int(\"4.0\")` fail when `float(\"4.0\")` works?",
+      "`int()` reads only whole-number text. Use `float()`, or `int(float(\"4.0\"))`."
+     ]
+    ],
+    "runNote": "Run it with two extra words after the file name. Type the whole command in the box under the editor:",
+    "typeNote": "Type `Sam`, `4`, and `80` when it asks.",
+    "note": "**`input()` always returns a string.** Convert it with `int()` or `float()` before you do math. `sys.argv[0]` is the file name, and the extra words start at `sys.argv[1]`.",
+    "drillOutro": "Change `:.3f` back to `:.1f` when you finish.",
+    "file": "ex04.py"
+   }
+  ],
+  "reflect": [
+   [
+    "One line of your `ex03.py` output is `Rows times 1000: 344,000`. Delete the colon and the comma inside the braces on that line and run it. What prints now, and what did `:,` do?",
+    "edit the line, run `uv run ex03.py`, then put the `:,` back."
+   ],
+   [
+    "Remove `int(` and its closing `)` from the `classes` line of `ex04.py`. Run it and enter `Sam`, `4`, and `80`. Give the last line of the error. What type was `classes`?",
+    "run it, read the error, then put `int( )` back."
+   ],
+   [
+    "Run `uv run ex04.py one two three`. Copy out the line that starts `Everything after uv run:`. How many items are in the list, and what is item 0?",
+    "run the command and read the second line of output."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    3,
+    "Strings and f-strings"
+   ],
+   [
+    4,
+    "Asking Questions"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 4,
+  "where": "site",
+  "day": "W2 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 5,
+    "title": "Truth",
+    "pre": "Fill in the predictions first. The program does not run until all twenty are in. Write `True`, `False`, or the value for each of the twenty lines.",
+    "programs": [
+     {
+      "file": "ex05.py",
+      "code": "# ex05.py\nscore = 85\nname = \"Ada\"\nscores = []\n\nprint(1, True and False)\nprint(2, True or False)\nprint(3, not True)\nprint(4, not (True and False))\nprint(5, 3 == 3.0)\nprint(6, \"a\" == \"A\")\nprint(7, score != 85)\nprint(8, score >= 85)\nprint(9, 80 <= score < 90)\nprint(10, score > 90 or name == \"Ada\")\nprint(11, score > 90 and name == \"Ada\")\nprint(12, not score > 90)\nprint(13, \"d\" in name)\nprint(14, \"x\" not in name)\nprint(15, bool(0))\nprint(16, bool(\"\"))\nprint(17, bool(\"False\"))\nprint(18, bool(scores))\nprint(19, 1 == 1 and \"a\" < \"b\")\nprint(20, True and not False or False)\n",
+      "cmd": "uv run ex05.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex05.py",
+      "lines": 20
+     }
+    ],
+    "predict": 20,
+    "see": "*You should see* twenty numbered lines. 12 of them end in `True`. The full output is not printed here, because you predicted it first.",
+    "drillOutro": "Change `score` back to `85` when you finish.",
+    "drills": [
+     {
+      "text": "Change `score` to `90`. Predict lines 7 through 12.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(0 or \"default\")` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(1 < 2 < 3 < 2)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(None == False, bool(None))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change the `and` on line 1 to `&&`.",
+      "edit": true
+     },
+     {
+      "text": "Change `True` to `true` on line 2.",
+      "edit": true
+     },
+     {
+      "text": "Change `not True` to `!True` on line 3.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Where are `&&`, `||`, and `!`?",
+      "Python spells them `and`, `or`, and `not`."
+     ],
+     [
+      "Which values count as false?",
+      "`False`, `None`, `0`, `0.0`, the empty string, and empty collections such as `[]`. Everything else counts as true."
+     ],
+     [
+      "Why is `True` capitalized?",
+      "`True`, `False`, and `None` are the three capitalized keywords."
+     ]
+    ],
+    "file": "ex05.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Line 17 prints `True` and line 16 prints `False`. Both are `bool` of a string. What is different about the two strings?",
+    "read lines 16 and 17 of your code and your output."
+   ],
+   [
+    "Which of your twenty predictions were wrong? For one of them, say what you expected and why Python printed something else.",
+    "compare your predictions with your output."
+   ],
+   [
+    "Change line 9 to `print(9, 80 <= score and score < 90)` and run it. Does the output change? Which form would you write?",
+    "edit line 9, run `uv run ex05.py`, and compare line 9 with your output."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    5,
+    "Truth"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 5,
+  "where": "site",
+  "day": "W2 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 6,
+    "title": "If, Elif, Else",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex06.py",
+      "code": "# ex06.py\nscore = int(input(\"Score: \"))\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\n\nprint(f\"Score {score}: grade {grade}\")\n\nif grade == \"A\" or grade == \"B\":\n    print(\"Honor roll.\")\n\nif score < 0 or score > 100:\n    print(\"That score is out of range.\")\nelif score == 100:\n    print(\"Perfect.\")\n\npassed = \"yes\" if score >= 70 else \"no\"\nprint(\"Passed:\", passed)\n",
+      "cmd": "uv run ex06.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex06.py",
+      "typed": [
+       "85"
+      ],
+      "expect": "Score: 85\nScore 85: grade B\nHonor roll.\nPassed: yes"
+     }
+    ],
+    "typeNote": "Type `85` when it asks.",
+    "note": "**The indentation is the block.** Four spaces, no braces. A line that is not indented ends the block.",
+    "drillOutro": "Put the two tests back in their first order when you finish.",
+    "drills": [
+     {
+      "text": "Run it and enter `90`."
+     },
+     {
+      "text": "Run it and enter `69`."
+     },
+     {
+      "text": "Run it and enter `100`."
+     },
+     {
+      "text": "Run it and enter `105`."
+     },
+     {
+      "text": "Swap the first two tests so `score >= 80` comes first and gives `\"B\"`, and `score >= 90` comes second and gives `\"A\"`. Enter `95`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Delete the colon after `score >= 90`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the four spaces in front of `grade = \"A\"`.",
+      "edit": true
+     },
+     {
+      "text": "Change `score == 100` to `score = 100`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Tabs or spaces?",
+      "Four spaces. The editor types four spaces when you press Tab."
+     ],
+     [
+      "Where is `else if`?",
+      "It is one word: `elif`."
+     ],
+     [
+      "Do I need parentheses around the test?",
+      "No. `if score >= 90:` is the usual form."
+     ]
+    ],
+    "file": "ex06.py"
+   },
+   {
+    "n": 7,
+    "title": "Loops",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex07.py",
+      "code": "# ex07.py\ncount = 0\nwhile count < 3:\n    print(\"while\", count)\n    count += 1\n\nfor i in range(3):\n    print(\"for\", i)\n\nfor i in range(2, 11, 4):\n    print(\"step\", i)\n\nfor i in range(5, 0, -1):\n    print(\"down\", i)\n\ntotal = 0\nfor n in range(1, 101):\n    total += n\nprint(\"Sum of 1 to 100:\", total)\n\nfor n in range(1, 20):\n    if n % 2 == 0:\n        continue\n    if n > 7:\n        break\n    print(\"odd\", n)\n\nfor letter in \"AI\":\n    print(letter)\n",
+      "cmd": "uv run ex07.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex07.py",
+      "expect": "while 0\nwhile 1\nwhile 2\nfor 0\nfor 1\nfor 2\nstep 2\nstep 6\nstep 10\ndown 5\ndown 4\ndown 3\ndown 2\ndown 1\nSum of 1 to 100: 5050\nodd 1\nodd 3\nodd 5\nodd 7\nA\nI"
+     }
+    ],
+    "note": "**`range(start, stop, step)` stops before `stop`.** `range(3)` is 0, 1, 2.",
+    "drillOutro": "Undo drills 3 and 4 when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(list(range(4)))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(list(range(10, 0, -3)))`.",
+      "edit": true
+     },
+     {
+      "text": "Change `count < 3` to `count <= 3`.",
+      "edit": true
+     },
+     {
+      "text": "Change `n > 7` to `n > 11`. Predict how many lines start with `odd`.",
+      "edit": true
+     },
+     {
+      "text": "Add these lines at the bottom. Predict how many lines they print.\n   ```python\n   for row in range(2):\n       for col in range(3):\n           print(row, col)\n   ```",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Delete the line `count += 1`. The program does not stop. Press **Stop** and read the last line.",
+      "edit": true
+     },
+     {
+      "text": "Change `range(3)` to `3` in the first `for` loop.",
+      "edit": true
+     },
+     {
+      "text": "Change `range(3)` to `range(1.5)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Where is `for (int i = 0; i < 3; i++)`?",
+      "`for i in range(3):` does the same job."
+     ],
+     [
+      "Is there a do-while loop?",
+      "No. Use `while True:` with a `break`."
+     ],
+     [
+      "Can I loop over a string?",
+      "Yes. A `for` loop takes anything that holds a sequence of items, one item at a time."
+     ]
+    ],
+    "file": "ex07.py"
+   }
+  ],
+  "reflect": [
+   [
+    "In drill 5 of Ex 6, a 95 got a `B`. Why did Python never reach the `score >= 90` test?",
+    "read your drill 5 output and the order of the tests you typed."
+   ],
+   [
+    "Your `ex07.py` prints `step` lines from `range(2, 11, 4)`. Which numbers did it print, and why is 11 not one of them?",
+    "find the lines that start with `step` in your output."
+   ],
+   [
+    "Change `range(1, 101)` to `range(101)` and run it. Does the sum change? Why or why not?",
+    "edit the line, run `uv run ex07.py`, and read the line that starts `Sum of 1 to 100:`."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    6,
+    "If, Elif, Else"
+   ],
+   [
+    7,
+    "Loops"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 6,
+  "where": "site",
+  "day": "W2 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 8,
+    "title": "Lists",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex08.py",
+      "code": "# ex08.py\ntemps = [68, 71, 75, 79, 74, 66]\n\nprint(temps)\nprint(len(temps))\nprint(temps[0], temps[1], temps[-1])\nprint(temps[1:4])\nprint(temps[:2], temps[4:])\n\ntemps.append(70)\nprint(temps)\nlast = temps.pop()\nprint(last, temps)\ntemps[0] = 69\nprint(temps)\ntemps.insert(1, 72)\nprint(temps)\ntemps.remove(79)\nprint(temps)\n\nprint(75 in temps, 100 in temps)\nprint(temps.index(75))\nprint(min(temps), max(temps), sum(temps))\nprint(sorted(temps))\nprint(temps)\n\nmixed = [1, \"two\", 3.0, [4, 5]]\nprint(mixed[3][0], len(mixed))\n\n# Two names, one list.\ncopy = temps\ncopy.append(0)\nprint(temps)\n",
+      "cmd": "uv run ex08.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex08.py",
+      "expect": "[68, 71, 75, 79, 74, 66]\n6\n68 71 66\n[71, 75, 79]\n[68, 71] [74, 66]\n[68, 71, 75, 79, 74, 66, 70]\n70 [68, 71, 75, 79, 74, 66]\n[69, 71, 75, 79, 74, 66]\n[69, 72, 71, 75, 79, 74, 66]\n[69, 72, 71, 75, 74, 66]\nTrue False\n3\n66 75 427\n[66, 69, 71, 72, 74, 75]\n[69, 72, 71, 75, 74, 66]\n4 4\n[69, 72, 71, 75, 74, 66, 0]"
+     }
+    ],
+    "note": "**`copy = temps` does not copy.** Both names point at the same list. `temps[:]` or `list(temps)` makes a new one.",
+    "drillOutro": "Change `temps[:]` back to `temps` when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(temps[-2])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(temps[::2])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(temps + [1, 2])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len(temps * 2))`.",
+      "edit": true
+     },
+     {
+      "text": "Change `copy = temps` to `copy = temps[:]`. Predict the last line.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(temps[10])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `temps.remove(999)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `temps.push(5)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Do I set the size of a list?",
+      "No. It grows with `append` and shrinks with `pop` and `remove`."
+     ],
+     [
+      "Does `sorted(temps)` change the list?",
+      "No. It returns a new list. `temps.sort()` changes the list in place and returns `None`."
+     ],
+     [
+      "Can one list hold different types?",
+      "Yes."
+     ]
+    ],
+    "file": "ex08.py"
+   },
+   {
+    "n": 9,
+    "title": "Looping Over Lists",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex09.py",
+      "code": "# ex09.py\ntemps = [68, 71, 75, 79, 74, 66]\ndays = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"]\n\nfor t in temps:\n    print(t)\n\nfor i, t in enumerate(temps):\n    print(i, t)\n\nfor day, t in zip(days, temps):\n    print(f\"{day}: {t}\")\n\ntotal = 0\nfor t in temps:\n    total += t\nprint(\"Total:\", total)\nprint(\"Average:\", total / len(temps))\n\nhighest = temps[0]\nfor t in temps:\n    if t > highest:\n        highest = t\nprint(\"Highest:\", highest)\n\nwarm = []\nfor day, t in zip(days, temps):\n    if t >= 74:\n        warm.append(day)\nprint(\"Warm days:\", warm)\n\nfor i in range(len(temps)):\n    temps[i] = temps[i] - 32\nprint(temps)\n",
+      "cmd": "uv run ex09.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex09.py",
+      "expect": "68\n71\n75\n79\n74\n66\n0 68\n1 71\n2 75\n3 79\n4 74\n5 66\nMon: 68\nTue: 71\nWed: 75\nThu: 79\nFri: 74\nSat: 66\nTotal: 433\nAverage: 72.16666666666667\nHighest: 79\nWarm days: ['Wed', 'Thu', 'Fri']\n[36, 39, 43, 47, 42, 34]"
+     }
+    ],
+    "drillOutro": "Undo all four changes when you finish.",
+    "drills": [
+     {
+      "text": "Change `enumerate(temps)` to `enumerate(temps, start=1)`. Predict the first of those lines.",
+      "edit": true
+     },
+     {
+      "text": "Change `t > highest` to `t < highest`. Predict the line that starts `Highest:`.",
+      "edit": true
+     },
+     {
+      "text": "Change `t >= 74` to `t < 70`. Predict the line that starts `Warm days:`.",
+      "edit": true
+     },
+     {
+      "text": "Delete `\"Sat\"` and the comma in front of it from `days`. Predict how many lines the `zip` loop prints.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change the last loop to the two lines below. This one is not an error. Read the last line of output.\n   ```python\n   for t in temps:\n       t = t - 32\n   ```",
+      "edit": true
+     },
+     {
+      "text": "Change `range(len(temps))` to `range(len(temps) + 1)`.",
+      "edit": true
+     },
+     {
+      "text": "Change `for i, t in enumerate(temps):` to `for i, t in temps:`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "When do I need the index?",
+      "Only when you change the list or need the position. Otherwise loop over the items."
+     ],
+     [
+      "What does `zip` do when the lists differ in length?",
+      "It stops at the end of the shorter one."
+     ],
+     [
+      "Is there a shortcut for the total?",
+      "`sum(temps)`. This exercise writes the loop out once."
+     ]
+    ],
+    "file": "ex09.py"
+   }
+  ],
+  "reflect": [
+   [
+    "The last line of your `ex08.py` output ends in `0`, and the program never called `temps.append(0)`. Which line put the 0 there?",
+    "read the last four lines of `ex08.py` and the last line of your output."
+   ],
+   [
+    "In Break It 1 of Ex 9, the list printed unchanged. What did `t = t - 32` change instead?",
+    "read what Break It 1 printed and the two lines you typed."
+   ],
+   [
+    "Add `print(sum(temps) / len(temps))` right under the line that prints `Average:` in `ex09.py`. Do the two lines match?",
+    "add the line, run `uv run ex09.py`, and compare the two lines."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    8,
+    "Lists"
+   ],
+   [
+    9,
+    "Looping Over Lists"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 7,
+  "where": "site",
+  "day": "W3 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 10,
+    "title": "Functions",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex10.py",
+      "code": "# ex10.py\ndef average(numbers):\n    \"\"\"Return the mean of a list of numbers.\"\"\"\n    return sum(numbers) / len(numbers)\n\n\ndef describe(numbers, label=\"scores\", places=1):\n    avg = average(numbers)\n    print(f\"{len(numbers)} {label}, average {avg:.{places}f}\")\n\n\ndef shout(text):\n    print(text.upper())\n\n\nquizzes = [18, 15, 20]\nprint(average(quizzes))\ndescribe(quizzes)\ndescribe(quizzes, \"quizzes\")\ndescribe(quizzes, places=3)\ndescribe(label=\"points\", numbers=[1, 2])\n\nresult = shout(\"no return here\")\nprint(result)\nprint(average.__doc__)\n",
+      "cmd": "uv run ex10.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex10.py",
+      "expect": "17.666666666666668\n3 scores, average 17.7\n3 quizzes, average 17.7\n3 scores, average 17.667\n2 points, average 1.5\nNO RETURN HERE\nNone\nReturn the mean of a list of numbers."
+     }
+    ],
+    "note": "**A function with no `return` gives back `None`.** There is no return type and there are no parameter types.",
+    "drills": [
+     {
+      "text": "Add `describe(quizzes, \"quizzes\", 0)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(average([10]))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(describe(quizzes))`. Predict both lines it prints.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(average)` with no parentheses after `average`. Predict the first word of the output.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `average()` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `average([])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `describe(places=2)`.",
+      "edit": true
+     },
+     {
+      "text": "Move the line `print(average(quizzes))` to the top of the file, above the first `def`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Where does the function go?",
+      "Above the first line that calls it. Python reads the file from the top."
+     ],
+     [
+      "What is the string under `def average`?",
+      "A docstring. It is the function's description, and `help(average)` prints it."
+     ],
+     [
+      "Can two functions have the same name with different parameters?",
+      "No. The second `def` replaces the first. Use default values instead."
+     ]
+    ],
+    "file": "ex10.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Your output has a line that says `None`. Which function produced it, and what is missing from that function?",
+    "find `None` in your output and the `print` that produced it."
+   ],
+   [
+    "`describe(quizzes, places=3)` skips `label`. What did `label` equal inside the function for that call?",
+    "read the third `describe` line of your output."
+   ],
+   [
+    "Change `return sum(numbers) / len(numbers)` to `sum(numbers) / len(numbers)` with no `return`. Run it. Give the last line of the error and say which line of the file it names.",
+    "edit the line, run `uv run ex10.py`, read the error from the bottom up, then put `return` back."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    10,
+    "Functions"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 8,
+  "where": "site",
+  "day": "W3 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 11,
+    "title": "Tuples and Unpacking",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex11.py",
+      "code": "# ex11.py\ndef low_high(numbers):\n    return min(numbers), max(numbers)\n\n\ntemps = [68, 71, 75, 79, 74, 66]\n\npair = low_high(temps)\nprint(pair, type(pair))\nprint(pair[0], pair[1])\n\nlow, high = low_high(temps)\nprint(low, high)\n\na = 1\nb = 2\na, b = b, a\nprint(a, b)\n\npoint = (3, 4)\nx, y = point\nprint(x + y)\n\nfirst, *rest = temps\nprint(first, rest)\n\nsingle = (5,)\nnot_a_tuple = (5)\nprint(type(single), type(not_a_tuple))\n\nprint(len(point), point + (5,), 4 in point)\n",
+      "cmd": "uv run ex11.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex11.py",
+      "expect": "(66, 79) <class 'tuple'>\n66 79\n66 79\n2 1\n7\n68 [71, 75, 79, 74, 66]\n<class 'tuple'> <class 'int'>\n2 (3, 4, 5) True"
+     }
+    ],
+    "note": "**A function returns two values by returning one tuple.** The comma makes the tuple. The parentheses are optional.",
+    "drills": [
+     {
+      "text": "Add `print(low_high([5]))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `*start, last = temps` and then `print(start, last)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `name, score = \"Ada\", 90` and then `print(score, name)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(tuple(temps)[:2], list(point))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `point[0] = 10` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `low, high, middle = low_high(temps)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `x, y = (1, 2, 3)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "When do I use a tuple and when a list?",
+      "A tuple for a fixed group of values that belong together, such as a pair. A list for a collection that grows or changes."
+     ],
+     [
+      "Can I change a tuple?",
+      "No. Make a new one."
+     ],
+     [
+      "Why the comma in `(5,)`?",
+      "Without it, `(5)` is the number 5 in parentheses."
+     ]
+    ],
+    "file": "ex11.py"
+   },
+   {
+    "n": 12,
+    "title": "Dictionaries",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex12.py",
+      "code": "# ex12.py\nscores = {\"quiz 1\": 18, \"quiz 2\": 15}\n\nprint(scores)\nprint(scores[\"quiz 1\"])\n\nscores[\"quiz 3\"] = 20\nscores[\"quiz 2\"] = 16\nprint(scores, len(scores))\n\nprint(\"quiz 4\" in scores)\nprint(scores.get(\"quiz 4\"))\nprint(scores.get(\"quiz 4\", 0))\n\ndel scores[\"quiz 1\"]\nprint(scores)\n\nfor name in scores:\n    print(name)\n\nfor name, points in scores.items():\n    print(f\"{name}: {points}\")\n\nprint(list(scores.keys()), list(scores.values()), sum(scores.values()))\n\n# Counting with a dictionary.\nword = \"mississippi\"\ncounts = {}\nfor letter in word:\n    counts[letter] = counts.get(letter, 0) + 1\nprint(counts)\n",
+      "cmd": "uv run ex12.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex12.py",
+      "expect": "{'quiz 1': 18, 'quiz 2': 15}\n18\n{'quiz 1': 18, 'quiz 2': 16, 'quiz 3': 20} 3\nFalse\nNone\n0\n{'quiz 2': 16, 'quiz 3': 20}\nquiz 2\nquiz 3\nquiz 2: 16\nquiz 3: 20\n['quiz 2', 'quiz 3'] [16, 20] 36\n{'m': 1, 'i': 4, 's': 4, 'p': 2}"
+     }
+    ],
+    "note": "**`counts.get(letter, 0) + 1` is the counting line.** It reads the count so far, or 0 the first time, and stores one more.",
+    "drillOutro": "Change `word` back to `\"mississippi\"` when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(counts[\"s\"], counts.get(\"z\", 0))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Change `word` to `\"banana\"`. Predict the last line.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(20 in scores, 20 in scores.values())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(max(counts, key=counts.get))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(scores[\"quiz 9\"])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `scores[[1, 2]] = 5`.",
+      "edit": true
+     },
+     {
+      "text": "Change `counts.get(letter, 0) + 1` to `counts[letter] + 1`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "What is a dictionary for?",
+      "Looking a value up by its key instead of by its position. Curly braces make one and square brackets read and write it."
+     ],
+     [
+      "Does a dictionary keep its order?",
+      "Yes. Items stay in the order they were added."
+     ],
+     [
+      "What can be a key?",
+      "Strings, numbers, and tuples. Not lists."
+     ]
+    ],
+    "file": "ex12.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`low_high(temps)` has one `return` line and the program stores the result in two names. What type did the function return?",
+    "read the first line of your `ex11.py` output."
+   ],
+   [
+    "Your `counts` dictionary for `mississippi` has four keys. Why four, when the word has eleven letters?",
+    "read the last line of your `ex12.py` output."
+   ],
+   [
+    "In Break It 3 of Ex 12, which letter was Python on when it failed, and why does `.get(letter, 0)` not fail there?",
+    "read the last line of what Break It 3 printed."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    11,
+    "Tuples and Unpacking"
+   ],
+   [
+    12,
+    "Dictionaries"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 9,
+  "where": "site",
+  "day": "W3 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 13,
+    "title": "Reading Files",
+    "pre": "`data/alice.txt` is ready for your program to open. It is the full text of *Alice's Adventures in Wonderland* from Project Gutenberg.",
+    "programs": [
+     {
+      "file": "ex13.py",
+      "code": "# ex13.py\nwith open(\"data/alice.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\n\nprint(type(text), len(text))\nprint(text[:32])\n\nwith open(\"data/alice.txt\", encoding=\"utf-8\") as f:\n    lines = f.readlines()\n\nprint(type(lines), len(lines))\nprint(lines[0])\nprint(repr(lines[0]))\nprint(lines[0].strip())\n\ncount = 0\nwith open(\"data/alice.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        if \"Alice\" in line:\n            count += 1\nprint(\"Lines that mention Alice:\", count)\n\nlongest = \"\"\nfor line in lines:\n    if len(line) > len(longest):\n        longest = line\nprint(len(longest), longest.strip())\n\nwords = text.split()\nprint(len(words), words[:8])\n",
+      "cmd": "uv run ex13.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex13.py",
+      "expect": "<class 'str'> 144392\nALICE'S ADVENTURES IN WONDERLAND\n<class 'list'> 3334\nALICE'S ADVENTURES IN WONDERLAND\n\n\"ALICE'S ADVENTURES IN WONDERLAND\\n\"\nALICE'S ADVENTURES IN WONDERLAND\nLines that mention Alice: 393\n75 listen, the whole place around her became alive with the strange creatures\n26444 [\"ALICE'S\", 'ADVENTURES', 'IN', 'WONDERLAND', 'Lewis', 'Carroll', 'CHAPTER', 'I.']"
+     }
+    ],
+    "note": "**`with open(...) as f:` closes the file when the block ends.** Every line read from a file ends in `\\n` until you `strip()` it.",
+    "drills": [
+     {
+      "text": "Add `print(text.count(\"Alice\"))` at the bottom. Predict whether it is more or less than the number of lines that mention Alice.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(text.lower().count(\"rabbit\"))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(repr(lines[1]))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len([line for line in lines if line.strip() == \"\"]))`. It counts the blank lines. Predict whether it is more or less than 500.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change the first `\"data/alice.txt\"` to `\"data/alice.text\"`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(f.read())` at the bottom, with no indentation.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(lines[99999])`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why `encoding=\"utf-8\"`?",
+      "Windows picks a different default. Naming the encoding makes the file read the same on every computer."
+     ],
+     [
+      "Where does Python look for `data/alice.txt`?",
+      "In the folder the program runs in. Here that is the top folder, and `data` is inside it."
+     ],
+     [
+      "`read()` or `readlines()` or a loop?",
+      "`read()` gives one string, `readlines()` gives a list of lines, and the loop gives one line at a time without holding the whole file."
+     ]
+    ],
+    "file": "ex13.py"
+   },
+   {
+    "n": 14,
+    "title": "Count the Words",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex14.py",
+      "code": "# ex14.py\nimport string\n\nwith open(\"data/alice.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\n\n# Step 1: split the text into lowercase words with the punctuation trimmed off.\nwords = []\nfor raw in text.split():\n    word = raw.strip(string.punctuation).lower()\n    if word != \"\":\n        words.append(word)\n\nprint(\"Words:\", len(words))\n\n# Step 2: count each word.\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\n\nprint(\"Different words:\", len(counts))\nprint(\"alice:\", counts[\"alice\"])\n\n# Step 3: find the most common word ten times.\n# Deleting each winner lets the next pass find the next one.\nprint(\"Top ten:\")\nfor rank in range(1, 11):\n    best_word = \"\"\n    best_count = 0\n    for word, count in counts.items():\n        if count > best_count:\n            best_word = word\n            best_count = count\n    print(f\"{rank:>2}. {best_word:<6} {best_count}\")\n    del counts[best_word]\n",
+      "cmd": "uv run ex14.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex14.py",
+      "expect": "Words: 26384\nDifferent words: 2775\nalice: 385\nTop ten:\n 1. the    1630\n 2. and    844\n 3. to     721\n 4. a      627\n 5. she    537\n 6. it     526\n 7. of     508\n 8. said   462\n 9. i      400\n10. alice  385"
+     }
+    ],
+    "drillOutro": "Undo drills 2, 3, and 4 when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(string.punctuation)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Change `if word != \"\":` to `if len(word) > 3:`. Predict whether `alice` makes the top ten.",
+      "edit": true
+     },
+     {
+      "text": "Delete `.lower()` from Step 1 and change `counts[\"alice\"]` to `counts[\"Alice\"]`. Predict whether `Different words` goes up or down.",
+      "edit": true
+     },
+     {
+      "text": "Change `range(1, 11)` to `range(1, 4)`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `counts[\"alice\"]` to `counts[\"computer\"]`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the line `import string`.",
+      "edit": true
+     },
+     {
+      "text": "Change `range(1, 11)` to `range(1, 100000)`. Read the last line of the error and the last rank that printed.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "What does `strip(string.punctuation)` do?",
+      "It trims punctuation from both ends of the word and leaves the middle alone, so `don't` keeps its apostrophe."
+     ],
+     [
+      "Why delete from `counts`?",
+      "So the next pass through the loop finds the next most common word."
+     ],
+     [
+      "Is there a shorter way?",
+      "Yes, with `sorted` and a key function. That is Ex 19."
+     ]
+    ],
+    "file": "ex14.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`repr(lines[0])` shows two characters at the end that `print(lines[0])` does not show as characters. What are they, and what did they do to the output of `print(lines[0])`?",
+    "compare the `print(lines[0])` and `print(repr(lines[0]))` lines of your `ex13.py` output."
+   ],
+   [
+    "`ex13.py` and `ex14.py` both count words in the same file and print different totals. Which is larger, and which step of `ex14.py` explains the difference?",
+    "compare the last line of your `ex13.py` output with the `Words:` line of `ex14.py`."
+   ],
+   [
+    "Add `print(counts.get(\"the\", 0))` as the last line of `ex14.py`. What does it print, and why is it not the count from rank 1?",
+    "add the line, run `uv run ex14.py`, and compare with the first line under `Top ten:`."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    13,
+    "Reading Files"
+   ],
+   [
+    14,
+    "Count the Words"
+   ]
+  ],
+  "data": [
+   "data/alice.txt"
+  ]
+ },
+ {
+  "n": 10,
+  "where": "site",
+  "day": "W4 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 15,
+    "title": "Lists of Dictionaries",
+    "pre": "The ten rows are real penguins from `data/penguins.csv`. `mass` is in grams.",
+    "programs": [
+     {
+      "file": "ex15.py",
+      "code": "# ex15.py\npenguins = [\n    {\"species\": \"Adelie\", \"island\": \"Torgersen\", \"mass\": 3750},\n    {\"species\": \"Adelie\", \"island\": \"Torgersen\", \"mass\": 3800},\n    {\"species\": \"Adelie\", \"island\": \"Biscoe\", \"mass\": 3400},\n    {\"species\": \"Adelie\", \"island\": \"Dream\", \"mass\": 3250},\n    {\"species\": \"Gentoo\", \"island\": \"Biscoe\", \"mass\": 4500},\n    {\"species\": \"Gentoo\", \"island\": \"Biscoe\", \"mass\": 5700},\n    {\"species\": \"Gentoo\", \"island\": \"Biscoe\", \"mass\": 4450},\n    {\"species\": \"Chinstrap\", \"island\": \"Dream\", \"mass\": 3500},\n    {\"species\": \"Chinstrap\", \"island\": \"Dream\", \"mass\": 3900},\n    {\"species\": \"Chinstrap\", \"island\": \"Dream\", \"mass\": 3650},\n]\n\nprint(len(penguins))\nprint(penguins[0])\nprint(penguins[0][\"species\"], penguins[-1][\"mass\"])\n\ntotal = 0\nfor p in penguins:\n    total += p[\"mass\"]\nprint(\"Average mass:\", total / len(penguins))\n\nheaviest = penguins[0]\nfor p in penguins:\n    if p[\"mass\"] > heaviest[\"mass\"]:\n        heaviest = p\nprint(\"Heaviest:\", heaviest)\n\nbiscoe = []\nfor p in penguins:\n    if p[\"island\"] == \"Biscoe\":\n        biscoe.append(p)\nprint(\"On Biscoe:\", len(biscoe))\n\nby_species = {}\nfor p in penguins:\n    by_species[p[\"species\"]] = by_species.get(p[\"species\"], 0) + 1\nprint(by_species)\n\npenguins.append({\"species\": \"Gentoo\", \"island\": \"Biscoe\", \"mass\": 5000})\npenguins[0][\"mass\"] = 3800\nprint(len(penguins), penguins[0])\n",
+      "cmd": "uv run ex15.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex15.py",
+      "expect": "10\n{'species': 'Adelie', 'island': 'Torgersen', 'mass': 3750}\nAdelie 3650\nAverage mass: 3990.0\nHeaviest: {'species': 'Gentoo', 'island': 'Biscoe', 'mass': 5700}\nOn Biscoe: 4\n{'Adelie': 4, 'Gentoo': 3, 'Chinstrap': 3}\n11 {'species': 'Adelie', 'island': 'Torgersen', 'mass': 3800}"
+     }
+    ],
+    "note": "**One dictionary is one row. The list is the table.** `penguins[0][\"species\"]` reads row 0, column `species`.",
+    "drillOutro": "Undo drills 2, 3, and 4 when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(penguins[4][\"island\"], penguins[5][\"mass\"])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Change `p[\"island\"] == \"Biscoe\"` to `p[\"island\"] == \"Torgersen\"`. Predict the line that starts `On Biscoe:`.",
+      "edit": true
+     },
+     {
+      "text": "Change `p[\"mass\"] > heaviest[\"mass\"]` to `p[\"mass\"] < heaviest[\"mass\"]`. Predict the line that starts `Heaviest:`.",
+      "edit": true
+     },
+     {
+      "text": "Change `by_species[p[\"species\"]] = by_species.get(p[\"species\"], 0) + 1` so that both `\"species\"` say `\"island\"`. Predict the dictionary it prints.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(penguins[0][\"weight\"])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(penguins[\"species\"])`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the comma at the end of the first row.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why not one class per row?",
+      "A dictionary needs no class definition, and files such as CSV and JSON load straight into this shape. Classes come in Ex 22."
+     ],
+     [
+      "Is the comma after the last row a mistake?",
+      "No. Python allows a trailing comma, and it makes adding a row easier."
+     ],
+     [
+      "Did `heaviest = p` copy the row?",
+      "No. `heaviest` is another name for the same dictionary."
+     ]
+    ],
+    "file": "ex15.py"
+   }
+  ],
+  "reflect": [
+   [
+    "The last line of your output shows row 0 with a mass of 3800. Which line of the program changed it, and how many square brackets does that line use to reach the number?",
+    "read the last three lines of `ex15.py`."
+   ],
+   [
+    "Your `by_species` dictionary was built with the same counting line as `mississippi` in Ex 12. What plays the part of the letter here?",
+    "compare the `by_species` loop with the counting loop in `ex12.py`."
+   ],
+   [
+    "Add `print(heaviest is penguins[5])` as the last line. What does it print, and what does that say about `heaviest = p`?",
+    "add the line and run `uv run ex15.py`."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    15,
+    "Lists of Dictionaries"
+   ]
+  ],
+  "data": [
+   "data/penguins.csv"
+  ]
+ },
+ {
+  "n": 11,
+  "where": "site",
+  "day": "W4 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 16,
+    "title": "Files and CSV by Hand",
+    "pre": "`data/penguins.csv` has 344 penguins and a header row. Missing values are written `NA`.",
+    "programs": [
+     {
+      "file": "ex16.py",
+      "code": "# ex16.py\nrows = []\nskipped = 0\n\nwith open(\"data/penguins.csv\", encoding=\"utf-8\") as f:\n    header = f.readline().strip().split(\",\")\n    for line in f:\n        parts = line.strip().split(\",\")\n        if \"NA\" in parts:\n            skipped += 1\n            continue\n        row = {\n            \"species\": parts[0],\n            \"island\": parts[1],\n            \"bill_length_mm\": float(parts[2]),\n            \"bill_depth_mm\": float(parts[3]),\n            \"flipper_length_mm\": int(parts[4]),\n            \"body_mass_g\": int(parts[5]),\n            \"sex\": parts[6],\n            \"year\": int(parts[7]),\n        }\n        rows.append(row)\n\nprint(header)\nprint(\"Kept:\", len(rows), \"Skipped:\", skipped)\nprint(rows[0])\n\nwith open(\"data/penguins_clean.csv\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\",\".join(header) + \"\\n\")\n    for row in rows:\n        values = []\n        for name in header:\n            values.append(str(row[name]))\n        f.write(\",\".join(values) + \"\\n\")\n\nwith open(\"data/penguins_clean.csv\", encoding=\"utf-8\") as f:\n    print(len(f.readlines()))\n",
+      "cmd": "uv run ex16.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex16.py",
+      "expect": "['species', 'island', 'bill_length_mm', 'bill_depth_mm', 'flipper_length_mm', 'body_mass_g', 'sex', 'year']\nKept: 333 Skipped: 11\n{'species': 'Adelie', 'island': 'Torgersen', 'bill_length_mm': 39.1, 'bill_depth_mm': 18.7, 'flipper_length_mm': 181, 'body_mass_g': 3750, 'sex': 'male', 'year': 2007}\n334"
+     }
+    ],
+    "note": "**Everything read from a file is a string.** `float()` and `int()` turn the number columns into numbers, and `str()` turns them back for writing.",
+    "drillOutro": "Undo drill 3 when you finish.",
+    "breakOutro": "A failed run leaves `data/penguins_clean.csv` cut short. Undo the last change and run `uv run ex16.py` once more so the file is rebuilt.",
+    "drills": [
+     {
+      "text": "Add `print(rows[0][\"body_mass_g\"] + rows[1][\"body_mass_g\"])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(\",\".join([\"a\", \"b\", \"c\"]), \"a,b,c\".split(\",\"))`.",
+      "edit": true
+     },
+     {
+      "text": "Change `int(parts[5])` to `parts[5]`. Predict what `rows[0]` shows for `body_mass_g`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(rows[-1][\"species\"], len(header), len(rows[-1]))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Delete the three lines that start at `if \"NA\" in parts:`.",
+      "edit": true
+     },
+     {
+      "text": "Delete `, \"w\"` from the `open` that writes.",
+      "edit": true
+     },
+     {
+      "text": "Change `str(row[name])` to `row[name]`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "What does `\"w\"` do to a file that already exists?",
+      "It empties it first. `\"a\"` adds to the end instead."
+     ],
+     [
+      "Why not always split on commas?",
+      "A value with a comma inside it, such as `\"Smith, Jane\"`, would split in two. The `csv` module in Ex 17 handles that."
+     ]
+    ],
+    "file": "ex16.py"
+   },
+   {
+    "n": 17,
+    "title": "The csv and json Modules",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex17.py",
+      "code": "# ex17.py\nimport csv\nimport json\n\nrows = []\nwith open(\"data/penguins.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        if \"NA\" in row.values():\n            continue\n        row[\"bill_length_mm\"] = float(row[\"bill_length_mm\"])\n        row[\"bill_depth_mm\"] = float(row[\"bill_depth_mm\"])\n        row[\"flipper_length_mm\"] = int(row[\"flipper_length_mm\"])\n        row[\"body_mass_g\"] = int(row[\"body_mass_g\"])\n        row[\"year\"] = int(row[\"year\"])\n        rows.append(row)\n\nprint(len(rows))\nprint(rows[0])\n\nwith open(\"data/penguins.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(rows, f, indent=2)\n\nwith open(\"data/penguins.json\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)\n\nprint(type(loaded), len(loaded))\nprint(loaded[0] == rows[0])\nprint(json.dumps(loaded[0]))\n\nwith open(\"data/penguins_small.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"species\", \"body_mass_g\"])\n    writer.writeheader()\n    for row in rows[:3]:\n        writer.writerow({\"species\": row[\"species\"], \"body_mass_g\": row[\"body_mass_g\"]})\n\nwith open(\"data/penguins_small.csv\", encoding=\"utf-8\") as f:\n    print(f.read())\n",
+      "cmd": "uv run ex17.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex17.py",
+      "expect": "333\n{'species': 'Adelie', 'island': 'Torgersen', 'bill_length_mm': 39.1, 'bill_depth_mm': 18.7, 'flipper_length_mm': 181, 'body_mass_g': 3750, 'sex': 'male', 'year': 2007}\n<class 'list'> 333\nTrue\n{\"species\": \"Adelie\", \"island\": \"Torgersen\", \"bill_length_mm\": 39.1, \"bill_depth_mm\": 18.7, \"flipper_length_mm\": 181, \"body_mass_g\": 3750, \"sex\": \"male\", \"year\": 2007}\nspecies,body_mass_g\nAdelie,3750\nAdelie,3800\nAdelie,3250"
+     }
+    ],
+    "note": "**`csv.DictReader` gives one dictionary per row, keyed by the header.** The values are still strings. **JSON keeps the types:** a number saved with `json.dump` comes back as a number.",
+    "drillOutro": "Put the `year` line back when you finish.",
+    "breakOutro": "Undo the last change and run `uv run ex17.py` once more so the three data files are rebuilt.",
+    "drills": [
+     {
+      "text": "Add `print(type(loaded[0][\"body_mass_g\"]), type(loaded[0][\"species\"]))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(json.dumps({\"ok\": True, \"none\": None, \"pair\": (1, 2)}))`. Predict how `True`, `None`, and the tuple are written.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(json.loads(\"[1, 2.5, \\\"three\\\", null, false]\"))`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the line `row[\"year\"] = int(row[\"year\"])`. Predict what `rows[0]` shows for `year`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `\"data/penguins.json\"` in the `json.load` block to `\"data/penguins.csv\"`.",
+      "edit": true
+     },
+     {
+      "text": "Change `row[\"body_mass_g\"] = int(row[\"body_mass_g\"])` so the second one says `row[\"body_mass\"]`.",
+      "edit": true
+     },
+     {
+      "text": "In `writer.writerow`, add `\"island\": row[\"island\"]` to the dictionary.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why `newline=\"\"`?",
+      "The `csv` module handles line endings itself. Without it, Windows writes a blank line between rows."
+     ],
+     [
+      "`dump` or `dumps`?",
+      "`dump` writes to a file. `dumps` returns a string. `load` and `loads` are the same pair for reading."
+     ],
+     [
+      "Is JSON the same as a Python dictionary?",
+      "Close. JSON writes `true`, `false`, and `null`, uses double quotes only, and has no tuples."
+     ]
+    ],
+    "file": "ex17.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`ex16.py` kept some rows and skipped others. Do the two numbers add up to 344, and what does the last line of the output count that makes it one more than `Kept`?",
+    "read the `Kept:` line and the last line of your `ex16.py` output."
+   ],
+   [
+    "`rows[0]` prints in both exercises. In which one did you write less code to get it, and which lines of `ex16.py` did `csv.DictReader` replace?",
+    "put `ex16.py` and `ex17.py` side by side."
+   ],
+   [
+    "Open `data/penguins.json` and `data/penguins_clean.csv`. How is `body_mass_g` for the first penguin written in each file, and which file tells you it is a number?",
+    "run `ex16.py` and `ex17.py`. Under the output is a list of the files each one wrote. Open them there and read the first record of each."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    16,
+    "Files and CSV by Hand"
+   ],
+   [
+    17,
+    "The csv and json Modules"
+   ]
+  ],
+  "data": [
+   "data/penguins.csv",
+   "data/penguins.json",
+   "data/penguins_clean.csv",
+   "data/penguins_small.csv"
+  ]
+ },
+ {
+  "n": 12,
+  "where": "site",
+  "day": "W4 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 18,
+    "title": "Comprehensions",
+    "pre": "Each numbered pair prints the same thing twice: once from a loop you have written before, once from a comprehension.",
+    "programs": [
+     {
+      "file": "ex18.py",
+      "code": "# ex18.py\ntemps = [68, 71, 75, 79, 74, 66]\ndays = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"]\n\n# 1. Change every item.\ncelsius = []\nfor t in temps:\n    celsius.append(round((t - 32) * 5 / 9, 1))\nprint(celsius)\nprint([round((t - 32) * 5 / 9, 1) for t in temps])\n\n# 2. Keep some items.\nwarm = []\nfor t in temps:\n    if t >= 74:\n        warm.append(t)\nprint(warm)\nprint([t for t in temps if t >= 74])\n\n# 3. Loop over two lists at once.\nwarm_days = []\nfor day, t in zip(days, temps):\n    if t >= 74:\n        warm_days.append(day)\nprint(warm_days)\nprint([day for day, t in zip(days, temps) if t >= 74])\n\n# 4. Build a dictionary.\nby_day = {}\nfor day, t in zip(days, temps):\n    by_day[day] = t\nprint(by_day)\nprint({day: t for day, t in zip(days, temps)})\n\n# 5. Change and keep in one pass.\nraw = [\"The\", \"Rabbit-Hole.\", \"(Alice)\", \"--\"]\nwords = []\nfor r in raw:\n    w = r.strip(\".()-\").lower()\n    if w != \"\":\n        words.append(w)\nprint(words)\nprint([r.strip(\".()-\").lower() for r in raw if r.strip(\".()-\") != \"\"])\n\nprint(sum(t for t in temps if t >= 74))\nprint(len([t for t in temps if t < 70]))\n",
+      "cmd": "uv run ex18.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex18.py",
+      "expect": "[20.0, 21.7, 23.9, 26.1, 23.3, 18.9]\n[20.0, 21.7, 23.9, 26.1, 23.3, 18.9]\n[75, 79, 74]\n[75, 79, 74]\n['Wed', 'Thu', 'Fri']\n['Wed', 'Thu', 'Fri']\n{'Mon': 68, 'Tue': 71, 'Wed': 75, 'Thu': 79, 'Fri': 74, 'Sat': 66}\n{'Mon': 68, 'Tue': 71, 'Wed': 75, 'Thu': 79, 'Fri': 74, 'Sat': 66}\n['the', 'rabbit-hole', 'alice']\n['the', 'rabbit-hole', 'alice']\n228\n2"
+     }
+    ],
+    "note": "**Read a comprehension from the middle.** `[t * 2 for t in temps if t > 70]`: for each `t` in `temps`, if `t > 70`, put `t * 2` in the new list.",
+    "drills": [
+     {
+      "text": "Add `print([len(d) for d in days])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print([d.upper() for d in days if d.startswith(\"T\")])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print([i for i in range(10) if i % 3 == 0])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print({t: t >= 74 for t in temps})`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print([[row, col] for row in range(2) for col in range(2)])`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print([t for t in temp])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print([for t in temps: t])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print([t if t >= 74 for t in temps])`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Is a comprehension faster?",
+      "A little. The reason to use one is that it says change, keep, or both in one line."
+     ],
+     [
+      "When should I keep the loop?",
+      "When the body needs more than one step, or the line gets too long to read."
+     ],
+     [
+      "Where does the `if` go?",
+      "At the end, after the `for`."
+     ]
+    ],
+    "file": "ex18.py"
+   },
+   {
+    "n": 19,
+    "title": "Sorting and Key Functions",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex19.py",
+      "code": "# ex19.py\nimport csv\n\nlibraries = [\"pandas\", \"NumPy\", \"scikit-learn\", \"uv\", \"PyTorch\"]\n\nprint(sorted(libraries))\nprint(sorted(libraries, key=len))\nprint(sorted(libraries, key=str.lower))\nprint(sorted(libraries, key=len, reverse=True))\nprint(min(libraries, key=len), max(libraries, key=len))\n\n\ndef last_letter(word):\n    return word[-1]\n\n\nprint(sorted(libraries, key=last_letter))\nprint(sorted(libraries, key=lambda word: word[-1]))\n\nrows = []\nwith open(\"data/penguins.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        if \"NA\" not in row.values():\n            row[\"body_mass_g\"] = int(row[\"body_mass_g\"])\n            rows.append(row)\n\nby_mass = sorted(rows, key=lambda r: r[\"body_mass_g\"])\nprint(by_mass[0][\"species\"], by_mass[0][\"body_mass_g\"])\nprint(by_mass[-1][\"species\"], by_mass[-1][\"body_mass_g\"])\n\nheaviest = max(rows, key=lambda r: r[\"body_mass_g\"])\nprint(heaviest[\"species\"], heaviest[\"island\"], heaviest[\"body_mass_g\"])\n\nby_species_then_mass = sorted(rows, key=lambda r: (r[\"species\"], r[\"body_mass_g\"]))\nfor r in by_species_then_mass[:3]:\n    print(r[\"species\"], r[\"body_mass_g\"])\n\ntop3 = sorted(rows, key=lambda r: r[\"body_mass_g\"], reverse=True)[:3]\nprint([r[\"body_mass_g\"] for r in top3])\nprint(sum(r[\"body_mass_g\"] for r in rows) / len(rows))\n",
+      "cmd": "uv run ex19.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex19.py",
+      "expect": "['NumPy', 'PyTorch', 'pandas', 'scikit-learn', 'uv']\n['uv', 'NumPy', 'pandas', 'PyTorch', 'scikit-learn']\n['NumPy', 'pandas', 'PyTorch', 'scikit-learn', 'uv']\n['scikit-learn', 'PyTorch', 'pandas', 'NumPy', 'uv']\nuv scikit-learn\n['PyTorch', 'scikit-learn', 'pandas', 'uv', 'NumPy']\n['PyTorch', 'scikit-learn', 'pandas', 'uv', 'NumPy']\nChinstrap 2700\nGentoo 6300\nGentoo Biscoe 6300\nAdelie 2850\nAdelie 2850\nAdelie 2900\n[6300, 6050, 6000]\n4207.057057057057"
+     }
+    ],
+    "note": "**`key=` takes a function.** Python calls it on every item and sorts by what it returns. `lambda r: r[\"body_mass_g\"]` is a function with no name: it takes `r` and returns `r[\"body_mass_g\"]`.",
+    "drills": [
+     {
+      "text": "Add `print(sorted(libraries, key=lambda word: word.count(\"n\")))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(sorted([3, 1, 2], reverse=True), sorted(\"uv\"))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(libraries.sort())`. Then add `print(libraries)` under it. Predict both lines.",
+      "edit": true
+     },
+     {
+      "text": "Add `lightest = min(rows, key=lambda r: r[\"body_mass_g\"])` and then `print(lightest[\"species\"], lightest[\"body_mass_g\"])`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(sorted(rows)[0])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(sorted([1, \"2\", 3]))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(max(rows, key=lambda r: r[\"mass\"]))`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why does `PyTorch` sort before `pandas`?",
+      "Capital letters sort before lowercase ones. `key=str.lower` ignores case."
+     ],
+     [
+      "`sorted(x)` or `x.sort()`?",
+      "`sorted` returns a new list and works on anything you can loop over. `.sort()` changes a list in place and returns `None`."
+     ],
+     [
+      "When do I write a `def` and when a `lambda`?",
+      "A `lambda` for one short expression used once. A `def` for anything longer or reused."
+     ]
+    ],
+    "file": "ex19.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Pair 5 in `ex18.py` calls `r.strip(\".()-\")` twice in the comprehension and once in the loop. Which version would you keep in a real program, and why?",
+    "read pair 5 of your `ex18.py`."
+   ],
+   [
+    "`sorted(libraries, key=last_letter)` and the `lambda` line under it print the same list. What is the name of the function in the second one?",
+    "read the two lines of code and the two lines of output."
+   ],
+   [
+    "Change `(r[\"species\"], r[\"body_mass_g\"])` to `(r[\"body_mass_g\"], r[\"species\"])` and run it. What is the first of the three species lines now, and what does the order inside the tuple control?",
+    "edit the line, run `uv run ex19.py`, compare with your output, then put it back."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    18,
+    "Comprehensions"
+   ],
+   [
+    19,
+    "Sorting and Key Functions"
+   ]
+  ],
+  "data": [
+   "data/penguins.csv"
+  ]
+ },
+ {
+  "n": 13,
+  "where": "site",
+  "day": "W5 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 20,
+    "title": "Errors and Tracebacks",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex20.py",
+      "code": "# ex20.py\nimport sys\n\n\ndef to_number(text):\n    return int(text)\n\n\ndef lookup(table, key):\n    return table[key]\n\n\ndef read_first_line(path):\n    with open(path, encoding=\"utf-8\") as f:\n        return f.readline()\n\n\ndef run(choice):\n    scores = {\"quiz 1\": 18}\n    temps = [68, 71]\n    if choice == 1:\n        return to_number(\"ten\")\n    if choice == 2:\n        return lookup(scores, \"quiz 9\")\n    if choice == 3:\n        return read_first_line(\"data/missing.txt\")\n    if choice == 4:\n        return temps[5]\n    if choice == 5:\n        return \"total: \" + 5\n    if choice == 6:\n        return temps.push(1)\n\n\nprint(run(int(sys.argv[1])))\n",
+      "cmd": "uv run ex20.py 1",
+      "head": "Part 1. Type this",
+      "pre": "It fails on purpose, six different ways."
+     },
+     {
+      "file": "ex20b.py",
+      "code": "# ex20b.py\ndef to_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        print(f\"{text!r} is not a whole number. Using 0.\")\n        return 0\n\n\ndef lookup(table, key):\n    try:\n        return table[key]\n    except KeyError as error:\n        print(\"No such key:\", error)\n        return None\n\n\ndef read_first_line(path):\n    try:\n        with open(path, encoding=\"utf-8\") as f:\n            return f.readline().strip()\n    except FileNotFoundError:\n        print(f\"{path} is not there.\")\n        return \"\"\n\n\nscores = {\"quiz 1\": 18}\nprint(to_number(\"10\") + to_number(\"ten\"))\nprint(lookup(scores, \"quiz 1\"), lookup(scores, \"quiz 9\"))\nprint(read_first_line(\"data/alice.txt\"))\nprint(read_first_line(\"data/missing.txt\"))\nprint(\"Still running.\")\n",
+      "cmd": "uv run ex20b.py",
+      "head": "Part 2. Type this"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex20.py 1",
+      "fails": true,
+      "after": "**Read a traceback from the bottom up.** The last line names the error. The `File` line above it is where the error happened. Each `File` line above that is the call that led there.\n\nRun it five more times, with `2`, `3`, `4`, `5`, and `6` in place of `1`. For each run, fill in one row of the table.",
+      "table": {
+       "id": "tb",
+       "rows": 6,
+       "cols": [
+        "Last line of the traceback",
+        "Line number in the bottom `File` line",
+        "Function"
+       ]
+      },
+      "expect": "Traceback (most recent call last):\n  File \"/python-for-ai/ex20.py\", line 35, in <module>\n    print(run(int(sys.argv[1])))\n          ~~~^^^^^^^^^^^^^^^^^^\n  File \"/python-for-ai/ex20.py\", line 22, in run\n    return to_number(\"ten\")\n  File \"/python-for-ai/ex20.py\", line 6, in to_number\n    return int(text)\nValueError: invalid literal for int() with base 10: 'ten'"
+     },
+     {
+      "cmd": "uv run ex20b.py",
+      "expect": "'ten' is not a whole number. Using 0.\n10\nNo such key: 'quiz 9'\n18 None\nALICE'S ADVENTURES IN WONDERLAND\ndata/missing.txt is not there.\n\nStill running."
+     }
+    ],
+    "note": "**`except` catches only the error it names.** Any other error still stops the program.",
+    "drills": [
+     {
+      "text": "Add `print(to_number(\"3.5\"))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(to_number(\" 42 \"))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(lookup(scores, \"QUIZ 1\"))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(lookup([10, 20], 1))`. The first argument is a list this time.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `except ValueError:` to `except KeyError:`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(to_number(None))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(lookup([10, 20], 5))`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Should I wrap everything in `try`?",
+      "No. Catch the errors you expect and can do something about. Let the rest stop the program so you see them."
+     ],
+     [
+      "Can I write `except:` with no name?",
+      "It runs, and it also hides typos and every other mistake. Name the error."
+     ],
+     [
+      "What is `as error`?",
+      "The error object. Printing it shows the message from the last line of the traceback."
+     ]
+    ],
+    "file": "ex20b.py"
+   }
+  ],
+  "reflect": [
+   [
+    "In your table, runs 1, 2, and 3 name a line inside a small function, and runs 4, 5, and 6 name a line inside `run`. For run 1, which line called `to_number`, and where in the traceback did you find it?",
+    "read the `File` lines of the run 1 traceback from the bottom up."
+   ],
+   [
+    "`ex20b.py` prints `Still running.` and `ex20.py` never gets that far. What is different about what happens after the error in each file?",
+    "compare the last line of each program's output."
+   ],
+   [
+    "In Break It 1, `to_number(\"ten\")` crashed even though the call sits inside a `try`. Why did the `except` not catch it?",
+    "read the last line of what Break It 1 printed and the `except` line you changed."
+   ]
+  ],
+  "grading": [
+   [
+    "`ex20.py` table filled in for all six runs",
+    3
+   ],
+   [
+    "`ex20b.py` runs and its output matches",
+    2
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    20,
+    "Errors and Tracebacks"
+   ]
+  ],
+  "data": [
+   "data/alice.txt"
+  ]
+ },
+ {
+  "n": 14,
+  "where": "site",
+  "day": "W5 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 21,
+    "title": "Modules and Main",
+    "pre": "",
+    "programs": [
+     {
+      "file": "stats.py",
+      "code": "# stats.py\ndef mean(numbers):\n    \"\"\"Return the average of a list of numbers.\"\"\"\n    return sum(numbers) / len(numbers)\n\n\ndef median(numbers):\n    \"\"\"Return the middle value, or the mean of the two middle values.\"\"\"\n    ordered = sorted(numbers)\n    middle = len(ordered) // 2\n    if len(ordered) % 2 == 1:\n        return ordered[middle]\n    return (ordered[middle - 1] + ordered[middle]) / 2\n\n\ndef spread(numbers):\n    \"\"\"Return the largest value minus the smallest.\"\"\"\n    return max(numbers) - min(numbers)\n\n\nif __name__ == \"__main__\":\n    print(\"stats.py was run directly.\")\n    print(mean([1, 2, 3, 4]), median([1, 2, 3, 4]), spread([1, 2, 3, 4]))\n",
+      "cmd": "uv run stats.py",
+      "head": "Type this first",
+      "pre": "Any `.py` file is a module that other files can import."
+     },
+     {
+      "file": "ex21.py",
+      "code": "# ex21.py\nimport math\nimport random\n\nimport stats\nfrom stats import median, spread\n\ntemps = [68, 71, 75, 79, 74, 66]\n\nprint(stats.mean(temps))\nprint(median(temps), spread(temps))\nprint(stats.__name__, __name__)\nprint(stats.mean.__doc__)\n\nprint(math.sqrt(16), math.pi)\nrandom.seed(7)\nprint(random.randint(1, 6), random.choice(temps))\n",
+      "cmd": "uv run ex21.py",
+      "head": "Type this second"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex21.py",
+      "expect": "72.16666666666667\n72.5 13\nstats __main__\nReturn the average of a list of numbers.\n4.0 3.141592653589793\n3 71"
+     },
+     {
+      "cmd": "uv run stats.py",
+      "before": "Now run the module by itself. Change the command to:",
+      "after": "**`__name__` is `\"__main__\"` in the file you run and the module's name in a file you import.** The last block of `stats.py` runs only when you run `stats.py` itself.",
+      "expect": "stats.py was run directly.\n2.5 2.5 3"
+     }
+    ],
+    "drillOutro": "Undo drills 3 and 4 when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(median([5, 1]), median([5]))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(math.floor(2.7), math.ceil(2.1))`.",
+      "edit": true
+     },
+     {
+      "text": "Change `random.seed(7)` to `random.seed(8)`. Predict whether the last line changes.",
+      "edit": true
+     },
+     {
+      "text": "Change `import stats` to `import stats as st` and `stats.mean(temps)` to `st.mean(temps)`. Leave the other `stats.` lines alone and predict the error.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `import stats` to `import statz`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(stats.mode(temps))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "In `stats.py`, delete the line `if __name__ == \"__main__\":` and remove the indentation from the two lines under it. Run `uv run ex21.py`. This one is not an error. Read the first two lines of output, then put `stats.py` back.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Where does Python look for `stats`?",
+      "First in the folder of the file you ran, then in the installed packages."
+     ],
+     [
+      "`import stats` or `from stats import median`?",
+      "Both work. The first keeps the module name in front of every call, which shows where a function came from."
+     ],
+     [
+      "What happens if I name a file `random.py`?",
+      "`import random` finds your file instead of Python's. Do not name a file after a module you use."
+     ]
+    ],
+    "file": "ex21.py"
+   },
+   {
+    "n": 22,
+    "title": "Classes",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex22.py",
+      "code": "# ex22.py\nclass Penguin:\n    \"\"\"One penguin from the data set.\"\"\"\n\n    count = 0\n\n    def __init__(self, species, island, mass):\n        self.species = species\n        self.island = island\n        self.mass = mass\n        Penguin.count += 1\n\n    def describe(self):\n        return f\"{self.species} from {self.island}, {self.mass} g\"\n\n    def is_heavier_than(self, other):\n        return self.mass > other.mass\n\n    def feed(self, grams):\n        self.mass += grams\n\n\na = Penguin(\"Adelie\", \"Torgersen\", 3750)\ng = Penguin(\"Gentoo\", \"Biscoe\", 5700)\n\nprint(a.describe())\nprint(g.describe())\nprint(g.is_heavier_than(a))\na.feed(200)\nprint(a.mass)\nprint(Penguin.count)\nprint(type(a), isinstance(a, Penguin))\nprint(Penguin.describe(g))\n\na.name = \"Pip\"\nprint(a.name, a.__dict__)\nprint(a)\n",
+      "cmd": "uv run ex22.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex22.py",
+      "expect": "Adelie from Torgersen, 3750 g\nGentoo from Biscoe, 5700 g\nTrue\n3950\n2\n<class '__main__.Penguin'> True\nGentoo from Biscoe, 5700 g\nPip {'species': 'Adelie', 'island': 'Torgersen', 'mass': 3950, 'name': 'Pip'}\n<__main__.Penguin object at 0xeebd40>"
+     }
+    ],
+    "seeTail": "The number after `at` on the last line is a memory address. Yours will differ.",
+    "note": "**`__init__` is the constructor and `self` is the object.** Every method lists `self` first, and every attribute is written `self.name`. There is no `new`, nothing is private, and a class has one `__init__`.",
+    "drills": [
+     {
+      "text": "Add `print(g.mass - a.mass)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `c = Penguin(\"Chinstrap\", \"Dream\", 3500)` and then `print(Penguin.count, c.count)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `b = a`, then `b.feed(1000)`, then `print(a.mass)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(a.is_heavier_than(a), g.describe().upper())`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `def describe(self):` to `def describe():`.",
+      "edit": true
+     },
+     {
+      "text": "Add `p = Penguin(\"Adelie\")` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(g.weight)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `n = new Penguin(\"Adelie\", \"Dream\", 3000)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why do I type `self` everywhere?",
+      "Python passes the object to the method as the first argument and does not hide it. `a.describe()` is `Penguin.describe(a)`."
+     ],
+     [
+      "How do I make an attribute private?",
+      "You do not. A name that starts with one underscore, such as `_mass`, tells other programmers to leave it alone."
+     ],
+     [
+      "Can I add an attribute after the object is made?",
+      "Yes, as `a.name = \"Pip\"` shows. Set every attribute in `__init__` anyway, so every object has the same ones."
+     ]
+    ],
+    "file": "ex22.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`print(stats.__name__, __name__)` printed two different words from the same variable name. Which file does each word describe?",
+    "read the third line of your `ex21.py` output."
+   ],
+   [
+    "In Break It 3 of Ex 21, two extra lines printed before the first line of `ex21.py`. Which statement in `ex21.py` caused them?",
+    "read what Break It 3 printed and the top of `ex21.py`."
+   ],
+   [
+    "`a.describe()` and `Penguin.describe(g)` both worked in `ex22.py`. In the second call, what did `self` equal?",
+    "read the `Penguin.describe(g)` line of your output and the `def describe(self)` line."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    21,
+    "Modules and Main"
+   ],
+   [
+    22,
+    "Classes"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 15,
+  "where": "site",
+  "day": "W5 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 23,
+    "title": "More Classes",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex23.py",
+      "code": "# ex23.py\nfrom dataclasses import dataclass\n\n\nclass Penguin:\n    def __init__(self, species, island, mass):\n        self.species = species\n        self.island = island\n        self.mass = mass\n\n    def __repr__(self):\n        return f\"Penguin({self.species!r}, {self.island!r}, {self.mass})\"\n\n    def __eq__(self, other):\n        return (self.species, self.island, self.mass) == (other.species, other.island, other.mass)\n\n\na = Penguin(\"Adelie\", \"Torgersen\", 3750)\nb = Penguin(\"Adelie\", \"Torgersen\", 3750)\nprint(a)\nprint([a, b])\nprint(a == b, a is b)\n\n\n# The same class as a dataclass. Python writes __init__, __repr__, and __eq__.\n@dataclass\nclass Bird:\n    species: str\n    island: str\n    mass: int = 0\n\n    def describe(self):\n        return f\"{self.species} from {self.island}, {self.mass} g\"\n\n\nc = Bird(\"Gentoo\", \"Biscoe\", 5700)\nd = Bird(\"Gentoo\", \"Biscoe\", 5700)\nprint(c)\nprint(c == d, c is d)\nprint(c.describe())\nprint(Bird(\"Chinstrap\", \"Dream\"))\n\nflock = [Bird(\"Adelie\", \"Dream\", 3250), c, Bird(\"Chinstrap\", \"Dream\", 3500)]\nprint(max(flock, key=lambda bird: bird.mass))\nprint(sorted(flock, key=lambda bird: bird.mass)[0].species)\n",
+      "cmd": "uv run ex23.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex23.py",
+      "expect": "Penguin('Adelie', 'Torgersen', 3750)\n[Penguin('Adelie', 'Torgersen', 3750), Penguin('Adelie', 'Torgersen', 3750)]\nTrue False\nBird(species='Gentoo', island='Biscoe', mass=5700)\nTrue False\nGentoo from Biscoe, 5700 g\nBird(species='Chinstrap', island='Dream', mass=0)\nBird(species='Gentoo', island='Biscoe', mass=5700)\nAdelie"
+     }
+    ],
+    "note": "**`__repr__` is what `print` shows and `__eq__` is what `==` runs.** `is` asks a different question: are these two names the same object?",
+    "drillOutro": "Put `__eq__` and `__repr__` back when you finish.",
+    "drills": [
+     {
+      "text": "Delete the two lines of `__eq__` from `Penguin`. Predict the line that prints `a == b, a is b`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the two lines of `__repr__` from `Penguin`. Predict the first word of the first line of output.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(Bird(\"a\", \"b\", \"heavy\"))` at the bottom. `mass` is marked `int`. Predict whether this is an error.",
+      "edit": true
+     },
+     {
+      "text": "Add `c.mass = 6000` and then `print(c, c == d)`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(Bird(\"Gentoo\"))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Delete the line `@dataclass`.",
+      "edit": true
+     },
+     {
+      "text": "In `Bird`, move `mass: int = 0` above `species: str`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "What does `!r` do in the f-string?",
+      "It shows the value the way you would type it in code, with quotation marks around a string."
+     ],
+     [
+      "Do the type hints in a dataclass check anything?",
+      "No. They are labels. Drill 3 shows a string stored in an `int` field."
+     ],
+     [
+      "When do I write a class and when a dictionary?",
+      "A dictionary for rows loaded from a file. A class when the data comes with its own functions."
+     ]
+    ],
+    "file": "ex23.py"
+   },
+   {
+    "n": 24,
+    "title": "Tests with pytest",
+    "pre": "`stats.py` from Ex 21 is the code under test. It is still here, in its own tab.",
+    "programs": [
+     {
+      "file": "test_stats.py",
+      "code": "# test_stats.py\nfrom stats import mean, median, spread\n\n\ndef test_mean():\n    assert mean([1, 2, 3, 4]) == 2.5\n\n\ndef test_median_odd():\n    assert median([5, 1, 3]) == 3\n\n\ndef test_median_even():\n    assert median([4, 1, 3, 2]) == 2.5\n\n\ndef test_spread():\n    assert spread([68, 71, 75, 79, 74, 66]) == 12\n\n\ndef test_mean_of_one():\n    assert mean([10]) == 10\n",
+      "cmd": "uv run --with pytest pytest test_stats.py",
+      "pre": "One of the five tests is wrong on purpose.",
+      "uses": [
+       "stats.py"
+      ]
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run --with pytest pytest test_stats.py",
+      "last": "1 failed, 4 passed",
+      "fails": true,
+      "see": "A report whose last line says `1 failed, 4 passed`.",
+      "after": "**A test is a function whose name starts with `test_`.** `assert` passes when the expression after it is true and fails when it is false. pytest finds every `test_` function in every file named `test_*.py` and runs them all."
+     },
+     {
+      "cmd": "uv run --with pytest pytest test_stats.py",
+      "last": "6 passed",
+      "see": "A last line that says `6 passed`.",
+      "before": "### Fix it\n\nRead the `E` line. The left number is what `spread` returned. Check it by hand: 79 minus 66. The code is right and the test is wrong. Change `12` to `13` in `test_spread` and run it again. The last line says `5 passed`.\n\n### Test for an error\n\nAdd `import pytest` as the first line under the comment. Add this test at the bottom, then run it once more:\n\n```\ndef test_mean_of_nothing():\n    with pytest.raises(ZeroDivisionError):\n        mean([])\n```"
+     }
+    ],
+    "drills": [
+     {
+      "text": "Add ` -v` to the end of the command. Predict how many lines have the word `PASSED`."
+     },
+     {
+      "text": "In `stats.py`, change the last line of `median` to `return ordered[middle]`. Predict which test fails. Put the line back when you finish.",
+      "edit": true
+     }
+    ],
+    "breakIntro": "Make one change, run the tests, and undo the change.",
+    "breaks": [
+     {
+      "text": "In `test_stats.py`, change `spread` to `spred` in the `from stats import` line.",
+      "edit": true
+     },
+     {
+      "text": "Rename `test_mean` to `check_mean`. This one is not an error. Read the last line and write what is missing.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "csq": [
+     [
+      "Why `--with pytest`?",
+      "pytest is not part of Python. `--with pytest` tells uv to fetch it for this one command. Ex 25 installs it for good."
+     ],
+     [
+      "Why `==` on a decimal like 2.5?",
+      "It is safe here because 2.5 is stored exactly. For results such as `0.1 + 0.2`, compare with `pytest.approx(0.3)`."
+     ],
+     [
+      "How many asserts go in one test?",
+      "One idea per test. The name of a failing test should say what broke."
+     ]
+    ],
+    "file": "test_stats.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`print(a == b, a is b)` and `print(c == d, c is d)` printed the same pair of words. You wrote `__eq__` for `Penguin`. Who wrote it for `Bird`?",
+    "compare the two classes in `ex23.py`."
+   ],
+   [
+    "The first pytest run said `assert 13 == 12`. Which number came from your code and which from the test, and which one was wrong?",
+    "read the `E` line of your first run and check 79 minus 66 by hand."
+   ],
+   [
+    "In Break It 2 of Ex 24 nothing failed. How would you notice in a real project that a test had stopped running?",
+    "compare the number in the last line of what Break It 2 printed with your last run."
+   ]
+  ],
+  "grading": [
+   [
+    "`ex23.py` runs and its output matches",
+    2
+   ],
+   [
+    "`test_stats.py` has six passing tests",
+    2
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    23,
+    "More Classes"
+   ],
+   [
+    24,
+    "Tests with pytest"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 16,
+  "where": "vscode",
+  "day": "W6 Mon",
+  "minutes": 45,
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every command and every program. Every output, prediction, and answer goes under its heading in `evidence/A16.md`, in your repository.\n\n## Step 1. Make a branch\n\nOpen the `python-for-ai` folder in VS Code. Open a new terminal.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a16\n```\n\n*You should see* `Switched to a new branch 'a16'`.\n\n## Step 2. Get your files\n\nPress **Download my files** at the top of this page. Open the .zip file. Move every `.py` file from it into the top folder of `python-for-ai`.\n\n```\nuv run ex01.py\n```\n\n*You should see* the seven lines from Ex 1.\n\n## Ex 25 · Packages with uv\n\n## Step A. Make the repository a project\n\n```\nuv init --bare\n```\n\n*You should see*\n\n```\nInitialized project `python-for-ai`\n```\n\nOpen the new file `pyproject.toml`.\n\n*You should see* five lines. The number after `>=` may differ.\n\n```\n[project]\nname = \"python-for-ai\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = []\n```\n\n## Step B. Type this\n\nMake `ex25.py`.\n\n```\n## ex25.py\nimport numpy as np\nimport requests\n\nprint(\"numpy\", np.__version__)\nprint(\"requests\", requests.__version__)\n\ntemps = [68, 71, 75, 79, 74, 66]\na = np.array(temps)\nprint(a)\nprint(a - 32)\nprint(a.mean(), a.max(), a.shape)\nprint(temps * 2)\nprint(a * 2)\n```\n\n```\nuv run ex25.py\n```\n\n*You should see* an error that ends with `ModuleNotFoundError: No module named 'numpy'`. NumPy is not part of Python. Paste that line under `## Step B`.\n\n## Step C. Add the packages\n\n```\nuv add requests numpy\n```\n\n*You should see* lines that start with ` + `, one for each package installed. There are more than two, because `requests` needs other packages to work and uv installs them too. Paste the ` + ` lines under `## Step C`.\n\nTwo things are new in the folder: `.venv`, which holds the installed packages, and `uv.lock`, which records the exact version of each one.\n\n```\nuv run ex25.py\n```\n\n## You should see\n\nYour two version numbers may differ.\n\n```\nnumpy 2.5.5\nrequests 2.34.2\n[68 71 75 79 74 66]\n[36 39 43 47 42 34]\n72.16666666666667 79 (6,)\n[68, 71, 75, 79, 74, 66, 68, 71, 75, 79, 74, 66]\n[136 142 150 158 148 132]\n```\n\nPaste your output under `## Ex 25 output`.\n\n**A list times 2 repeats the list. A NumPy array times 2 doubles every number.**\n\n## Step D. Add pytest for good\n\n```\nuv add --dev pytest\n```\n\n```\nuv run pytest\n```\n\n*You should see* a last line that says `6 passed`. `--with pytest` is no longer needed.\n\nOpen `pyproject.toml` again.\n\n*You should see* the packages you asked for. Your version numbers may differ.\n\n```\n[project]\nname = \"python-for-ai\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"numpy>=2.5.5\",\n    \"requests>=2.34.2\",\n]\n\n[dependency-groups]\ndev = [\n    \"pytest>=9.2.0\",\n]\n```\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed.\n\n1. Add `print(a[a > 72], a > 72)` at the bottom of `ex25.py`.\n2. Add `print(type(a), a.dtype, np.array([1.5, 2]).dtype)`.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Add `import pandas` at the bottom of `ex25.py`.\n2. Run `uv remove numpy`, then `uv run ex25.py`. Paste the last line. Then run `uv add numpy` to put it back.\n\n## Common Student Questions\n\n**Do I commit `.venv`?** No. `.gitignore` already lists it. Commit `pyproject.toml` and `uv.lock`, and anyone can rebuild `.venv` from them with `uv sync`.\n\n**What is `np`?** The short name for NumPy that `import numpy as np` sets. Every NumPy program uses it.\n\n**Do my earlier exercises still run?** Yes. `uv run ex01.py` works the same inside the project.\n\n## Step 3. Commit, push, and open a pull request\n\n```\ngit add *.py pyproject.toml uv.lock evidence/A16.md\n```\n\n```\ngit commit -m \"A16: ex25 and the uv project\"\n```\n\n```\ngit push -u origin a16\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A16.md`.\n\n**1.** You asked for two packages in Step C and uv installed more than two. Which file lists only the ones you asked for, and which file lists all of them?\n*How to get it:* open `pyproject.toml` and `uv.lock` and search each for `idna`.\n\n**2.** `print(temps * 2)` and `print(a * 2)` use the same six numbers and the same operator. How do the two lines of output differ, and which one would you want for converting units?\n*How to get it:* read the last two lines of your `ex25.py` output.\n\n**3.** Run `git status --short` before you commit. `.venv` holds thousands of files and is not in the list. Which file keeps it out?\n*How to get it:* run the command, then open `.gitignore`.",
+  "titles": [
+   [
+    25,
+    "Packages with uv"
+   ]
+  ],
+  "grading": [
+   [
+    "Steps B and C pasted",
+    2
+   ],
+   [
+    "`ex25.py` runs and its output is pasted",
+    2
+   ],
+   [
+    "`pyproject.toml` and `uv.lock` are committed",
+    1
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 17,
+  "where": "site",
+  "day": "W6 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 26,
+    "title": "Symbol Review",
+    "pre": "Type the program. Then fill in the predictions from memory, one for each numbered line. The program does not run until all of them are in.",
+    "programs": [
+     {
+      "file": "ex26.py",
+      "code": "# ex26.py\nnums = [3, 1, 2]\nword = \"python\"\nrow = {\"species\": \"Adelie\", \"mass\": 3750}\n\nprint(1, 7 // 2, 7 % 2, 7 / 2, 2 ** 3)\nprint(2, word[0], word[-1], word[1:3], word[::2])\nprint(3, len(word), word.upper(), \"th\" in word)\nprint(4, f\"{len(nums)} items, mean {sum(nums) / len(nums):.1f}\")\nprint(5, nums + [4], nums * 2)\nprint(6, sorted(nums), sorted(nums, reverse=True), nums)\nprint(7, [n * n for n in nums if n > 1])\nprint(8, row[\"mass\"], row.get(\"island\"), row.get(\"island\", \"unknown\"))\nprint(9, list(row.keys()), \"mass\" in row, 3750 in row)\nprint(10, {k: len(str(v)) for k, v in row.items()})\nprint(11, (1, 2) + (3,), type((5,)).__name__, type((5)).__name__)\nprint(12, 1 < 2 < 3, not 1 == 1.0, 0 or \"x\", 1 and \"y\")\nprint(13, bool([]), bool([0]), bool(\"0\"), None is None)\nprint(14, list(range(3)), list(range(1, 10, 3)), list(range(3, 0, -1)))\nprint(15, list(enumerate([\"a\", \"b\"])), list(zip(\"ab\", [1, 2])))\nprint(16, max(nums), min(word), sum(nums), round(2.567, 1))\nprint(17, int(\"42\") + 1, str(42) + \"1\", float(\"1.5\") * 2, int(3.9))\nprint(18, \"a,b,c\".split(\",\"), \"-\".join([\"a\", \"b\"]), \"  hi  \".strip())\nprint(19, max([\"uv\", \"numpy\", \"pandas\"], key=len))\nprint(20, (lambda x, y=10: x + y)(5))\n\nfirst, *rest = nums\nprint(21, first, rest)\n\n\ndef add_nine(items):\n    items.append(9)\n\n\nadd_nine(nums)\nprint(22, nums)\n\ntry:\n    print(23, row[\"island\"])\nexcept KeyError as error:\n    print(23, \"KeyError\", error)\n\nprint(24, type(nums).__name__, type(row).__name__, type(word).__name__, type(3.0).__name__)\nprint(25, __name__)\n",
+      "cmd": "uv run ex26.py",
+      "uses": [
+       "stats.py"
+      ]
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex26.py",
+      "lines": 25
+     }
+    ],
+    "predict": 25,
+    "see": "*You should see* 25 numbered lines. The last one is `25 __main__`. The full output is not printed here, because you predicted it first.",
+    "drills": [],
+    "breaks": [],
+    "csq": [],
+    "file": "ex26.py"
+   }
+  ],
+  "test": true,
+  "reflect": [
+   [
+    "Which lines of Ex 26 did you predict wrong? Pick one and name the exercise where that symbol first came up.",
+    "compare your predictions with your output."
+   ],
+   [
+    "Line 22 shows a 9 at the end of `nums`, and line 6 showed `nums` unchanged after two calls to `sorted`. What is the difference between what `sorted(nums)` and `add_nine(nums)` did to the list?",
+    "read lines 6 and 22 of your output and the `add_nine` function."
+   ],
+   [
+    "Line 25 prints one word. Add `import stats` at the top and `print(26, stats.__name__)` at the bottom and run it. What are the two words, and which exercise explained them?",
+    "add the two lines and run `uv run ex26.py`."
+   ]
+  ],
+  "grading": [
+   [
+    "Ex 26 prediction table filled in before the run",
+    4
+   ],
+   [
+    "Ex 26 runs and prints 25 lines",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "lead": "**Ex 26 comes first. With 45 minutes left in the period, stop Ex 26 and start the Python Test, finished or not.**",
+  "gradingNote": "The Python Test is graded on its own: one sixth of its points for each passing test.",
+  "titles": [
+   [
+    26,
+    "Symbol Review"
+   ],
+   [
+    null,
+    "Python Test"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 18,
+  "where": "site",
+  "day": "W7 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 27,
+    "title": "Arrays",
+    "pre": "NumPy is already in your project from Ex 25.",
+    "programs": [
+     {
+      "file": "ex27.py",
+      "code": "# ex27.py\nimport time\n\nimport numpy as np\n\ntemps = [68, 71, 75, 79, 74, 66]\na = np.array(temps)\n\nprint(a, type(a))\nprint(a.shape, a.dtype, a.ndim, a.size)\nprint(np.array([1.5, 2, 3]).dtype, np.array([\"a\", \"b\"]).dtype)\nprint(np.zeros(3), np.ones(3), np.arange(5), np.linspace(0, 1, 5))\nprint(a[0], a[-1], a[1:4])\nprint(a + 1, a * 2, a / 2)\nprint((a - 32) * 5 / 9)\n\n# The same job twice: square a million numbers.\nn = 1_000_000\nnumbers = list(range(n))\nstart = time.perf_counter()\nsquares = [x * x for x in numbers]\nlist_seconds = time.perf_counter() - start\n\narr = np.arange(n)\nstart = time.perf_counter()\nsquares = arr * arr\narray_seconds = time.perf_counter() - start\n\nprint(f\"list:  {list_seconds:.4f} seconds\")\nprint(f\"array: {array_seconds:.4f} seconds\")\nprint(f\"The array was {list_seconds / array_seconds:.0f} times faster.\")\n",
+      "cmd": "uv run ex27.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex27.py",
+      "loose": "seconds|times faster",
+      "expect": "[68 71 75 79 74 66] <class 'numpy.ndarray'>\n(6,) int32 1 6\nfloat64 <U1\n[0. 0. 0.] [1. 1. 1.] [0 1 2 3 4] [0.   0.25 0.5  0.75 1.  ]\n68 66 [71 75 79]\n[69 72 76 80 75 67] [136 142 150 158 148 132] [34.  35.5 37.5 39.5 37.  33. ]\n[20.         21.66666667 23.88888889 26.11111111 23.33333333 18.88888889]\nlist:  0.0522 seconds\narray: 0.0234 seconds\nThe array was 2 times faster."
+     }
+    ],
+    "seeTail": "Your last three lines will show different times. The array should be several times faster.",
+    "note": "**An array holds one type and does math on every item at once.** `a * 2` doubles each number with no loop.",
+    "drills": [
+     {
+      "text": "Add `print(a.sum(), a.mean(), a.min(), a.argmax())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.array([1, 2, 3]) + np.array([10, 20, 30]))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.array([1, \"two\", 3.0]))`. Predict the type of all three items.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.arange(0, 10, 2), np.arange(6).reshape(2, 3))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `a.append(5)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.array([1, 2]) + np.array([1, 2, 3]))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(a[10])`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why is the array faster?",
+      "The loop over the numbers runs inside NumPy, in compiled code, on numbers stored side by side."
+     ],
+     [
+      "What is `int32`?",
+      "A whole number stored in 32 bits. Every item of an array has the same type, and `dtype` names it. On your laptop the same line prints `int64`, because the Python there uses 64 bits."
+     ],
+     [
+      "How do I add an item?",
+      "Arrays have a fixed size. Build the list first and convert it, or make a new array with `np.append(a, 5)`."
+     ]
+    ],
+    "file": "ex27.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Your last three lines show two times and a ratio. How many times faster was the array here, and which line of the program did the same work as the whole list comprehension?",
+    "read the last three lines of your output and the two timed blocks."
+   ],
+   [
+    "`temps * 2` in Ex 25 and `a * 2` here use the same numbers. Copy out the `a + 1, a * 2, a / 2` line of your output. What would `temps + 1` do with the list?",
+    "read that line of your output, then add `print(temps + 1)` at the bottom and run it."
+   ],
+   [
+    "`np.array([1.5, 2, 3]).dtype` printed `float64` though two of the three numbers are whole. Why?",
+    "read the third line of your output."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    27,
+    "Arrays"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 19,
+  "where": "site",
+  "day": "W7 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 28,
+    "title": "Indexing in Two Dimensions",
+    "pre": "`data/penguins_clean.csv` is the file your `ex16.py` wrote: 333 penguins, no missing values.",
+    "programs": [
+     {
+      "file": "ex28.py",
+      "code": "# ex28.py\nimport numpy as np\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\n\nprint(data.shape, data.dtype, data.ndim)\nprint(data[0])\nprint(data[0, 3], data[0][3])\nprint(data[:3])\nprint(data[:3, 0])\nprint(data[:5, 3])\nprint(data[-1, :2])\nprint(data[[0, 10, 20], 3])\n\ncorner = data[:2, 2:]\nprint(corner, corner.shape)\nprint(data[:, 0].shape, data[:, [0]].shape)\nprint(data.T.shape, len(data))\n",
+      "cmd": "uv run ex28.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex28.py",
+      "expect": "(333, 4) float64 2\n[  39.1   18.7  181.  3750. ]\n3750.0 3750.0\n[[  39.1   18.7  181.  3750. ]\n [  39.5   17.4  186.  3800. ]\n [  40.3   18.   195.  3250. ]]\n[39.1 39.5 40.3]\n[3750. 3800. 3250. 3450. 3650.]\n[50.2 18.7]\n[3750. 3700. 3800.]\n[[ 181. 3750.]\n [ 186. 3800.]] (2, 2)\n(333,) (333, 1)\n(4, 333) 333"
+     }
+    ],
+    "note": "**`data[row, column]`.** A colon means all of them: `data[:, 3]` is every row of column 3, and `data[0]` is all of row 0.",
+    "drills": [
+     {
+      "text": "Add `print(data[1, 2], data[2, 1])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(data[::100, 3])`. Predict how many numbers print.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(data[:2, [0, 3]])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(data[:, 3].max(), data[:, 3].argmax())`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(data[0, 4])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(data[333])`.",
+      "edit": true
+     },
+     {
+      "text": "Change `usecols=(2, 3, 4, 5)` to `usecols=(0, 2, 3)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why are the whole numbers printed with a dot, like `181.`?",
+      "The array is `float64`, because two of the columns have decimals. One array, one type."
+     ],
+     [
+      "`data[0, 3]` or `data[0][3]`?",
+      "Both give the same number. `data[0, 3]` is the NumPy form, and it is the only one that works with slices on both sides."
+     ],
+     [
+      "Does a slice copy the data?",
+      "No. `corner` is a view of the same numbers. Changing `corner` changes `data`. Use `.copy()` for a separate array."
+     ]
+    ],
+    "file": "ex28.py"
+   },
+   {
+    "n": 29,
+    "title": "Vectorized Math and Broadcasting",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex29.py",
+      "code": "# ex29.py\nimport numpy as np\n\nnp.set_printoptions(suppress=True)  # print small and large numbers without e notation\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\n\nflipper = data[:, 2]\nmass = data[:, 3]\n\nprint(flipper[:4])\nprint((flipper / 10)[:4])\nprint((mass / 1000)[:4])\nprint((mass / flipper)[:4].round(2))\n\n# Standardize one column: subtract its mean, divide by its standard deviation.\nz = (mass - mass.mean()) / mass.std()\nprint(round(mass.mean(), 2), round(mass.std(), 2))\nprint(z[:4].round(2))\nprint(abs(z.mean()) < 1e-9, round(z.std(), 6))\n\n# Broadcasting: one row of four numbers is applied to every row of data.\nto_cm_and_kg = np.array([0.1, 0.1, 0.1, 0.001])\nprint(data[:2] * to_cm_and_kg)\nprint(data.shape, to_cm_and_kg.shape, (data * to_cm_and_kg).shape)\n\ncolumn_means = data.mean(axis=0)\nprint(column_means.round(2))\nprint((data - column_means)[:2].round(2))\n",
+      "cmd": "uv run ex29.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex29.py",
+      "expect": "[181. 186. 195. 193.]\n[18.1 18.6 19.5 19.3]\n[3.75 3.8  3.25 3.45]\n[20.72 20.43 16.67 17.88]\n4207.06 804.01\n[-0.57 -0.51 -1.19 -0.94]\nTrue 1.0\n[[ 3.91  1.87 18.1   3.75]\n [ 3.95  1.74 18.6   3.8 ]]\n(333, 4) (4,) (333, 4)\n[  43.99   17.16  200.97 4207.06]\n[[  -4.89    1.54  -19.97 -457.06]\n [  -4.49    0.24  -14.97 -407.06]]"
+     }
+    ],
+    "note": "**Broadcasting stretches the smaller array to fit the larger one.** A single number fits anything. A row of 4 fits an array with 4 columns. A row of 3 does not.",
+    "drills": [
+     {
+      "text": "Add `print((flipper * 2 + 1)[:2])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print((mass > 5000)[:4], (mass > 5000).sum())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.sqrt(np.array([4, 9, 16])), np.array([1, 2, 3]) ** 2)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print((data[:2] + np.array([[100], [200]])).round(1))`. The new array has 2 rows and 1 column.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(data * np.array([1, 2, 3]))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(flipper + mass[:10])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(data + \"1\")`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "What is a standardized value?",
+      "How many standard deviations a number sits above or below the mean of its column. Models in Unit 4 need columns on the same scale."
+     ],
+     [
+      "Why `axis=0`?",
+      "It takes the mean down each column, one result per column. Ex 31 covers it."
+     ],
+     [
+      "When do two shapes fit?",
+      "Line them up from the right. Each pair of sizes must match, or one of them must be 1."
+     ]
+    ],
+    "file": "ex29.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`data[:, 0].shape` and `data[:, [0]].shape` printed two different shapes for the same column. What are they, and which one is still two-dimensional?",
+    "read the second to last line of your `ex28.py` output."
+   ],
+   [
+    "In `ex29.py`, `data` has shape `(333, 4)` and `to_cm_and_kg` has shape `(4,)`. In Break It 1 the second array had 3 items. Which number has to match, and what does it stand for in the penguin data?",
+    "read the shapes line of your output and what Break It 1 printed."
+   ],
+   [
+    "After standardizing, the first four `z` values are small numbers, some negative. What does a negative `z` say about that penguin's mass?",
+    "read the `z[:4]` line of your `ex29.py` output and the mean above it."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    28,
+    "Indexing in Two Dimensions"
+   ],
+   [
+    29,
+    "Vectorized Math and Broadcasting"
+   ]
+  ],
+  "data": [
+   "data/penguins_clean.csv"
+  ]
+ },
+ {
+  "n": 20,
+  "where": "site",
+  "day": "W7 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 30,
+    "title": "Boolean Masks",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex30.py",
+      "code": "# ex30.py\nimport numpy as np\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\nspecies = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=0, dtype=str)\n\nmass = data[:, 3]\nflipper = data[:, 2]\n\nheavy = mass > 5000\nprint(heavy[:5], heavy.dtype)\nprint(heavy.sum(), heavy.mean().round(3))\nprint(mass[heavy][:5])\nprint(data[heavy].shape)\n\nprint(np.unique(species))\ngentoo = species == \"Gentoo\"\nprint(gentoo.sum(), mass[gentoo].mean().round(1), mass[~gentoo].mean().round(1))\n\nboth = (mass > 5000) & (flipper < 215)\neither = (mass > 6000) | (flipper > 230)\nprint(both.sum(), either.sum())\nprint(species[both])\n\nprint(np.where(mass > 5000)[0][:5])\nlabels = np.where(mass > 4200, \"heavy\", \"light\")\nprint(labels[:5])\nprint(heavy.any(), heavy.all())\n",
+      "cmd": "uv run ex30.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex30.py",
+      "expect": "[False False False False False] bool\n61 0.183\n[5700. 5700. 5400. 5200. 5150.]\n(61, 4)\n['Adelie' 'Chinstrap' 'Gentoo']\n119 5092.4 3714.7\n7 3\n['Gentoo' 'Gentoo' 'Gentoo' 'Gentoo' 'Gentoo' 'Gentoo' 'Gentoo']\n[147 149 150 153 155]\n['light' 'light' 'light' 'light' 'light']\nTrue False"
+     }
+    ],
+    "note": "**A comparison on an array gives an array of `True` and `False`.** Put it in square brackets to keep the rows where it is `True`. Use `&`, `|`, and `~` with parentheses, not `and`, `or`, and `not`.",
+    "drills": [
+     {
+      "text": "Add `print((species == \"Adelie\").sum(), (species == \"Chinstrap\").sum())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(mass[mass < 3000])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.unique(species[mass > 5500]))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print((heavy & gentoo).sum(), (heavy & ~gentoo).sum())`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `(mass > 5000) & (flipper < 215)` to `(mass > 5000) and (flipper < 215)`.",
+      "edit": true
+     },
+     {
+      "text": "Change it to `mass > 5000 & flipper < 215` with no parentheses.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(mass[heavy[:10]])` at the bottom.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why does `heavy.sum()` count?",
+      "`True` counts as 1 and `False` as 0. The sum is the number of `True` values, and the mean is the fraction."
+     ],
+     [
+      "Why not `and`?",
+      "`and` asks whether a whole array is true, which has no single answer. `&` compares item by item."
+     ],
+     [
+      "What does `np.where` do?",
+      "With one argument it gives the positions where the test is true. With three it picks from the second or third argument, item by item."
+     ]
+    ],
+    "file": "ex30.py"
+   },
+   {
+    "n": 31,
+    "title": "Aggregates and Axis",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex31.py",
+      "code": "# ex31.py\nimport numpy as np\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\n\nsmall = np.array([[1, 2, 3],\n                  [4, 5, 6]])\n\nprint(small.sum(), small.mean(), small.max())\nprint(small.sum(axis=0))\nprint(small.sum(axis=1))\nprint(small.max(axis=0), small.argmax(axis=1))\n\nprint(data.mean().round(2))\nprint(data.mean(axis=0).round(2))\nprint(data.std(axis=0).round(2))\nprint(data.min(axis=0), data.max(axis=0))\nprint(data.mean(axis=1)[:3].round(2))\n\nheaviest_row = data[:, 3].argmax()\nprint(heaviest_row, data[heaviest_row])\nprint(np.median(data[:, 3]), np.percentile(data[:, 3], 90).round(1))\nprint(np.sort(data[:, 3])[:3], np.argsort(data[:, 3])[:3])\nprint(np.cumsum(small, axis=1))\n",
+      "cmd": "uv run ex31.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex31.py",
+      "expect": "21 3.5 6\n[5 7 9]\n[ 6 15]\n[4 5 6] [2 2]\n1117.3\n[  43.99   17.16  200.97 4207.06]\n[  5.46   1.97  13.99 804.01]\n[  32.1   13.1  172.  2700. ] [  59.6   21.5  231.  6300. ]\n[ 997.2  1010.72  875.82]\n163 [  49.2   15.2  221.  6300. ]\n4050.0 5440.0\n[2700. 2850. 2850.] [303  52  58]\n[[ 1  3  6]\n [ 4  9 15]]"
+     }
+    ],
+    "note": "**`axis=0` goes down the rows and gives one result per column. `axis=1` goes across the columns and gives one result per row.** With no axis, the whole array becomes one number.",
+    "drills": [
+     {
+      "text": "Add `print(small.mean(axis=0), small.mean(axis=1))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(small.min(axis=1), small.T.sum(axis=0))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(data[:, 2].argmin(), data[data[:, 2].argmin(), 2])`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print((data.max(axis=0) - data.min(axis=0)).round(1))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(small.sum(axis=2))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(small.mean(axis=0) + small.mean(axis=1))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.array([[1, 2], [3]]))`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Is `data.mean()` useful here?",
+      "No. It averages millimeters and grams together. The per-column means are the ones that mean something."
+     ],
+     [
+      "`argmax` or `max`?",
+      "`max` gives the largest value. `argmax` gives its position, which you can use to pull the whole row."
+     ],
+     [
+      "How do I remember which axis is which?",
+      "The axis you name is the one that disappears. `small` is 2 by 3: `axis=0` leaves 3 results and `axis=1` leaves 2."
+     ]
+    ],
+    "file": "ex31.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`heavy.sum()` and `data[heavy].shape` both tell you how many penguins weigh more than 5000 g. Where does the number appear in each?",
+    "read the second and fourth lines of your `ex30.py` output."
+   ],
+   [
+    "`small.sum(axis=0)` gave three numbers and `small.sum(axis=1)` gave two. `small` has 2 rows and 3 columns. Which axis disappeared in each call?",
+    "read the second and third lines of your `ex31.py` output."
+   ],
+   [
+    "Use a mask and an aggregate together: add `print(data[species == \"Chinstrap\"].mean(axis=0).round(1))` to `ex30.py`. What are the four numbers, and which column separates Chinstrap from the Gentoo mean you printed earlier by the most grams?",
+    "add the line and run `uv run ex30.py`."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    30,
+    "Boolean Masks"
+   ],
+   [
+    31,
+    "Aggregates and Axis"
+   ]
+  ],
+  "data": [
+   "data/penguins_clean.csv"
+  ]
+ },
+ {
+  "n": 21,
+  "where": "site",
+  "day": "W8 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 32,
+    "title": "Random Numbers and Seeds",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex32.py",
+      "code": "# ex32.py\nimport numpy as np\n\nrng = np.random.default_rng(42)\nprint(rng.integers(1, 7, size=5))\nprint(rng.random(3).round(3))\nprint(rng.normal(loc=70, scale=5, size=4).round(1))\n\nagain = np.random.default_rng(42)\nprint(again.integers(1, 7, size=5))\n\nother = np.random.default_rng(7)\nprint(other.integers(1, 7, size=5))\n\nrng = np.random.default_rng(0)\ncards = np.arange(10)\nprint(rng.permutation(cards))\nprint(rng.choice(cards, size=4, replace=False))\nprint(cards)\nrng.shuffle(cards)\nprint(cards)\n\n# Shuffle 333 row numbers, then split them 80 / 20.\nrng = np.random.default_rng(1)\norder = rng.permutation(333)\ntrain_rows = order[:266]\ntest_rows = order[266:]\nprint(len(train_rows), len(test_rows), test_rows[:5])\n\nrolls = np.random.default_rng(3).integers(1, 7, size=60000)\nprint(np.bincount(rolls)[1:])\nprint(rolls.mean().round(2))\n",
+      "cmd": "uv run ex32.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex32.py",
+      "expect": "[1 5 4 3 3]\n[0.697 0.094 0.976]\n[70.6 68.4 69.9 65.7]\n[1 5 4 3 3]\n[6 4 5 6 4]\n[4 6 2 7 3 5 9 0 8 1]\n[3 7 4 8]\n[0 1 2 3 4 5 6 7 8 9]\n[6 4 2 5 1 3 9 8 0 7]\n266 67 [213 215 158 282 281]\n[10108  9951  9981 10008  9967  9985]\n3.5"
+     }
+    ],
+    "note": "**A seed makes random numbers repeat.** The same seed gives the same numbers on every run and on every computer, so an experiment can be run again and checked.",
+    "drillOutro": "Change the seed back to `42` when you finish.",
+    "drills": [
+     {
+      "text": "Change the first seed from `42` to `43`. Predict whether the first line changes and whether the fourth line changes.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.random.default_rng(5).integers(0, 2, size=10))` at the bottom. Predict the two values it can print.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len(set(order)), order.min(), order.max())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len(set(train_rows) & set(test_rows)))`. Predict the number.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(rng.choice(cards, size=20, replace=False))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(rng.integers(5, 1, size=3))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.random.default_rng(1.5))`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Are these numbers random?",
+      "They are computed from the seed by a formula, so they repeat. With no seed, `default_rng()` picks a different start each run."
+     ],
+     [
+      "Why split the rows 80 / 20?",
+      "Unit 4 fits a model on one part of the data and tests it on the part it never saw."
+     ],
+     [
+      "Does `integers(1, 7)` include 7?",
+      "No. Like `range`, it stops before the high end."
+     ]
+    ],
+    "file": "ex32.py"
+   }
+  ],
+  "reflect": [
+   [
+    "The first and fourth lines of your output are identical. Which two lines of code made that happen?",
+    "read lines 1 and 4 of your output and the two `default_rng` calls above them."
+   ],
+   [
+    "`rng.permutation(cards)` and `rng.shuffle(cards)` both mix ten numbers. Your output prints `cards` between them. Which one changed `cards` itself?",
+    "read the three lines of output that come from `cards`."
+   ],
+   [
+    "The die was rolled 60,000 times. How close is each of the six counts to 10,000, and what is the mean roll?",
+    "read the last two lines of your output."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    32,
+    "Random Numbers and Seeds"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 22,
+  "where": "site",
+  "day": "W8 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 33,
+    "title": "Dot Products and Distance",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex33.py",
+      "code": "# ex33.py\nimport numpy as np\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\n\na = np.array([1, 2, 3])\nb = np.array([4, 5, 6])\n\n# The dot product: multiply matching items, then add.\ntotal = 0\nfor i in range(len(a)):\n    total += a[i] * b[i]\nprint(total, np.dot(a, b), a @ b, (a * b).sum())\n\n# Distance between two points: the square root of the summed squared differences.\np = data[0]\nq = data[1]\ntotal = 0\nfor i in range(len(p)):\n    total += (p[i] - q[i]) ** 2\nprint(round(total ** 0.5, 3))\nprint(np.sqrt(((p - q) ** 2).sum()).round(3), np.linalg.norm(p - q).round(3))\n\n# Distance from penguin 0 to every penguin, with no loop.\ndistances = np.sqrt(((data - p) ** 2).sum(axis=1))\nprint(distances.shape, distances[:4].round(1))\nnearest = np.argsort(distances)[:4]\nprint(nearest, distances[nearest].round(1))\n\n# A weighted score is a dot product.\nweights = np.array([0.2, 0.3, 0.5])\nscores = np.array([[90, 80, 70],\n                   [60, 90, 100]])\nprint(scores @ weights)\n",
+      "cmd": "uv run ex33.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex33.py",
+      "expect": "32 32 32 32\n50.268\n50.268 50.268\n(333,) [  0.   50.3 500.2 300.3]\n[  0 143  53 100] [ 0.  12.1 13.1 18.1]\n[77. 89.]"
+     }
+    ],
+    "note": "**`(data - p)` subtracts one penguin from all 333 at once.** `sum(axis=1)` then adds across the four columns, one distance per penguin.",
+    "drills": [
+     {
+      "text": "Add `print(np.dot(a, a), np.linalg.norm(a).round(3))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.linalg.norm(np.array([3, 4])))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(distances[0], distances.argmin())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(np.abs(p - q))`. Predict which of the four columns has the biggest difference.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(np.dot(a, np.array([1, 2])))` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(weights @ scores)`.",
+      "edit": true
+     },
+     {
+      "text": "Change `sum(axis=1)` to `sum(axis=2)` in the `distances` line.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why is the nearest penguin to penguin 0 itself?",
+      "Its distance to itself is 0. Skip position 0 of the sorted list to get the nearest other penguin."
+     ],
+     [
+      "Body mass is in grams and the bills are in millimeters. Does that matter?",
+      "Yes. Mass differences are in the hundreds and swamp the other three columns. Ex 35 fixes that by standardizing first."
+     ],
+     [
+      "What is `@`?",
+      "The dot product operator. `a @ b` and `np.dot(a, b)` are the same."
+     ]
+    ],
+    "file": "ex33.py"
+   },
+   {
+    "n": 34,
+    "title": "Plots with Matplotlib",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex34.py",
+      "code": "# ex34.py\nimport matplotlib.pyplot as plt\nimport numpy as np\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\nspecies = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=0, dtype=str)\nflipper = data[:, 2]\nmass = data[:, 3]\n\n# 1. A line plot.\nx = np.linspace(0, 10, 50)\nplt.figure()\nplt.plot(x, x ** 2, label=\"x squared\")\nplt.plot(x, 10 * x, label=\"10 times x\")\nplt.xlabel(\"x\")\nplt.ylabel(\"y\")\nplt.title(\"Two curves\")\nplt.legend()\nplt.savefig(\"plots/ex34_line.png\")\nplt.close()\n\n# 2. A scatter plot, one color per species.\nplt.figure()\nfor name in np.unique(species):\n    rows = species == name\n    plt.scatter(flipper[rows], mass[rows], label=name, alpha=0.7)\nplt.xlabel(\"Flipper length (mm)\")\nplt.ylabel(\"Body mass (g)\")\nplt.title(\"Penguins: flipper length and body mass\")\nplt.legend()\nplt.savefig(\"plots/ex34_scatter.png\")\nplt.close()\n\n# 3. A histogram.\nplt.figure()\nplt.hist(mass, bins=20)\nplt.xlabel(\"Body mass (g)\")\nplt.ylabel(\"Number of penguins\")\nplt.title(\"Body mass of 333 penguins\")\nplt.savefig(\"plots/ex34_hist.png\")\nplt.close()\n\nprint(\"Saved 3 plots.\")\n",
+      "cmd": "uv run ex34.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex34.py",
+      "expect": "Saved 3 plots."
+     }
+    ],
+    "seeTail": "The three pictures show under the output. The scatter plot shows three colored groups, with the heaviest group at the upper right. The histogram has a tall peak between 3,000 and 4,000 g and a long shoulder to the right.",
+    "note": "**Every plot gets axis labels with units and a title.** `savefig` writes the picture to a file, and `close` ends that figure so the next one starts clean.",
+    "drillIntro": "Write your prediction, make the change, and run it. Then look at the picture and write what you saw.",
+    "drillOutro": "Undo all three changes when you finish and run it once more.",
+    "drills": [
+     {
+      "text": "Change `bins=20` to `bins=5`, run it, and open the histogram. Predict whether you can still see the shoulder on the right.",
+      "edit": true,
+      "say": true
+     },
+     {
+      "text": "Change `alpha=0.7` to `alpha=0.1`. Predict what changes in the scatter plot.",
+      "edit": true,
+      "say": true
+     },
+     {
+      "text": "Add `plt.grid(True)` on the line before the first `plt.savefig`. Predict which of the three plots changes.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `plt.scatter(flipper[rows], mass[rows]` to `plt.scatter(flipper, mass[rows]`.",
+      "edit": true
+     },
+     {
+      "text": "Change `\"plots/ex34_hist.png\"` to `\"pictures/ex34_hist.png\"`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the line `plt.legend()` under the scatter plot. This one is not an error. Open the scatter plot and write what is missing.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "csq": [
+     [
+      "Why `savefig` and not `plt.show()`?",
+      "`show` opens a window and waits. A saved file can be opened later, or put in a report."
+     ],
+     [
+      "What is `plt`?",
+      "The short name every Matplotlib program gives `matplotlib.pyplot`."
+     ]
+    ],
+    "file": "ex34.py"
+   }
+  ],
+  "reflect": [
+   [
+    "The loop and the NumPy line print the same distance between penguins 0 and 1. In Study Drill 4 you printed the four differences. Which column contributed almost all of that distance?",
+    "read your drill 4 output and the distance line."
+   ],
+   [
+    "Look at your scatter plot. Which species sits apart from the other two, and which two overlap?",
+    "open `plots/ex34_scatter.png`."
+   ],
+   [
+    "Your histogram of body mass has a tall peak and a long shoulder to the right. Using the scatter plot, which species makes up the shoulder?",
+    "compare `plots/ex34_hist.png` with `plots/ex34_scatter.png`."
+   ]
+  ],
+  "grading": [
+   [
+    "`ex33.py` runs and its output matches",
+    2
+   ],
+   [
+    "`ex34.py` saves three plots with labels and titles",
+    2
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    33,
+    "Dot Products and Distance"
+   ],
+   [
+    34,
+    "Plots with Matplotlib"
+   ]
+  ],
+  "data": [
+   "data/penguins_clean.csv"
+  ]
+ },
+ {
+  "n": 23,
+  "where": "site",
+  "day": "W8 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 35,
+    "title": "Nearest Neighbors from Scratch",
+    "pre": "A mini-project. The whole period is one program: a classifier that names a penguin's species from its four measurements, in NumPy only. Every line uses something from Ex 27 to Ex 33.",
+    "programs": [
+     {
+      "file": "ex35.py",
+      "code": "# ex35.py\nimport numpy as np\n\ndata = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=(2, 3, 4, 5))\n# The four columns: bill length (mm), bill depth (mm), flipper length (mm), body mass (g).\nspecies = np.loadtxt(\"data/penguins_clean.csv\", delimiter=\",\", skiprows=1, usecols=0, dtype=str)\n\n# Step 1. Shuffle the rows and hold out 100 penguins the classifier never sees.\nrng = np.random.default_rng(0)\norder = rng.permutation(len(data))\ntest_rows = order[:100]\ntrain_rows = order[100:]\n\n# Step 2. Standardize every column, using the training rows only.\nmeans = data[train_rows].mean(axis=0)\nstds = data[train_rows].std(axis=0)\nscaled = (data - means) / stds\n\ntrain_x = scaled[train_rows]\ntrain_y = species[train_rows]\ntest_x = scaled[test_rows]\ntest_y = species[test_rows]\n\n\ndef predict(point, k):\n    \"\"\"Return the most common species among the k nearest training penguins.\"\"\"\n    distances = np.sqrt(((train_x - point) ** 2).sum(axis=1))\n    nearest = np.argsort(distances)[:k]\n    names, counts = np.unique(train_y[nearest], return_counts=True)\n    return names[counts.argmax()]\n\n\n# Step 3. Predict each held-out penguin and count the hits.\nk = 1\ncorrect = 0\nfor point, answer in zip(test_x, test_y):\n    guess = predict(point, k)\n    if guess == answer:\n        correct += 1\n    else:\n        print(\"Missed:\", answer, \"guessed\", guess)\n\nprint(f\"k = {k}: {correct} of {len(test_y)} correct ({correct / len(test_y):.0%})\")\n",
+      "cmd": "uv run ex35.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex35.py",
+      "expect": "Missed: Chinstrap guessed Adelie\nMissed: Chinstrap guessed Adelie\nMissed: Chinstrap guessed Adelie\nk = 1: 97 of 100 correct (97%)"
+     }
+    ],
+    "note": "**This is a complete machine learning experiment.** Hold out test rows, learn from the rest, predict the held-out rows, count how many are right.",
+    "drillIntro": "Make one change, predict, and run. These five runs are the experiment.",
+    "drillOutro": "Put everything back when you finish. The last line of `uv run ex35.py` should match the first run.",
+    "drills": [
+     {
+      "text": "Change `k = 1` to `k = 5`. Predict whether the score goes up, down, or stays the same.",
+      "edit": true
+     },
+     {
+      "text": "Change `k` to `150`. Predict the same.",
+      "edit": true
+     },
+     {
+      "text": "Put `k` back to `1`. Change `scaled = (data - means) / stds` to `scaled = data`, so nothing is standardized. Predict the same.",
+      "edit": true
+     },
+     {
+      "text": "Put the standardizing line back. Change `default_rng(0)` to `default_rng(1)`, so a different 100 penguins are held out. Predict whether the score is the same.",
+      "edit": true
+     },
+     {
+      "text": "Put the seed back to `0`. Change `usecols=(2, 3, 4, 5)` to `usecols=(4, 5)`, so the classifier sees only flipper length and body mass. Predict the same.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `train_rows = order[100:]` to `train_rows = order`. This one is not an error. Write the last line and say what is wrong with the experiment now.",
+      "edit": true,
+      "say": true
+     },
+     {
+      "text": "Change `predict(point, k)` to `predict(point)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why standardize with the training rows only?",
+      "The test rows stand in for penguins nobody has measured yet. Nothing about them may leak into what the classifier learns, their mean included."
+     ],
+     [
+      "What does `return_counts=True` do?",
+      "`np.unique` then returns two arrays: the different names, and how many times each appeared."
+     ],
+     [
+      "Is 100 test penguins enough?",
+      "It is enough to see the method work. One miss moves the score by a whole point, and drill 4 shows that a different 100 penguins give a slightly different score."
+     ]
+    ],
+    "file": "ex35.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Drill 3 turned off standardizing. What happened to the score, and which column took over the distance? Ex 33 has the reason.",
+    "compare your drill 3 line with your first run, and reread your Ex 33 reflection."
+   ],
+   [
+    "Break It 1 scored a perfect 100. Why is that score not something to trust?",
+    "read your Break It 1 line and Step 1 of the program."
+   ],
+   [
+    "Of your five drill runs, which change hurt the score most and which hurt it least? What does that tell you matters for this classifier?",
+    "read the five drill results."
+   ]
+  ],
+  "grading": [
+   [
+    "`ex35.py` runs and its output matches",
+    3
+   ],
+   [
+    "All five drill runs recorded, each with a prediction",
+    3
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    35,
+    "Nearest Neighbors from Scratch"
+   ]
+  ],
+  "data": [
+   "data/penguins_clean.csv"
+  ]
+ },
+ {
+  "n": 24,
+  "where": "site",
+  "day": "W9 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 36,
+    "title": "DataFrames",
+    "pre": "`data/penguins_raw.csv` is ready for your program to open. It is the same 344 penguins as the researchers recorded them, with 17 columns.",
+    "programs": [
+     {
+      "file": "ex36.py",
+      "code": "# ex36.py\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ndf = pd.read_csv(\"data/penguins.csv\")\nprint(type(df), df.shape)\nprint(df.head())\nprint(df.tail(3))\nprint(df.columns.tolist())\nprint(df.dtypes)\nprint(df.describe().round(1))\n\nmass = df[\"body_mass_g\"]\nprint(type(mass), mass.shape)\nprint(mass.head(3))\nprint(mass.mean().round(1), mass.max(), mass.count(), len(mass))\n\nraw = pd.read_csv(\"data/penguins_raw.csv\")\nprint(raw.shape)\nprint(raw.columns.tolist())\nprint(raw.iloc[0])\n",
+      "cmd": "uv run ex36.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex36.py",
+      "expect": "<class 'pandas.DataFrame'> (344, 8)\n  species     island  bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g     sex  year\n0  Adelie  Torgersen            39.1           18.7              181.0       3750.0    male  2007\n1  Adelie  Torgersen            39.5           17.4              186.0       3800.0  female  2007\n2  Adelie  Torgersen            40.3           18.0              195.0       3250.0  female  2007\n3  Adelie  Torgersen             NaN            NaN                NaN          NaN     NaN  2007\n4  Adelie  Torgersen            36.7           19.3              193.0       3450.0  female  2007\n       species island  bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g     sex  year\n341  Chinstrap  Dream            49.6           18.2              193.0       3775.0    male  2009\n342  Chinstrap  Dream            50.8           19.0              210.0       4100.0    male  2009\n343  Chinstrap  Dream            50.2           18.7              198.0       3775.0  female  2009\n['species', 'island', 'bill_length_mm', 'bill_depth_mm', 'flipper_length_mm', 'body_mass_g', 'sex', 'year']\nspecies                  str\nisland                   str\nbill_length_mm       float64\nbill_depth_mm        float64\nflipper_length_mm    float64\nbody_mass_g          float64\nsex                      str\nyear                   int64\ndtype: object\n       bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g    year\ncount           342.0          342.0              342.0        342.0   344.0\nmean             43.9           17.2              200.9       4201.8  2008.0\nstd               5.5            2.0               14.1        802.0     0.8\nmin              32.1           13.1              172.0       2700.0  2007.0\n25%              39.2           15.6              190.0       3550.0  2007.0\n50%              44.4           17.3              197.0       4050.0  2008.0\n75%              48.5           18.7              213.0       4750.0  2009.0\nmax              59.6           21.5              231.0       6300.0  2009.0\n<class 'pandas.Series'> (344,)\n0    3750.0\n1    3800.0\n2    3250.0\nName: body_mass_g, dtype: float64\n4201.8 6300.0 342 344\n(344, 17)\n['studyName', 'Sample Number', 'Species', 'Region', 'Island', 'Stage', 'Individual ID', 'Clutch Completion', 'Date Egg', 'Culmen Length (mm)', 'Culmen Depth (mm)', 'Flipper Length (mm)', 'Body Mass (g)', 'Sex', 'Delta 15 N (o/oo)', 'Delta 13 C (o/oo)', 'Comments']\nstudyName                                          PAL0708\nSample Number                                            1\nSpecies                Adelie Penguin (Pygoscelis adeliae)\nRegion                                              Anvers\nIsland                                           Torgersen\nStage                                   Adult, 1 Egg Stage\nIndividual ID                                         N1A1\nClutch Completion                                      Yes\nDate Egg                                        2007-11-11\nCulmen Length (mm)                                    39.1\nCulmen Depth (mm)                                     18.7\nFlipper Length (mm)                                  181.0\nBody Mass (g)                                       3750.0\nSex                                                   MALE\nDelta 15 N (o/oo)                                      NaN\nDelta 13 C (o/oo)                                      NaN\nComments                    Not enough blood for isotopes.\nName: 0, dtype: object"
+     }
+    ],
+    "note": "**A DataFrame is a table with named columns. One column is a Series.** `read_csv` did everything `ex16.py` did by hand: it split the lines, read the header, converted the numbers, and marked `NA` as missing (`NaN`).",
+    "drills": [
+     {
+      "text": "Add `print(df.head(2).T)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df[\"species\"].unique(), df[\"year\"].min(), df[\"year\"].max())`.",
+      "edit": true
+     },
+     {
+      "text": "`mass.count()` and `len(mass)` printed two different numbers. Add `print(len(mass) - mass.count(), mass.isna().sum())` and predict both.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.describe(include=\"all\").loc[[\"count\", \"unique\", \"top\"]])`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `\"data/penguins.csv\"` to `\"data/penguin.csv\"`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df[\"mass\"])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.head)` with no parentheses. This one is not an error. Write the first three words of the output.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "csq": [
+     [
+      "What is `NaN`?",
+      "Not a number. pandas uses it for a missing value, and most calculations skip it."
+     ],
+     [
+      "Why are there two `set_option` lines?",
+      "They fix the width of the printed table, so your output wraps the same way on every screen."
+     ],
+     [
+      "What is the `str` type in `dtypes`?",
+      "Text. pandas stores each column as one type, as NumPy does."
+     ]
+    ],
+    "file": "ex36.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`ex16.py` needed about twenty lines to read `penguins.csv` into rows. Which single line of `ex36.py` did that job, and what did it do with the `NA` values that `ex16.py` skipped?",
+    "compare the two programs and the `describe` table, whose `count` row is not 344 in every column."
+   ],
+   [
+    "`df.shape` printed `(344, 8)` and `raw.shape` printed `(344, 17)`. Name two columns of `raw` that `df` does not have under any name.",
+    "compare the two `columns.tolist()` lines of your output."
+   ],
+   [
+    "`type(df)` and `type(mass)` printed two different types. Which is the table and which is one column, and what shape did the column have?",
+    "read the first line of your output and the line that prints `type(mass)`."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    36,
+    "DataFrames"
+   ]
+  ],
+  "data": [
+   "data/penguins.csv",
+   "data/penguins_raw.csv"
+  ]
+ },
+ {
+  "n": 25,
+  "where": "site",
+  "day": "W9 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 37,
+    "title": "Selecting Rows and Columns",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex37.py",
+      "code": "# ex37.py\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ndf = pd.read_csv(\"data/penguins.csv\")\n\nprint(df[[\"species\", \"body_mass_g\"]].head(3))\nprint(df.iloc[0, 0], df.iloc[0][\"island\"])\nprint(df.iloc[:3, :2])\nprint(df.loc[0, \"species\"])\nprint(df.loc[:2, [\"island\", \"sex\"]])\n\nheavy = df[\"body_mass_g\"] > 6000\nprint(heavy.sum())\nprint(df[heavy])\nprint(df.loc[heavy, [\"species\", \"body_mass_g\"]])\n\ngentoo_females = df[(df[\"species\"] == \"Gentoo\") & (df[\"sex\"] == \"female\")]\nprint(len(gentoo_females), gentoo_females[\"body_mass_g\"].mean().round(1))\nprint(df[df[\"island\"].isin([\"Dream\", \"Torgersen\"])].shape)\nprint(df.query(\"body_mass_g > 6000 and flipper_length_mm > 225\")[[\"species\", \"flipper_length_mm\"]])\n\ntop = df[\"body_mass_g\"].idxmax()\nprint(top, df.loc[top, \"species\"], df.loc[top, \"body_mass_g\"])\n",
+      "cmd": "uv run ex37.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex37.py",
+      "expect": "  species  body_mass_g\n0  Adelie       3750.0\n1  Adelie       3800.0\n2  Adelie       3250.0\nAdelie Torgersen\n  species     island\n0  Adelie  Torgersen\n1  Adelie  Torgersen\n2  Adelie  Torgersen\nAdelie\n      island     sex\n0  Torgersen    male\n1  Torgersen  female\n2  Torgersen  female\n2\n    species  island  bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g   sex  year\n169  Gentoo  Biscoe            49.2           15.2              221.0       6300.0  male  2007\n185  Gentoo  Biscoe            59.6           17.0              230.0       6050.0  male  2007\n    species  body_mass_g\n169  Gentoo       6300.0\n185  Gentoo       6050.0\n58 4679.7\n(176, 8)\n    species  flipper_length_mm\n185  Gentoo              230.0\n169 Gentoo 6300.0"
+     }
+    ],
+    "note": "**`iloc` selects by position and `loc` selects by label or by a mask.** A mask works as it did in Ex 30: a column of `True` and `False` in square brackets keeps the `True` rows.",
+    "drills": [
+     {
+      "text": "Add `print(df.iloc[-1, -1], df.iloc[1:3, 5].tolist())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len(df.iloc[:2]), len(df.loc[:2]))`. One of them stops before 2 and one includes it.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len(df[df[\"bill_length_mm\"] > 55]), df[df[\"bill_length_mm\"] > 55][\"species\"].unique())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df[(df[\"species\"] == \"Adelie\") | (df[\"island\"] == \"Dream\")].shape)`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(df[\"species\", \"island\"])` at the bottom, with one pair of square brackets.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df[df[\"species\"] == \"Gentoo\" & df[\"sex\"] == \"female\"])`, with no parentheses around the two tests.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.iloc[344])`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why two pairs of square brackets in `df[[\"species\", \"body_mass_g\"]]`?",
+      "The inner pair is a list of column names. One name gives a Series, and a list of names gives a DataFrame."
+     ],
+     [
+      "Why does `df.loc[:2]` give three rows?",
+      "`loc` uses labels and includes both ends. `iloc` uses positions and stops before the end, like a list slice."
+     ],
+     [
+      "Mask or `query`?",
+      "They do the same job. `query` reads more easily for long tests, and the mask form works everywhere."
+     ]
+    ],
+    "file": "ex37.py"
+   },
+   {
+    "n": 38,
+    "title": "New Columns and Counts",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex38.py",
+      "code": "# ex38.py\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ndf = pd.read_csv(\"data/penguins.csv\")\n\ndf[\"mass_kg\"] = df[\"body_mass_g\"] / 1000\ndf[\"bill_ratio\"] = (df[\"bill_length_mm\"] / df[\"bill_depth_mm\"]).round(2)\nprint(df[[\"body_mass_g\", \"mass_kg\", \"bill_ratio\"]].head(3))\n\nprint(df[\"species\"].value_counts())\nprint(df[\"species\"].value_counts(normalize=True).round(3))\nprint(df[\"island\"].unique(), df[\"island\"].nunique())\nprint(df[\"sex\"].value_counts(dropna=False))\n\n\ndef size_label(mass):\n    if mass > 4500:\n        return \"large\"\n    if mass > 3500:\n        return \"medium\"\n    return \"small\"\n\n\ndf[\"size\"] = df[\"body_mass_g\"].apply(size_label)\nprint(df[\"size\"].value_counts())\nprint(pd.crosstab(df[\"species\"], df[\"size\"]))\n\ndf[\"code\"] = df[\"species\"].str.upper().str[:3]\nprint(df[[\"species\", \"code\"]].drop_duplicates())\nprint(df.shape)\n",
+      "cmd": "uv run ex38.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex38.py",
+      "expect": "   body_mass_g  mass_kg  bill_ratio\n0       3750.0     3.75        2.09\n1       3800.0     3.80        2.27\n2       3250.0     3.25        2.24\nspecies\nAdelie       152\nGentoo       124\nChinstrap     68\nName: count, dtype: int64\nspecies\nAdelie       0.442\nGentoo       0.360\nChinstrap    0.198\nName: proportion, dtype: float64\n<StringArray>\n['Torgersen', 'Biscoe', 'Dream']\nLength: 3, dtype: str 3\nsex\nmale      168\nfemale    165\nNaN        11\nName: count, dtype: int64\nsize\nmedium    149\nlarge     115\nsmall      80\nName: count, dtype: int64\nsize       large  medium  small\nspecies\nAdelie         7      85     60\nChinstrap      2      47     19\nGentoo       106      17      1\n       species code\n0       Adelie  ADE\n152     Gentoo  GEN\n276  Chinstrap  CHI\n(344, 12)"
+     }
+    ],
+    "note": "**Assigning to a new column name adds the column.** Math on columns works row by row with no loop, and `apply` runs one of your own functions on every value.",
+    "drills": [
+     {
+      "text": "Add `print(df[\"island\"].value_counts().index[0], df[\"island\"].value_counts().iloc[0])` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df[df[\"body_mass_g\"].isna()][[\"body_mass_g\", \"size\"]])`. Two penguins have no mass. Predict the size label they got.",
+      "edit": true
+     },
+     {
+      "text": "Add `print((df[\"mass_kg\"] > 5).sum(), (df[\"size\"] == \"large\").mean().round(3))`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df[\"species\"].str.len().unique(), df[\"species\"].str.contains(\"e\").sum())`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `df[\"double\"] = df[\"species\"] * df[\"island\"]` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `df[\"short\"] = [1, 2, 3]`.",
+      "edit": true
+     },
+     {
+      "text": "Change `.apply(size_label)` to `.apply(size_label())`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why did the two penguins with no mass come out `small`?",
+      "`NaN > 4500` and `NaN > 3500` are both `False`, so the function fell through to its last line. Ex 39 deals with missing values before they cause this."
+     ],
+     [
+      "`apply` or column math?",
+      "Column math when it can be written that way, because it is faster. `apply` when the rule needs an `if`."
+     ],
+     [
+      "What is `.str`?",
+      "It reaches the string methods for a whole column: `.str.upper()`, `.str.len()`, `.str.contains()`."
+     ]
+    ],
+    "file": "ex38.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`df[heavy]` printed whole rows and `df.loc[heavy, [\"species\", \"body_mass_g\"]]` printed two columns of the same rows. How many rows, and what species are they?",
+    "read those two blocks of your `ex37.py` output."
+   ],
+   [
+    "The `crosstab` in `ex38.py` counts penguins by species and size. Which species has more than 100 `large` penguins, and how many `large` penguins do the other two species have together?",
+    "read the `crosstab` table in your output."
+   ],
+   [
+    "In Study Drill 2 of Ex 38, two penguins with no mass were labeled `small`. Why is that label wrong, and what should the function return for them?",
+    "read your drill 2 output and the three `return` lines of `size_label`."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    37,
+    "Selecting Rows and Columns"
+   ],
+   [
+    38,
+    "New Columns and Counts"
+   ]
+  ],
+  "data": [
+   "data/penguins.csv"
+  ]
+ },
+ {
+  "n": 26,
+  "where": "site",
+  "day": "W9 Fri",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 39,
+    "title": "Missing and Dirty Data",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex39.py",
+      "code": "# ex39.py\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\nraw = pd.read_csv(\"data/penguins_raw.csv\")\nprint(raw.shape)\nprint(raw.isna().sum())\n\n# 1. Keep eight columns and give them names that are easy to type.\nnames = {\n    \"Species\": \"species\",\n    \"Island\": \"island\",\n    \"Culmen Length (mm)\": \"bill_length_mm\",\n    \"Culmen Depth (mm)\": \"bill_depth_mm\",\n    \"Flipper Length (mm)\": \"flipper_length_mm\",\n    \"Body Mass (g)\": \"body_mass_g\",\n    \"Sex\": \"sex\",\n    \"Date Egg\": \"date_egg\",\n}\nclean = raw.rename(columns=names)[list(names.values())]\nprint(clean[[\"species\", \"island\", \"sex\", \"date_egg\"]].head(2))\n\n# 2. Fix the text columns.\nclean[\"species\"] = clean[\"species\"].str.split().str[0]\nclean[\"sex\"] = clean[\"sex\"].str.lower()\nprint(clean[\"species\"].unique(), clean[\"sex\"].unique())\n\n# 3. Fix a column that was read as text.\nprint(clean[\"date_egg\"].dtype)\nclean[\"date_egg\"] = pd.to_datetime(clean[\"date_egg\"])\nprint(clean[\"date_egg\"].dtype, clean[\"date_egg\"].dt.year.value_counts().sort_index().to_dict())\n\n# 4. Decide what to do with the blanks.\nprint(clean[clean[\"body_mass_g\"].isna()])\ndropped = clean.dropna()\nfilled = clean.fillna({\"body_mass_g\": clean[\"body_mass_g\"].median()})\nprint(len(clean), len(clean.dropna(subset=[\"body_mass_g\"])), len(dropped))\nprint(clean[\"body_mass_g\"].median(), filled[\"body_mass_g\"].isna().sum())\n\n# 5. Find and remove repeated rows.\ndoubled = pd.concat([clean, clean.head(3)])\nprint(len(doubled), doubled.duplicated().sum(), len(doubled.drop_duplicates()))\n\ndropped.to_csv(\"data/penguins_tidy.csv\", index=False)\nprint(pd.read_csv(\"data/penguins_tidy.csv\").shape)\n",
+      "cmd": "uv run ex39.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex39.py",
+      "expect": "(344, 17)\nstudyName                0\nSample Number            0\nSpecies                  0\nRegion                   0\nIsland                   0\nStage                    0\nIndividual ID            0\nClutch Completion        0\nDate Egg                 0\nCulmen Length (mm)       2\nCulmen Depth (mm)        2\nFlipper Length (mm)      2\nBody Mass (g)            2\nSex                     11\nDelta 15 N (o/oo)       14\nDelta 13 C (o/oo)       13\nComments               290\ndtype: int64\n                               species     island     sex    date_egg\n0  Adelie Penguin (Pygoscelis adeliae)  Torgersen    MALE  2007-11-11\n1  Adelie Penguin (Pygoscelis adeliae)  Torgersen  FEMALE  2007-11-11\n['Adelie' 'Gentoo' 'Chinstrap'] <StringArray>\n['male', 'female', nan]\nLength: 3, dtype: str\nstr\ndatetime64[us] {2007: 110, 2008: 114, 2009: 120}\n    species     island  bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g  sex   date_egg\n3    Adelie  Torgersen             NaN            NaN                NaN          NaN  NaN 2007-11-16\n271  Gentoo     Biscoe             NaN            NaN                NaN          NaN  NaN 2009-12-01\n344 342 333\n4050.0 0\n347 3 344\n(333, 8)"
+     }
+    ],
+    "note": "**Dropping and filling are both choices, and both change the answer.** `dropna()` throws away every row with any blank. `fillna()` keeps the row and invents a value for it. Say which one you did.",
+    "breakOutro": "Undo the last change and run `uv run ex39.py` once more so `data/penguins_tidy.csv` is rebuilt.",
+    "drills": [
+     {
+      "text": "Add `print(clean[\"sex\"].isna().sum(), dropped[\"sex\"].isna().sum())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(clean[\"body_mass_g\"].mean().round(1), filled[\"body_mass_g\"].mean().round(1), dropped[\"body_mass_g\"].mean().round(1))`. Predict whether the three means are the same.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(clean[\"date_egg\"].min().date(), clean[\"date_egg\"].max().date())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(raw[\"Comments\"].notna().sum(), raw[\"Comments\"].dropna().iloc[0])`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "In the `names` dictionary, change `\"Culmen Length (mm)\"` to `\"Culmen Length\"`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(clean[\"species\"].dt.year)` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(pd.to_datetime(raw[\"Species\"]))`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Drop or fill?",
+      "Drop when few rows are affected and you can spare them. Fill when dropping would lose too much. Never fill the column you are trying to predict."
+     ],
+     [
+      "Why `index=False` in `to_csv`?",
+      "Without it pandas writes the row numbers as an extra first column."
+     ],
+     [
+      "Did `rename` change `raw`?",
+      "No. Most pandas methods return a new table and leave the old one alone."
+     ]
+    ],
+    "file": "ex39.py"
+   },
+   {
+    "n": 40,
+    "title": "Group By",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex40.py",
+      "code": "# ex40.py\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ndf = pd.read_csv(\"data/penguins_tidy.csv\")\n\nprint(df.groupby(\"species\")[\"body_mass_g\"].mean().round(1))\nprint(df.groupby(\"species\")[\"body_mass_g\"].agg([\"count\", \"mean\", \"min\", \"max\"]).round(1))\nprint(df.groupby([\"species\", \"island\"])[\"body_mass_g\"].mean().round(1))\nprint(df.groupby([\"species\", \"sex\"])[\"body_mass_g\"].mean().round(1).unstack())\nprint(df.groupby(\"island\").size())\nprint(df.groupby(\"species\")[[\"bill_length_mm\", \"flipper_length_mm\"]].median())\n\nsummary = df.groupby(\"sex\").agg(\n    penguins=(\"species\", \"count\"),\n    mean_mass=(\"body_mass_g\", \"mean\"),\n    longest_flipper=(\"flipper_length_mm\", \"max\"),\n).round(1)\nprint(summary)\n\nprint(df.pivot_table(values=\"body_mass_g\", index=\"species\", columns=\"island\", aggfunc=\"mean\").round(0))\n",
+      "cmd": "uv run ex40.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex40.py",
+      "expect": "species\nAdelie       3706.2\nChinstrap    3733.1\nGentoo       5092.4\nName: body_mass_g, dtype: float64\n           count    mean     min     max\nspecies\nAdelie       146  3706.2  2850.0  4775.0\nChinstrap     68  3733.1  2700.0  4800.0\nGentoo       119  5092.4  3950.0  6300.0\nspecies    island\nAdelie     Biscoe       3709.7\n           Dream        3701.4\n           Torgersen    3708.5\nChinstrap  Dream        3733.1\nGentoo     Biscoe       5092.4\nName: body_mass_g, dtype: float64\nsex        female    male\nspecies\nAdelie     3368.8  4043.5\nChinstrap  3527.2  3939.0\nGentoo     4679.7  5484.8\nisland\nBiscoe       163\nDream        123\nTorgersen     47\ndtype: int64\n           bill_length_mm  flipper_length_mm\nspecies\nAdelie              38.85              190.0\nChinstrap           49.55              196.0\nGentoo              47.40              216.0\n        penguins  mean_mass  longest_flipper\nsex\nfemale       165     3862.3            222.0\nmale         168     4545.7            231.0\nisland     Biscoe   Dream  Torgersen\nspecies\nAdelie     3710.0  3701.0     3709.0\nChinstrap     NaN  3733.0        NaN\nGentoo     5092.0     NaN        NaN"
+     }
+    ],
+    "note": "**`groupby` splits the rows into groups, runs a calculation on each group, and puts the results in one table.** Read `df.groupby(\"species\")[\"body_mass_g\"].mean()` as: for each species, the mean body mass.",
+    "drills": [
+     {
+      "text": "Add `print(df.groupby(\"island\")[\"body_mass_g\"].max())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.groupby(\"species\")[\"island\"].nunique())`. Predict which species lives on the most islands.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.groupby(\"species\")[\"body_mass_g\"].mean().idxmax())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.groupby([\"island\", \"species\"]).size())`. Predict how many rows the result has.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Add `print(df.groupby(\"species\").mean())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.groupby(\"spec\")[\"body_mass_g\"].mean())`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(df.groupby(\"species\")[\"body_mass_g\"].agg(\"middle\"))`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Which file is this reading?",
+      "`data/penguins_tidy.csv`, the file your `ex39.py` wrote. It has no blanks."
+     ],
+     [
+      "What does `unstack` do?",
+      "It turns the inner group, here `sex`, into columns, so the result is a small table."
+     ],
+     [
+      "`groupby` or `pivot_table`?",
+      "`pivot_table` is `groupby` on two columns followed by `unstack`. Use whichever reads better."
+     ]
+    ],
+    "file": "ex40.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`ex39.py` printed three row counts on one line: all rows, rows with a body mass, and rows with no blank in any column. How many rows did `dropna()` remove, and which column caused most of the loss?",
+    "read that line and the `isna().sum()` table at the top of your output."
+   ],
+   [
+    "Study Drill 2 printed the mean body mass three ways. Which of the three used an invented value, and did it move the mean?",
+    "read your drill 2 output."
+   ],
+   [
+    "The `unstack` table in `ex40.py` shows mean mass by species and sex. In which species is the gap between female and male the largest, and how many grams is it?",
+    "read that table and subtract."
+   ]
+  ],
+  "grading": [
+   [
+    "Both programs run and both outputs match",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    39,
+    "Missing and Dirty Data"
+   ],
+   [
+    40,
+    "Group By"
+   ]
+  ],
+  "data": [
+   "data/penguins_raw.csv",
+   "data/penguins_tidy.csv"
+  ]
+ },
+ {
+  "n": 27,
+  "where": "site",
+  "day": "W10 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 41,
+    "title": "Sorting and Merging",
+    "pre": "`data/mpg.csv` is ready for your program to open. It lists 398 cars from the 1970s and early 1980s, with fuel economy in miles per gallon.",
+    "programs": [
+     {
+      "file": "ex41.py",
+      "code": "# ex41.py\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ncars = pd.read_csv(\"data/mpg.csv\")\nprint(cars.shape)\nprint(cars.head(3))\n\nprint(cars.sort_values(\"mpg\", ascending=False)[[\"name\", \"mpg\", \"model_year\"]].head(3))\nprint(cars.sort_values([\"cylinders\", \"mpg\"], ascending=[True, False])[[\"name\", \"cylinders\", \"mpg\"]].head(3))\nprint(cars.nlargest(3, \"horsepower\")[[\"name\", \"horsepower\"]])\nprint(cars[\"origin\"].value_counts())\n\n# A second table that shares the origin column.\nregions = pd.DataFrame({\n    \"origin\": [\"usa\", \"japan\", \"korea\"],\n    \"continent\": [\"North America\", \"Asia\", \"Asia\"],\n})\nprint(regions)\n\nleft = cars.merge(regions, on=\"origin\", how=\"left\")\nprint(left.shape, left[\"continent\"].isna().sum())\nprint(left[[\"name\", \"origin\", \"continent\"]].head(3))\n\ninner = cars.merge(regions, on=\"origin\")\nprint(inner.shape)\n\nboth = cars.merge(regions, on=\"origin\", how=\"outer\", indicator=True)\nprint(both[\"_merge\"].value_counts())\nprint(left.groupby(\"continent\", dropna=False)[\"mpg\"].mean().round(1))\n",
+      "cmd": "uv run ex41.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex41.py",
+      "expect": "(398, 9)\n    mpg  cylinders  displacement  horsepower  weight  acceleration  model_year origin                       name\n0  18.0          8         307.0       130.0    3504          12.0          70    usa  chevrolet chevelle malibu\n1  15.0          8         350.0       165.0    3693          11.5          70    usa          buick skylark 320\n2  18.0          8         318.0       150.0    3436          11.0          70    usa         plymouth satellite\n                     name   mpg  model_year\n322             mazda glc  46.6          80\n329   honda civic 1500 gl  44.6          80\n325  vw rabbit c (diesel)  44.3          80\n                name  cylinders   mpg\n334    mazda rx-7 gs          3  23.7\n243       mazda rx-4          3  21.5\n71   mazda rx2 coupe          3  19.0\n                        name  horsepower\n116       pontiac grand prix       230.0\n8           pontiac catalina       225.0\n13   buick estate wagon (sw)       225.0\norigin\nusa       249\njapan      79\neurope     70\nName: count, dtype: int64\n  origin      continent\n0    usa  North America\n1  japan           Asia\n2  korea           Asia\n(398, 10) 70\n                        name origin      continent\n0  chevrolet chevelle malibu    usa  North America\n1          buick skylark 320    usa  North America\n2         plymouth satellite    usa  North America\n(328, 10)\n_merge\nboth          328\nleft_only      70\nright_only      1\nName: count, dtype: int64\ncontinent\nAsia             30.5\nNorth America    20.1\nNaN              27.9\nName: mpg, dtype: float64"
+     }
+    ],
+    "note": "**`merge` matches rows by a shared column.** `how=\"left\"` keeps every car and leaves a blank where the second table has no match. The default, `how=\"inner\"`, keeps only the rows that match in both.",
+    "drillOutro": "Undo drill 3 when you finish.",
+    "drills": [
+     {
+      "text": "Add `print(cars.sort_values(\"weight\").iloc[0][\"name\"], cars[\"weight\"].min())` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(cars.nsmallest(2, \"mpg\")[[\"name\", \"mpg\"]])`.",
+      "edit": true
+     },
+     {
+      "text": "In `regions`, change `\"korea\"` to `\"europe\"` and the last `\"Asia\"` to `\"Europe\"`. Predict the line that prints `left.shape` and the number of blanks.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(len(cars.merge(regions, on=\"origin\", how=\"right\")))`. Predict whether it is more or less than 398.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `on=\"origin\"` to `on=\"country\"` in the first merge.",
+      "edit": true
+     },
+     {
+      "text": "Change `how=\"left\"` to `how=\"center\"`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(cars.sort_values(\"price\"))` at the bottom.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Did `sort_values` change `cars`?",
+      "No. It returned a sorted copy."
+     ],
+     [
+      "How do I know rows were lost in a merge?",
+      "Compare `shape` before and after, and count the blanks in a column that came from the second table."
+     ],
+     [
+      "What is `_merge`?",
+      "The column `indicator=True` adds. It says whether each row was found in the left table, the right table, or both."
+     ]
+    ],
+    "file": "ex41.py"
+   }
+  ],
+  "reflect": [
+   [
+    "`left.shape` shows the same number of rows as `cars`, and `inner.shape` shows fewer. How many cars did the inner merge lose, and what do they have in common?",
+    "read the two shape lines and the `origin` counts above them."
+   ],
+   [
+    "The `_merge` counts show one row marked `right_only`. Which row of `regions` is it, and why did it match nothing?",
+    "read the `_merge` counts and the `regions` table."
+   ],
+   [
+    "The last table groups by `continent` with `dropna=False`. What does the `NaN` row stand for, and what would the table hide without `dropna=False`?",
+    "read the last table of your output."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    41,
+    "Sorting and Merging"
+   ]
+  ],
+  "data": [
+   "data/mpg.csv"
+  ]
+ },
+ {
+  "n": 28,
+  "where": "site",
+  "day": "W10 Wed",
+  "minutes": 80,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 42,
+    "title": "Plots from a DataFrame",
+    "pre": "",
+    "programs": [
+     {
+      "file": "ex42.py",
+      "code": "# ex42.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ncars = pd.read_csv(\"data/mpg.csv\")\n\n# Question 1. What mileage did most cars get?\ncars[\"mpg\"].plot.hist(bins=20)\nplt.xlabel(\"Miles per gallon\")\nplt.ylabel(\"Number of cars\")\nplt.title(\"Fuel economy of 398 cars\")\nplt.savefig(\"plots/ex42_hist.png\")\nplt.close()\n\n# Question 2. Do cars from different places get different mileage?\ncars.boxplot(column=\"mpg\", by=\"origin\")\nplt.ylabel(\"Miles per gallon\")\nplt.title(\"Fuel economy by origin\")\nplt.suptitle(\"\")\nplt.savefig(\"plots/ex42_box.png\")\nplt.close()\n\n# Question 3. Do heavier cars get worse mileage?\nfor origin, group in cars.groupby(\"origin\"):\n    plt.scatter(group[\"weight\"], group[\"mpg\"], label=origin, alpha=0.6)\nplt.xlabel(\"Weight (lb)\")\nplt.ylabel(\"Miles per gallon\")\nplt.title(\"Weight and fuel economy\")\nplt.legend()\nplt.savefig(\"plots/ex42_scatter.png\")\nplt.close()\n\nprint(cars[\"mpg\"].describe().round(1))\nprint(cars.groupby(\"origin\")[\"mpg\"].median())\nprint(cars[\"weight\"].corr(cars[\"mpg\"]).round(2))\n",
+      "cmd": "uv run ex42.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex42.py",
+      "expect": "count    398.0\nmean      23.5\nstd        7.8\nmin        9.0\n25%       17.5\n50%       23.0\n75%       29.0\nmax       46.6\nName: mpg, dtype: float64\norigin\neurope    26.5\njapan     31.6\nusa       18.5\nName: mpg, dtype: float64\n-0.83"
+     }
+    ],
+    "seeTail": "The three pictures show under the output.",
+    "note": "**Each plot answers one question, written above it as a comment.** The three numbers printed at the end are the same three answers in number form.",
+    "drillIntro": "Write your prediction, make the change, and run it. Then look at the picture and write what you saw.",
+    "drillOutro": "Undo drills 1 and 2 when you finish and run it once more.",
+    "drills": [
+     {
+      "text": "Change `column=\"mpg\"` to `column=\"weight\"` in the box plot and the `ylabel` under it to `\"Weight (lb)\"`. Predict which origin has the heaviest cars.",
+      "edit": true,
+      "say": true
+     },
+     {
+      "text": "Change `group[\"weight\"]` to `group[\"horsepower\"]` in the scatter plot and the `xlabel` to `\"Horsepower\"`. Predict whether the cloud of points still slopes down.",
+      "edit": true,
+      "say": true
+     },
+     {
+      "text": "Add `print(cars[\"horsepower\"].corr(cars[\"mpg\"]).round(2), cars[\"model_year\"].corr(cars[\"mpg\"]).round(2))` at the bottom. Predict the sign of each.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `by=\"origin\"` to `by=\"country\"`.",
+      "edit": true
+     },
+     {
+      "text": "Change `cars[\"mpg\"].plot.hist(bins=20)` to `cars[\"name\"].plot.hist(bins=20)`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "What does a box plot show?",
+      "The box runs from the 25th to the 75th percentile, the line inside it is the median, and the dots are unusual values."
+     ],
+     [
+      "What does a correlation of -0.83 mean?",
+      "The two columns move in opposite directions, and closely. 1 and -1 are perfect straight lines, and 0 is no straight-line pattern."
+     ],
+     [
+      "Why `plt.suptitle(\"\")`?",
+      "`boxplot` adds a second title of its own. This line clears it."
+     ]
+    ],
+    "write": {
+     "title": "Answer the three questions",
+     "intro": "One sentence each, with a number from your output.",
+     "items": [
+      "What mileage did most cars get?",
+      "Do cars from different places get different mileage?",
+      "Do heavier cars get worse mileage?"
+     ]
+    },
+    "file": "ex42.py"
+   },
+   {
+    "n": 43,
+    "title": "Explore a Dataset",
+    "pre": "A first look at any dataset goes in the same five steps: shape, types, blanks, distributions, relationships. This program does all five. The two lines in capitals are the only ones that name the dataset.",
+    "programs": [
+     {
+      "file": "ex43.py",
+      "code": "# ex43.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\nPATH = \"data/mpg.csv\"\nTARGET = \"mpg\"\n\ndf = pd.read_csv(PATH)\nnumbers = df.select_dtypes(\"number\")\ntext = df.select_dtypes(exclude=\"number\")\n\nprint(\"1. Shape\")\nprint(df.shape)\n\nprint(\"2. Types\")\nprint(df.dtypes)\n\nprint(\"3. Blanks\")\nprint(df.isna().sum()[df.isna().sum() > 0])\nprint(\"Rows with any blank:\", df.isna().any(axis=1).sum())\n\nprint(\"4. Distributions\")\nprint(numbers.describe().round(1))\nfor column in text.columns:\n    print(column, \"has\", df[column].nunique(), \"different values. Most common:\", df[column].mode()[0])\n\nprint(\"5. Relationships with\", TARGET)\nif TARGET in numbers.columns:\n    related = numbers.corr()[TARGET].drop(TARGET).round(2).sort_values()\n    print(related)\n    strongest = related.abs().idxmax()\n    print(\"Strongest:\", strongest)\n    df[TARGET].plot.hist(bins=20)\n    plt.xlabel(TARGET)\n    plt.title(f\"Distribution of {TARGET}\")\n    plt.savefig(\"plots/ex43_target.png\")\n    plt.close()\n    plt.scatter(df[strongest], df[TARGET], alpha=0.6)\n    plt.xlabel(strongest)\n    plt.ylabel(TARGET)\n    plt.title(f\"{strongest} and {TARGET}\")\n    plt.savefig(\"plots/ex43_relationship.png\")\n    plt.close()\nelse:\n    print(df[TARGET].value_counts())\n    print(df.groupby(TARGET)[numbers.columns.tolist()].mean().round(1))\n    df[TARGET].value_counts().plot.bar()\n    plt.ylabel(\"Rows\")\n    plt.title(f\"Rows in each {TARGET}\")\n    plt.savefig(\"plots/ex43_target.png\")\n    plt.close()\n    first = numbers.columns[0]\n    df.boxplot(column=first, by=TARGET)\n    plt.title(f\"{first} by {TARGET}\")\n    plt.suptitle(\"\")\n    plt.savefig(\"plots/ex43_relationship.png\")\n    plt.close()\n",
+      "cmd": "uv run ex43.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex43.py",
+      "expect": "1. Shape\n(398, 9)\n2. Types\nmpg             float64\ncylinders         int64\ndisplacement    float64\nhorsepower      float64\nweight            int64\nacceleration    float64\nmodel_year        int64\norigin              str\nname                str\ndtype: object\n3. Blanks\nhorsepower    6\ndtype: int64\nRows with any blank: 6\n4. Distributions\n         mpg  cylinders  displacement  horsepower  weight  acceleration  model_year\ncount  398.0      398.0         398.0       392.0   398.0         398.0       398.0\nmean    23.5        5.5         193.4       104.5  2970.4          15.6        76.0\nstd      7.8        1.7         104.3        38.5   846.8           2.8         3.7\nmin      9.0        3.0          68.0        46.0  1613.0           8.0        70.0\n25%     17.5        4.0         104.2        75.0  2223.8          13.8        73.0\n50%     23.0        4.0         148.5        93.5  2803.5          15.5        76.0\n75%     29.0        8.0         262.0       126.0  3608.0          17.2        79.0\nmax     46.6        8.0         455.0       230.0  5140.0          24.8        82.0\norigin has 3 different values. Most common: usa\nname has 305 different values. Most common: ford pinto\n5. Relationships with mpg\nweight         -0.83\ndisplacement   -0.80\ncylinders      -0.78\nhorsepower     -0.78\nacceleration    0.42\nmodel_year      0.58\nName: mpg, dtype: float64\nStrongest: weight"
+     }
+    ],
+    "seeTail": "Two pictures are saved, `plots/ex43_target.png` and `plots/ex43_relationship.png`. They show under the output.",
+    "note": "**`TARGET` is the column a model will predict.** The `if` handles a number target, such as `mpg`. The `else` handles a category target, such as `origin`.",
+    "drillOutro": "Put `PATH` and `TARGET` back to `\"data/mpg.csv\"` and `\"mpg\"` when you finish and run it once more.",
+    "drills": [
+     {
+      "text": "Change `TARGET` to `\"origin\"`. Predict which branch of the `if` runs, and which origin has the highest mean `mpg`.",
+      "edit": true
+     },
+     {
+      "text": "Change `PATH` to `\"data/penguins.csv\"` and `TARGET` to `\"body_mass_g\"`. Predict the column named on the `Strongest:` line.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `TARGET` to `\"price\"`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Why look before modeling?",
+      "A model fits whatever it is given. Blanks, a column read as the wrong type, or a target with one value will all produce a model, and it will be wrong."
+     ],
+     [
+      "What does `select_dtypes(\"number\")` do?",
+      "It keeps only the number columns, which are the ones `describe` and `corr` can work with."
+     ],
+     [
+      "Is the strongest correlation the cause?",
+      "No. It says the two columns move together in this data. It does not say why."
+     ]
+    ],
+    "write": {
+     "title": "Write it up",
+     "intro": "One or two sentences each, with numbers from your output.",
+     "items": [
+      "Shape. How many rows and columns, and what is one row?",
+      "Types. Which columns are numbers and which are text?",
+      "Blanks. Which columns have blanks, and how many rows would `dropna()` remove?",
+      "Distributions. What are the lowest, middle, and highest values of the target?",
+      "Relationships. Which column is most strongly related to the target, and in which direction?"
+     ]
+    },
+    "file": "ex43.py"
+   }
+  ],
+  "reflect": [
+   [
+    "The scatter plot and the correlation both describe weight and mileage. What does the picture show that the single number does not?",
+    "open `plots/ex42_scatter.png` beside the last line of your `ex42.py` output."
+   ],
+   [
+    "In step 3 of `ex43.py`, one column has blanks. Which column, how many, and what share of the 398 rows is that?",
+    "read the `3. Blanks` section of your output."
+   ],
+   [
+    "Step 5 names the column most strongly related to `mpg`. Is the relationship positive or negative, and does the scatter plot in `plots/ex43_relationship.png` agree?",
+    "read the `Strongest:` line and the number beside that column, then open the picture."
+   ]
+  ],
+  "grading": [
+   [
+    "`ex42.py` saves three plots and the three answers are written",
+    3
+   ],
+   [
+    "`ex43.py` runs and the five-part write-up is filled in",
+    3
+   ],
+   [
+    "Study Drills and Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    42,
+    "Plots from a DataFrame"
+   ],
+   [
+    43,
+    "Explore a Dataset"
+   ]
+  ],
+  "data": [
+   "data/mpg.csv",
+   "data/penguins.csv"
+  ]
+ },
+ {
+  "n": 29,
+  "where": "vscode",
+  "day": "W10 Fri",
+  "minutes": 80,
+  "points": 10,
+  "laptop": "From here on, the course is about your own data, and the work is on your laptop, in VS Code. Every output and answer goes under its heading in `evidence/A29.md`, in your repository.\n\n## Step 1. Merge and branch\n\nOpen your A16 pull request on GitHub and click **Merge pull request**, then **Confirm merge**. If it is already merged, go on.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a29\n```\n\n*You should see* `Switched to a new branch 'a29'`.\n\n## Step 2. Get your files\n\nPress **Download my files** at the top of this page. Open the .zip file. Move every `.py` file from it into the top folder of `python-for-ai`.\n\nAdd the packages the site had ready for you, and make a folder for the pictures:\n\n```\nuv add matplotlib pandas\n```\n\n```\nmkdir plots\n```\n\n```\nuv run ex43.py\n```\n\n*You should see* the same five sections as on the site.\n\n## Ex 44 · Choose Your Dataset\n\nNothing to type in this exercise. `check_dataset.py` and `Choosing a Dataset.md` are in your repository.\n\n## Step A. Read\n\nRead `Choosing a Dataset.md`.\n\n## Step B. Run the checker on a file that passes\n\n```\nuv run check_dataset.py data/mpg.csv mpg\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'mpg' found\nPASS  0.0% of 'mpg' is blank (limit 5%)\nPASS  6 number columns besides the target (need at least 3): ['cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nPASS  'mpg' is a number with 129 different values: a regression problem\nYour dataset passes. Problem type: regression.\n```\n\n## Step C. Run it on a target that fails\n\n```\nuv run check_dataset.py data/mpg.csv name\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'name' found\nPASS  0.0% of 'name' is blank (limit 5%)\nPASS  7 number columns besides the target (need at least 3): ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nFAIL  'name' has 305 classes (need 2 to 10): a classification problem\nFAIL  smallest class has 1 rows (need at least 20)\n2 check(s) failed.\n```\n\n## Step D. Find your file\n\nPick a dataset. Put the CSV file in `data/`. Give it a short lowercase name with no spaces, such as `data/nba_games.csv`.\n\n## Step E. Check it\n\n```\nuv run check_dataset.py data/YOUR-FILE.csv YOUR-TARGET\n```\n\nPaste the output under `## Ex 44 checker output`.\n\n*If it broke:* read each `FAIL` line and the table at the bottom of `Choosing a Dataset.md`. Change the target or change the file, and run the checker again. **The last line must say `Your dataset passes.` before you go on to Ex 45.**\n\n## Step F. Describe it\n\nFill in the five lines under `## Ex 44 my dataset` in the evidence file.\n\n## Common Student Questions\n\n**Can I change datasets later?** Until the end of this assignment. After that every exercise builds on it.\n\n**My file has 2 million rows.** Take a sample. Ex 45 shows `df.sample(5000, random_state=0)`.\n\n**What is a good target?** Something you would want to know before it happens, and that the other columns could plausibly hint at.\n\n## Ex 45 · Explore Your Dataset\n\n## Step A. Copy the program\n\n```\ncp ex43.py ex45.py\n```\n\n## Step B. Change six lines\n\nOpen `ex45.py` and make these changes. Type them.\n\n1. Line 1: `# ex43.py` becomes `# ex45.py`.\n2. `PATH` becomes the path of your file.\n3. `TARGET` becomes the name of your target column.\n4. All four `savefig` lines: `ex43_` becomes `ex45_`.\n\n## Step C. Run it\n\n```\nuv run ex45.py\n```\n\n*You should see* the same five numbered sections as Ex 43, about your data, and two new pictures in `plots/`. Paste the output under `## Ex 45 output`.\n\n*If it broke:*\n\n- A last line that starts with `UnicodeDecodeError` means the file is not saved as UTF-8. Change the `read_csv` line to `pd.read_csv(PATH, encoding=\"latin-1\")`.\n- A last line that starts with `KeyError` means `TARGET` does not match a column name. Column names are case sensitive. Copy the name from section 2 of the output.\n- If the file has more than 100,000 rows, add this line under `df = pd.read_csv(PATH)`:\n\n```\ndf = df.sample(5000, random_state=0)\n```\n\n## Step D. Write it up\n\nAnswer the five questions under `## Ex 45 write-up` in the evidence file, one or two sentences each, with numbers from your output.\n\n## Common Student Questions\n\n**My target is a category. Is the output different?** Yes. Section 5 prints the number of rows in each class and the mean of every number column for each class, and the pictures are a bar chart and a box plot.\n\n**A number column printed under text columns in section 4.** It was read as text, usually because of a symbol such as `$` or `,` in the values. Ex 39 has the fix: `.str.replace` and then `pd.to_numeric`.\n\n**Many columns have blanks.** Write down how many rows `dropna()` would remove. You will choose between dropping and filling in Unit 4.\n\n## Step 3. Commit, push, and open a pull request\n\n```\ngit add *.py pyproject.toml uv.lock data/YOUR-FILE.csv plots/ evidence/A29.md\n```\n\n```\ngit commit -m \"A29: my dataset\"\n```\n\n```\ngit push -u origin a29\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A29.md`.\n\n**1.** Which check did your first choice of file or target fail, if any, and what did you change? If it passed the first time, which check came closest to failing?\n*How to get it:* read your checker output, and any earlier run in your terminal history.\n\n**2.** Write one question a model could answer with your dataset, in this form: given (two or three columns), predict (your target). Which of the columns you named did section 5 of your output show to be related to the target?\n*How to get it:* read section 5 of your `ex45.py` output.\n\n**3.** Section 3 of your output lists the columns with blanks. If you dropped every row with a blank, how many rows would be left, and is that still at least 200?\n*How to get it:* subtract the `Rows with any blank` number from the row count in section 1.",
+  "titles": [
+   [
+    44,
+    "Choose Your Dataset"
+   ],
+   [
+    45,
+    "Explore Your Dataset"
+   ]
+  ],
+  "grading": [
+   [
+    "Checker output pasted, ending in `Your dataset passes.`",
+    2
+   ],
+   [
+    "The five lines about your dataset",
+    2
+   ],
+   [
+    "`ex45.py` runs on your dataset and its output is pasted",
+    2
+   ],
+   [
+    "Five-part write-up with numbers from your output",
+    2
+   ],
+   [
+    "Reflection Questions",
+    2
+   ]
+  ],
+  "data": []
+ }
+];

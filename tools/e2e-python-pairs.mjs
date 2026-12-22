@@ -1,0 +1,23 @@
+// Pair programming in a Python for AI assignment. Serve the site as for e2e-python.mjs, then PLAYWRIGHT_FROM=... node tools/e2e-python-pairs.mjs [folder for pictures]
+import { createRequire } from "node:module"; 
+const { chromium } = createRequire((process.env.PLAYWRIGHT_FROM || process.cwd() + "/node_modules") + "/")("playwright");
+const out = process.argv[2] || "/tmp/shots", B = "http://localhost:8765/index.html?demo&course=ml&pyodide=/pyodide/";
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("  FAIL: " + m); } };
+const b = await chromium.launch({ args: ["--disable-dev-shm-usage"] }), ctx = await b.newContext({ viewport: { width: 1280, height: 780 } });
+const open = async (f) => { const p = await ctx.newPage(); p.on("pageerror", (e) => ok(false, "page error: " + e.message)); p.on("console", (m) => { if (m.type() === "error" && !/favicon|404/.test(m.text())) ok(false, "console: " + m.text()); }); await p.goto(B); await p.waitForSelector("#signout, [data-as]"); if (await p.$("#signout")) await p.click("#signout"); await p.waitForSelector("[data-as]"); await f(p); await p.waitForSelector("#signout"); return p; };
+const T = await open((p) => p.click("[data-as=teacher]")), A = await open((p) => p.click("[data-as=student]"));
+const Z = await open(async (p) => { const e = (await p.textContent("#pwform")).match(/try (\S+) with the password (\S+)\./); await p.fill("#pwemail", e[1]); await p.fill("#pwpass", e[2]); await p.click("#pwform button[type=submit]"); await p.waitForSelector("#firstpw"); for (const x of await p.$$("#firstpw input")) await x.fill("a-good-long-one"); await p.click("#firstpw button"); await p.waitForSelector("#firstpw", { state: "detached" }); });
+const go = async (p, h, s) => { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForSelector(s); }, ta = ".ed-ta", val = (p) => p.$eval(ta, (e) => e.value), says = (p, re, ms = 15000) => p.waitForFunction((s) => new RegExp(s).test(document.querySelector("#wkpair")?.textContent || ""), re.source, { timeout: ms }).then(() => true, () => false);
+const course = async (p, id) => { await p.selectOption("#coursepick", id); await p.waitForTimeout(300); };
+await course(T, "csa"); await course(A, "csa"); await course(Z, "csa");
+for (const p of [T, A, Z]) await course(p, "ml");
+await go(A, "work-a07", ta); await go(Z, "work-a07", ta);
+await go(T, "work-list", "#pairform"); await T.selectOption("[name=driver]", { label: "Demo Student" }); await T.selectOption("[name=navigator]", { label: "Demo Email Student" }); await T.click("#pairform .primary"); await T.waitForSelector("[data-swap]:not([disabled])", { timeout: 15000 });
+ok(await says(A, /You are driving/), "the driver is told"); ok(await says(Z, /You are navigating/), "the navigator is told"); ok(!(await Z.$(".wk-cmd")) && !(await Z.$("[data-rec]")), "the navigator cannot run it"); ok(await Z.$$eval(".ans", (x) => x.every((t) => t.readOnly)), "or answer");
+await A.click(ta); await A.keyboard.type('print("from the driver")'); await A.fill("[data-ans='10-d1']", "a guess"); await A.click(".wk-cmd button");
+await Z.waitForFunction(() => /from the driver/.test(document.querySelector("#wkout").textContent), null, { timeout: 60000 }).then(() => ok(true), () => ok(false, "the navigator sees the output")); ok(/from the driver/.test(await val(Z)), "and the code");
+await Z.waitForFunction(() => document.querySelector("[data-ans='10-d1']").value === "a guess", null, { timeout: 8000 }).then(() => ok(true), () => ok(false, "and the prediction"));
+await Z.screenshot({ path: out + "/pp-navigator.png" }); await A.waitForTimeout(800);
+const w = (await T.evaluate(() => JSON.parse(localStorage.getItem("cs-review-demo-work")))).work, ks = Object.keys(w).filter((k) => /python/.test(k)); ok(ks.length === 2 && ks.every((k) => w[k].answers?.["10-d1"] === "a guess" && /from the driver/.test(w[k].files["ex10.py"])), "both accounts have the code and the answers");
+await go(T, "home", ".hero, .choices-home"); await go(T, "work-list", "[data-swap]"); await T.click("[data-swap]"); ok(await says(Z, /You are driving/), "swapped"); ok(!!(await Z.$(".wk-cmd")), "the new driver can run it");
+await b.close(); console.log(`${n - bad} of ${n} checks pass`); process.exit(bad ? 1 : 0);

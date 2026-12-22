@@ -3,20 +3,24 @@
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export function hl(code) {
-  const re = /(\/\/[^\n]*)|(\$?@?"(?:[^"\\\n]|\\.)*"?)|('(?:[^'\\\n]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(public|private|protected|class|interface|extends|implements|package|import|final|boolean|super|this|throws|throw|try|catch|instanceof|int|string|bool|void|return|if|else|for|foreach|while|do|break|continue|new|true|false|var|double|char|in|null|const|static)\b|\b(List|Console|Math)\b/g;
+// Python's keywords and comments differ, and // is division there.
+const PY = /(#[^\n]*)|([rfbuRFBU]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:[^"\\\n]|\\.)*"?))|([rfbuRFBU]{0,2}'(?:[^'\\\n]|\\.)*'?)|\b(\d[\d_]*(?:\.\d+)?)\b|\b(False|None|True|and|as|assert|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b(print|len|range|int|float|str|list|dict|bool|tuple|set|type|input|open|sum|min|max|sorted|enumerate|zip|round|self)\b/g;
+export const langOf = (file) => (/\.py$/.test(file || "") ? "python" : "java");
+export function hl(code, lang) {
+  const re = lang === "python" ? new RegExp(PY.source, "g") : /(\/\/[^\n]*)|(\$?@?"(?:[^"\\\n]|\\.)*"?)|('(?:[^'\\\n]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(public|private|protected|class|interface|extends|implements|package|import|final|boolean|super|this|throws|throw|try|catch|instanceof|int|string|bool|void|return|if|else|for|foreach|while|do|break|continue|new|true|false|var|double|char|in|null|const|static)\b|\b(List|Console|Math)\b/g;
   let out = "", last = 0, m;
   while ((m = re.exec(code))) {
     out += esc(code.slice(last, m.index));
     const cls = m[1] ? "co" : m[2] || m[3] ? "st" : m[4] ? "nu" : m[5] ? "kw" : "ty";
-    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    // A string over several lines is closed and opened again at each line, since the editor paints line by line.
+    out += m[0].split("\n").map((part) => `<span class="${cls}">${esc(part)}</span>`).join("\n");
     last = re.lastIndex;
   }
   return out + esc(code.slice(last));
 }
 
 let edCount = 0;
-export function makeEditor(host, { code = "", label = "Code", onChange = null, minLines = 3, guard = null, watch = false } = {}) {
+export function makeEditor(host, { code = "", label = "Code", onChange = null, minLines = 3, guard = null, watch = false, lang = "java" } = {}) {
   const id = "ed" + ++edCount + "-" + Math.random().toString(36).slice(2, 6);
   host.classList.add("ed");
   host.innerHTML = `<div class="ed-gutter" aria-hidden="true"></div>
@@ -58,7 +62,7 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
     const lines = v.split("\n");
     const n = Math.max(lines.length, minLines);
     // highlight line by line so marked lines can carry a class
-    const html = hl(v + (v.endsWith("\n") ? " " : "")).split("\n");
+    const html = hl(v + (v.endsWith("\n") ? " " : ""), lang).split("\n");
     pre.innerHTML = html.map((l, i) => `<span class="ln${marks[i + 1] ? " " + marks[i + 1] : ""}">${l || " "}</span>`).join("\n");
     let g = "";
     for (let i = 1; i <= n; i++) g += `<span class="${marks[i] ? marks[i] : ""}">${i}</span>`;
@@ -98,11 +102,16 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
       const ls = v.lastIndexOf("\n", s - 1) + 1;
       const line = v.slice(ls, s);
       let indent = /^\s*/.exec(line)[0];
-      if (/\{\s*$/.test(line)) indent += "    ";
+      if (lang === "python" ? /:\s*(#.*)?$/.test(line) : /\{\s*$/.test(line)) indent += "    ";
       insert("\n" + indent);
       return;
     }
-    if (e.key === "}") {
+    // In Python, Backspace takes out a whole indent.
+    if (e.key === "Backspace" && lang === "python" && s === en && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const before = v.slice(v.lastIndexOf("\n", s - 1) + 1, s), k = before.length % 4 || 4;
+      if (before.length > 1 && /^ +$/.test(before)) { e.preventDefault(); setText(v.slice(0, s - k) + v.slice(en), s - k, s - k); return; }
+    }
+    if (e.key === "}" && lang !== "python") {
       const ls = v.lastIndexOf("\n", s - 1) + 1;
       const before = v.slice(ls, s);
       if (/^ {4,}$/.test(before) && s === en) {

@@ -1,10 +1,11 @@
 // A small Markdown: paragraphs, lists, tables, headings, fenced code, `code`, **bold**, *italic*, and links.
 import { esc } from "./editor.js";
 function inline(s) {
-  return String(s).split(/(`[^`]*`)/g).map((p) => (p.startsWith("`") && p.endsWith("`") && p.length > 1
-    ? `<code>${esc(p.slice(1, -1))}</code>`
-    : esc(p).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>")
-      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|#[\w-]+)\)/g, (_, t, u) => `<a href="${u}"${u.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${t}</a>`))).join("");
+  // Code is set aside first, so that **bold** and links can have code inside them and nothing in the code is changed.
+  const code = [], text = String(s).replace(/`([^`]*)`/g, (_, c) => `\u0001${code.push(c) - 1}\u0002`);
+  return esc(text).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|#[\w-]+)\)/g, (_, t, u) => `<a href="${u}"${u.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}>${t}</a>`)
+      .replace(/\u0001(\d+)\u0002/g, (_, i) => `<code>${esc(code[i])}</code>`);
 }
 export function md(src) {
   const out = [];
