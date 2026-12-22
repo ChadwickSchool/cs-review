@@ -17,6 +17,8 @@
 //   work/{id}/log/{n}  { at, ev }   every change typed, added a piece at a time and never changed
 //   roster/, users/                      the layout before 11/1, read once to move it over.
 
+// Pieces of a log sort by the time they were saved.
+const logId = () => String(Date.now()).padStart(15, "0") + "-" + Math.random().toString(36).slice(2, 7);
 const lower = (s) => String(s || "").trim().toLowerCase();
 export const studentId = (e) => (e.email ? lower(e.email) : e.ghId ? "gh-" + e.ghId : "");
 
@@ -117,9 +119,19 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
     workId: (sid, task) => sid + "__" + task,
     async loadWork(id) { return get("work", id); },
     async saveWork(id, data) { await fb.setDoc(fb.doc(db, "work", id), data); },
-    async addLog(id, n, piece) { await fb.setDoc(fb.doc(db, "work", id, "log", String(n).padStart(5, "0")), piece); },
+    async addLog(id, piece) { await fb.setDoc(fb.doc(db, "work", id, "log", logId()), piece); },
     async loadLog(id) { return (await all(fb.collection(db, "work", id, "log"))).sort((a, b) => a.id.localeCompare(b.id)); },
     async loadWorkMany(ids) { return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await get("work", id).catch(() => null)]))); },
+    // Pairs (pairs.js). changedAt is the server's clock.
+    async savePair(id, p) { await fb.setDoc(fb.doc(db, "pairs", id), { ...p, changedAt: fb.serverTimestamp() }); },
+    async listPairs(course) { return (await all(fb.query(fb.collection(db, "pairs"), fb.where("course", "==", course)))).filter((p) => p.status !== "done"); },
+    async setPairOf(sid, task, id) { await fb.setDoc(fb.doc(db, "pairOf", sid), { [task]: id }, { merge: true }); },
+    async getPairOf(sid, task) { const d = await get("pairOf", sid).catch(() => null); return d?.[task] ? get("pairs", d[task]).catch(() => null) : null; },
+    watchPairOf(sid, cb) { return fb.onSnapshot(fb.doc(db, "pairOf", sid), (d) => cb(d.exists() ? d.data() : null), () => cb(null)); },
+    watchPairDoc(id, cb) { return fb.onSnapshot(fb.doc(db, "pairs", id), (d) => { if (d.exists()) cb({ id: d.id, ...d.data() }); }, () => {}); },
+    async saveLive(id, part, data) { await fb.setDoc(fb.doc(db, "pairs", id, "live", part), data); },
+    async loadLive(id, part) { const d = await fb.getDoc(fb.doc(db, "pairs", id, "live", part)); return d.exists() ? d.data() : null; },
+    watchLive(id, part, cb) { return fb.onSnapshot(fb.doc(db, "pairs", id, "live", part), (d) => { if (d.exists() && !d.metadata.hasPendingWrites) cb(d.data()); }, () => {}); },
     async token() { return auth.currentUser ? auth.currentUser.getIdToken() : ""; },
     async saveAssessment(id, data) { await fb.setDoc(fb.doc(db, "assessments", id), data); },
     async deleteAssessment(id) { await fb.deleteDoc(fb.doc(db, "assessments", id)); },
@@ -188,6 +200,10 @@ const EXAMS = "cs-review-demo-exams";
 const exams = () => { try { return { exams: {}, items: {}, keys: {}, secrets: {}, attempts: {}, scores: {}, ...JSON.parse(localStorage.getItem(EXAMS) || "{}") }; } catch (e) { return { exams: {}, items: {}, keys: {}, secrets: {}, attempts: {}, scores: {} }; } };
 const saveExams = (x) => { try { localStorage.setItem(EXAMS, JSON.stringify(x)); } catch (e) { /* storage blocked */ } };
 
+const WORK = "cs-review-demo-work";
+const works = () => { try { return { work: {}, log: {}, pairs: {}, pairOf: {}, live: {}, ...JSON.parse(localStorage.getItem(WORK) || "{}") }; } catch (e) { return { work: {}, log: {}, pairs: {}, pairOf: {}, live: {} }; } };
+const saveWorks = (x) => { try { localStorage.setItem(WORK, JSON.stringify(x)); } catch (e) { /* storage blocked */ } };
+
 export function demoBackend({ adminGithubIds, seed }) {
   const people = {
     student: { uid: "demo-student", provider: "github", ghId: "1000001", email: null, login: "demo-student", name: "Demo Student", photo: "" },
@@ -255,12 +271,27 @@ export function demoBackend({ adminGithubIds, seed }) {
     async listVideos() { return Object.entries(s.videos || {}).map(([id, d]) => ({ id, ...copy(d) })); },
     async saveVideo(id, data) { if (!isDemoTeacher()) throw denied(); (s.videos ||= {})[id] = copy(data); persist(); },
     async deleteVideo(id) { if (!isDemoTeacher()) throw denied(); delete (s.videos || {})[id]; persist(); },
+    // Kept under its own key and read fresh each time, so two students' tabs in one browser see each other, as the exams do.
     workId: (sid, task) => sid + "__" + task,
-    async loadWork(id) { return copy((s.work ||= {})[id]) || null; },
-    async saveWork(id, data) { (s.work ||= {})[id] = copy(data); persist(); },
-    async addLog(id, n, piece) { ((s.log ||= {})[id] ||= {})[n] = copy(piece); persist(); },
-    async loadLog(id) { return Object.entries((s.log || {})[id] || {}).sort((a, b) => a[0] - b[0]).map(([k, d]) => ({ id: k, ...copy(d) })); },
-    async loadWorkMany(ids) { return Object.fromEntries(ids.map((id) => [id, copy((s.work || {})[id]) || null])); },
+    async loadWork(id) { return copy(works().work[id]) || null; },
+    async saveWork(id, data) { const x = works(); x.work[id] = copy(data); saveWorks(x); },
+    async addLog(id, piece) { const x = works(); (x.log[id] ||= {})[logId()] = copy(piece); saveWorks(x); },
+    async loadLog(id) { return Object.entries(works().log[id] || {}).sort((a, b) => a[0].localeCompare(b[0])).map(([k, d]) => ({ id: k, ...copy(d) })); },
+    async loadWorkMany(ids) { const x = works(); return Object.fromEntries(ids.map((id) => [id, copy(x.work[id]) || null])); },
+    async savePair(id, p) { if (!isDemoTeacher()) throw denied(); const x = works(); x.pairs[id] = { ...copy(p), changedAt: Date.now() }; saveWorks(x); },
+    async listPairs(course) { return Object.entries(works().pairs).map(([id, p]) => ({ id, ...copy(p) })).filter((p) => p.course === course && p.status !== "done"); },
+    async setPairOf(sid, task, id) { const x = works(); (x.pairOf[sid] ||= {})[task] = id; saveWorks(x); },
+    async getPairOf(sid, task) { const x = works(), id = x.pairOf[sid]?.[task]; return id && x.pairs[id] ? { id, ...copy(x.pairs[id]) } : null; },
+    watchPairOf(sid, cb) { return poll(() => works().pairOf[sid] || null, cb); },
+    watchPairDoc(id, cb) { return poll(() => (works().pairs[id] ? { id, ...works().pairs[id] } : null), (p) => p && cb(p)); },
+    // The rule that matters: only the driver writes the code.
+    async saveLive(id, part, data) {
+      const x = works(), p = x.pairs[id], mine = studentOf(current() || {})?.id;
+      if ((part === "code" || part === "result") && !isDemoTeacher() && !((p?.status === "on" && p.driver === mine) || (p?.prev === mine && Date.now() < p.changedAt + 20000))) throw denied();
+      (x.live[id] ||= {})[part] = copy(data); saveWorks(x);
+    },
+    async loadLive(id, part) { return copy(works().live[id]?.[part]) || null; },
+    watchLive(id, part, cb) { return poll(() => works().live[id]?.[part] || null, (d) => d && cb(d)); },
     async token() { return ""; },
     async saveAssessment(id, data) { (s.assessments ||= {})[id] = copy(data); persist(); },
     async deleteAssessment(id) { delete (s.assessments || {})[id]; persist(); },

@@ -660,3 +660,8 @@ body.working footer { display: none; }
 body.nocopy :not(input):not(textarea) { -webkit-user-select: none; user-select: none; } body.nocopy img { -webkit-user-drag: none; }
 @media print { body.nocopy main { display: none; } body.nocopy::after { content: "Printing is turned off for this page."; } }
 @media (max-width: 860px) { body.working { overflow: auto; } .wk { grid-template-columns: 1fr; height: auto; } .wk-read { border-right: 0; padding-bottom: 20px; } .wk-code { height: 92dvh; } .wk-list.two { columns: 1; } }
+
+.wk-code.paired { grid-template-rows: auto auto minmax(120px, 1fr) auto minmax(90px, 36%); }
+.wk-pair { background: var(--accent-soft); padding: 8px 14px; font-size: .94rem; border-bottom: 1px solid var(--line); }
+.ed .ln.mate { background: rgb(240 164 67 / 22%); }
+#pairform { margin-top: 12px; } #pairform select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); max-width: 220px; }

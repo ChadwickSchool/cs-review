@@ -26,6 +26,7 @@ Quests 18 to 40 and Project 6 (Percolation) are written on the site. The code is
 - **Tests first.** In a project, only the test file is open. The server runs a student's tests on a correct version and on 14 broken ones, and opens the project when they catch 11. It refuses to run the project before that, whatever the page says. On the **Work** page a teacher can open it for one student.
 - **No pasting.** Text gets in by typing. Code can be moved around inside the editor, not pasted in or copied out. Students cannot select or print the quest and project pages.
 - **Playback.** Every change is kept with its time. **Work** shows each student's time writing, times away from the page, and stopped pastes, and plays the code back as it was typed.
+- **Pairs** (`pairs.js`). On **Work**, choose a driver and a navigator. Both see the code as it is typed. Only the driver can type and run it, and the database rules enforce that. The code, the results, and an opened project save to both accounts. **Swap** changes the roles. If the other student already had different code, it is kept on their page under **Before the pair**, and **Put it back** restores it. `tools/e2e-pairs.mjs` tests this.
 - **What it cannot do.** It cannot see a phone or a second computer. A student can still copy from one by hand. The playback is where that shows.
 
 `tools/e2e-editor.mjs` tests all of this against a server on your computer. In the demo, `?demo&runner=8080` uses one.

@@ -16,7 +16,7 @@ export function hl(code) {
 }
 
 let edCount = 0;
-export function makeEditor(host, { code = "", label = "Code", onChange = null, minLines = 3, guard = null } = {}) {
+export function makeEditor(host, { code = "", label = "Code", onChange = null, minLines = 3, guard = null, watch = false } = {}) {
   const id = "ed" + ++edCount + "-" + Math.random().toString(36).slice(2, 6);
   host.classList.add("ed");
   host.innerHTML = `<div class="ed-gutter" aria-hidden="true"></div>
@@ -26,17 +26,18 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
     </div>`;
   const ta = host.querySelector("textarea"), pre = host.querySelector(".ed-hl code"), gut = host.querySelector(".ed-gutter"), main = host.querySelector(".ed-main");
   let marks = {};
-  ta.value = code;
+  ta.value = code; ta.readOnly = watch;
   // guard (the workspace): text gets in by typing, or by moving code from inside the same workspace. guard.clip holds what was
   // cut or copied here; guard.blocked(kind, length) is told about anything stopped: paste, drop, or text from another program.
   let own = false, known = code;
   if (guard) {
     const sel = () => ta.value.slice(ta.selectionStart, ta.selectionEnd);
     ta.addEventListener("copy", (e) => { e.preventDefault(); e.stopPropagation(); if (sel()) guard.clip = sel(); });
-    ta.addEventListener("cut", (e) => { e.preventDefault(); e.stopPropagation(); if (sel()) { guard.clip = sel(); insert(""); } });
+    ta.addEventListener("cut", (e) => { e.preventDefault(); e.stopPropagation(); if (sel() && !watch) { guard.clip = sel(); insert(""); } });
     ta.addEventListener("paste", (e) => {
       e.preventDefault(); e.stopPropagation();
       const outside = (e.clipboardData?.getData("text/plain") || "").length;
+      if (watch) return;
       if (guard.clip) insert(guard.clip); else guard.blocked("paste", outside);
     });
     for (const t of ["drop", "dragstart"]) ta.addEventListener(t, (e) => { e.preventDefault(); if (t === "drop") guard.blocked("drop", 0); });
@@ -76,6 +77,7 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
   });
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { ta.blur(); return; }
+    if (watch) return;
     const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
     if (e.key === "Tab") {
       e.preventDefault();

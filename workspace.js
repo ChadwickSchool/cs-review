@@ -10,6 +10,7 @@ import { esc, makeEditor, hl } from "./editor.js";
 import { md } from "./md.js";
 import { quests } from "./course/csa-quests/index.js";
 import { starters } from "./course/csa-quests/starters.js";
+import { startPair, swapPair, endPair, watchPair, roleOf, partner } from "./pairs.js";
 import { percolation } from "./course/percolation-work.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -77,19 +78,29 @@ export async function renderWork(view, id, ctx) {
   if ((!q && !proj) || (q && !inEditor(q))) { location.hash = "home"; return; }
   const task = q ? "crawler" : proj.task, sid = ctx.sid(), wid = ctx.backend.workId(sid, task), start = q ? starters : proj.starters;
   view.innerHTML = '<p class="muted">Opening your work...</p>';
-  let work;
-  try { work = await ctx.backend.loadWork(wid); } catch (e) { view.innerHTML = '<section class="panel"><h1>Your work did not load</h1><p>Check the connection, then reload the page. Nothing was lost.</p></section>'; return; }
+  let work, pair = null, mate = null, role = "solo", mwid = "";
+  try {
+    if (!ctx.isTeacher()) pair = await ctx.backend.getPairOf(sid, task); role = roleOf(pair, sid); if (role === "solo") pair = null;
+    work = await ctx.backend.loadWork(wid);
+    if (role === "driver" || role === "navigator") {
+      const code = await ctx.backend.loadLive(pair.id, "code"); if (code) work = { ...work, files: JSON.parse(code.files) };
+      if (role === "driver") { mwid = ctx.backend.workId(partner(pair, sid), task); mate = await ctx.backend.loadWork(mwid); if (mate) delete mate.id; }
+    }
+  } catch (e) { view.innerHTML = '<section class="panel"><h1>Your work did not load</h1><p>Check the connection, then reload the page. Nothing was lost.</p></section>'; return; }
   const fresh = !work;
   work = { sid, task, files: {}, pass: "", runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
   const text = (f) => work.files[f] ?? start[f] ?? "";
   const names = () => (q ? [...questFiles(q), ...(q.n === 26 ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
   const shut = (f) => !!proj && !work.pass && f !== proj.tests;
+  const watching = role === "navigator" || role === "wait", other = pair ? pair.names[partner(pair, sid)] || "your partner" : "";
+  let follow = true, seq = 0, pushing = null, ran = 0, stops = [];
   let file = names()[0], ed = null, events = [], dirty = false, last = Date.now(), typing = 0, toldAway = 0, awayAt = 0, running = false;
 
   document.body.classList.add("working");
   view.innerHTML = `<div class="wk">
     <section class="wk-read" aria-label="Instructions" id="wkread"></section>
-    <section class="wk-code" aria-label="Your code">
+    <section class="wk-code${role === "solo" ? "" : " paired"}" aria-label="${watching ? "The code" : "Your code"}">
+      ${role === "solo" ? "" : '<div class="wk-pair" id="wkpair"></div>'}
       <div class="wk-tabs" role="tablist" id="wktabs"></div>
       <div class="wk-ed"><div id="wked"></div></div>
       <div class="wk-bar" id="wkbar"></div>
@@ -111,18 +122,19 @@ export async function renderWork(view, id, ctx) {
     $$("details", el).forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; }));
   }
   function tabs() {
-    $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (q?.n === 26 ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
-    $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; tabs(); show(); ed.textarea.focus(); }));
+    $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (q?.n === 26 && !watching ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
+    $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; follow = false; tabs(); show(); ed.textarea.focus(); push(); if (watching) banner(); }));
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };
   }
   const guard = { clip: "", blocked: (kind, n) => blocked(kind, n) };
   function show() {
     const host = $("#wked"); host.innerHTML = ""; host.className = "";
-    ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, onChange: (v) => change(file, v) });
+    ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, watch: watching, onChange: (v) => change(file, v) });
+    if (role === "driver") for (const t of ["keyup", "click"]) ed.textarea.addEventListener(t, () => push());
   }
   function change(f, v) {
-    const was = text(f); if (was === v) return; const now = Date.now();
-    events.push([now, f, ...diff(was, v)]); work.files[f] = v; dirty = true; if (now - typing < 60000) work.ms += now - typing; typing = now;
+    if (watching) return; const was = text(f); if (was === v) return; const now = Date.now();
+    events.push([now, f, ...diff(was, v)]); work.files[f] = v; dirty = true; if (now - typing < 60000) work.ms += now - typing; typing = now; push();
     const s = $("#wksaved"); if (s) s.textContent = "Saving...";
   }
   function blocked(kind, n) {
@@ -132,13 +144,25 @@ export async function renderWork(view, id, ctx) {
 
   // ---- saving: the files, then the log of changes
   let saving = null;
+  // In a pair, the driver's code goes to the partner's screen about twice a second while it changes.
+  function push(now) {
+    if (role !== "driver") return; if (pushing && !now) return; clearTimeout(pushing);
+    const send = async () => { pushing = null; try { await ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq }); } catch (e) { console.error(e); } };
+    if (now) return send(); pushing = setTimeout(send, 450);
+  }
+  // The same work goes into the partner's account: the files, the runs, and the log. Their own pastes and times away stay theirs.
+  async function saveMate(ev) {
+    if (!mate) return;
+    if (ev.some((e) => e[1])) { await ctx.backend.addLog(mwid, { at: Date.now(), ev: JSON.stringify(ev.filter((e) => e[1] || e[2] === "driver")), ...(mate.n ? {} : { start: JSON.stringify(start) }) }); mate.n = (mate.n || 0) + 1; }
+    Object.assign(mate, { files: work.files, updated: work.updated }); await ctx.backend.saveWork(mwid, mate);
+  }
   async function flush() {
-    if (saving) await saving; if (!dirty && !events.length) return;
+    if (watching) return; if (saving) await saving; if (pushing) await push(true); if (!dirty && !events.length) return;
     saving = (async () => {
       const ev = events; events = []; dirty = false; work.updated = Date.now();
       try {
-        if (ev.length) { await ctx.backend.addLog(wid, work.n, { at: Date.now(), ev: JSON.stringify(ev), ...(work.n === 0 ? { start: JSON.stringify(start) } : {}) }); work.n++; }
-        await ctx.backend.saveWork(wid, work); const s = $("#wksaved"); if (s && live === me) s.textContent = "Saved";
+        if (ev.length) { await ctx.backend.addLog(wid, { at: Date.now(), ev: JSON.stringify(ev), ...(work.n === 0 ? { start: JSON.stringify(start) } : {}) }); work.n++; }
+        await ctx.backend.saveWork(wid, work); await saveMate(ev); const s = $("#wksaved"); if (s && live === me) s.textContent = mate ? "Saved for both of you" : "Saved";
       } catch (e) { console.error(e); events = ev.concat(events); dirty = true; const s = $("#wksaved"); if (s && live === me) s.textContent = "Not saved. Check the connection."; }
     })(); await saving; saving = null;
   }
@@ -151,7 +175,7 @@ export async function renderWork(view, id, ctx) {
     if (!awayAt || live !== me) return; const ms = Date.now() - awayAt; if (ms < 3000) { awayAt = 0; return; }
     $("#wkawaytext").textContent = `You were away for ${clock(ms)}. That is kept with your work. The assignment and the results stay on this page, so you can finish without leaving it.`; $("#wkaway").hidden = false; $("#wkback").focus();
   };
-  const back = () => { const ms = Date.now() - awayAt; work.away.push({ at: awayAt, s: Math.round(ms / 1000) }); if (work.away.length > 300) work.away.shift(); events.push([awayAt, "", "away", Math.round(ms / 1000), ""]); awayAt = 0; dirty = true; $("#wkaway").hidden = true; ed.textarea.focus(); };
+  const back = () => { const ms = Date.now() - awayAt; work.away.push({ at: awayAt, s: Math.round(ms / 1000) }); if (work.away.length > 300) work.away.shift(); events.push([awayAt, "", "away", Math.round(ms / 1000), ""]); awayAt = 0; dirty = true; here(); $("#wkaway").hidden = true; ed.textarea.focus(); };
   if (!ctx.isTeacher()) { addEventListener("blur", onBlur); addEventListener("focus", onFocus); document.addEventListener("visibilitychange", onHide); document.addEventListener("visibilitychange", onFocus); }
   $("#wkback").onclick = back;
   const tick = setInterval(() => { ed?.checkOutside(); if (dirty && Date.now() - last > 15000) { last = Date.now(); flush(); } }, 2000);
@@ -159,22 +183,25 @@ export async function renderWork(view, id, ctx) {
   addEventListener("pagehide", onUnload);
 
   // ---- running
+  const here = () => { if (role === "driver" || role === "navigator") ctx.backend.saveLive(pair.id, sid, { seen: Date.now(), away: work.away.slice(-100) }).catch(() => {}); };
   async function call(action, extra = {}) {
     const url = ctx.runner(); if (!url) return { error: "Running code is not turned on yet. Your work is saved." };
     const files = Object.fromEntries(q ? Object.entries(work.files).filter(([f, v]) => v !== start[f]) : names().filter((f) => !shut(f)).map((f) => [f, text(f)]));
     const token = await ctx.backend.token();
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, pass: work.pass, files, ...extra }) });
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, pass: work.pass, files, ...(mate ? { partner: partner(pair, sid) } : {}), ...extra }) });
     return r.json();
   }
   async function run(action, label, extra) {
-    if (running) return; running = true; bar(); flush(); const out = $("#wkout"); out.innerHTML = `<p class="muted">${esc(label)}...</p>`;
+    if (running || watching) return; running = true; bar(); flush(); if (role === "driver") ctx.backend.saveLive(pair.id, "result", { r: "", label, at: Date.now() }).catch(() => {}); const out = $("#wkout"); out.innerHTML = `<p class="muted">${esc(label)}...</p>`;
     let r; try { r = await call(action, extra); } catch (e) { r = { error: "The server did not answer. Check the connection and try again. The first run of the day can take a few seconds longer." }; }
     running = false; if (live !== me) return;
     const rec = { t: Date.now(), a: q ? "q" + action : action, ok: !!r.ok };
     if (r.compile) rec.compile = 1; if (r.score !== undefined) { rec.score = r.score; work.best = Math.max(work.best || 0, r.score); work.report = r.text; } if (r.caught !== undefined) rec.caught = r.caught;
     if (q && r.text) { const m = r.text.match(/points: (\d+) of (\d+)/); if (m && +action) { (work.quests ||= {})[action] = { got: +m[1], of: +m[2], t: Date.now() }; } }
     if (!r.error) { work.runs.push(rec); if (work.runs.length > 400) work.runs.shift(); }
-    const opened = r.pass && !work.pass; if (r.pass) work.pass = r.pass; dirty = true; flush();
+    const opened = r.pass && !work.pass; if (r.pass) work.pass = r.pass; dirty = true;
+    if (mate) { if (!r.error) mate.runs = [...(mate.runs || []), { ...rec, pair: 1 }].slice(-400); if (r.score !== undefined) { mate.best = Math.max(mate.best || 0, r.score); mate.report = r.text; } if (q && work.quests?.[action]) (mate.quests ||= {})[action] = work.quests[action]; if (r.partnerPass) mate.pass ||= r.partnerPass; const { pass, partnerPass, ...rest } = r; ctx.backend.saveLive(pair.id, "result", { r: JSON.stringify({ ...rest, opened }), label, at: Date.now() }).catch(() => {}); }
+    flush();
     if (opened) { work.opened = Date.now(); flush(); read(); tabs(); }
     bar(); out.innerHTML = result(r, opened); out.scrollTop = 0; out.classList.toggle("bad", !r.ok); jumps(out);
     $("#wkopen", out)?.addEventListener("click", () => { file = "Percolation.java"; tabs(); show(); ed.textarea.focus(); });
@@ -196,8 +223,31 @@ export async function renderWork(view, id, ctx) {
     if (r.score !== undefined) return `<p class="${r.ok ? "big-ok" : ""}"><b>Hidden tests: ${r.score.toFixed(2)} of 100.</b>${work.best > r.score ? ` Your best is ${work.best.toFixed(2)}.` : ""}</p><pre>${linked(r.text)}</pre>`;
     return `<pre>${linked(r.text || "It printed nothing.").replace(/^( *)(PASS)/gm, '$1<b class="t-ok">$2</b>').replace(/^( *)(FAIL)/gm, '$1<b class="t-no">$2</b>')}</pre>`;
   }
+  // ---- the navigator's side: the driver's code as it changes, and each result
+  function banner(seen) {
+    const el = $("#wkpair"); if (!el) return;
+    const on = seen === undefined ? banner.on : (banner.on = Date.now() - seen < 75000);
+    const at = on ? "" : " They do not have the editor open right now.";
+    el.innerHTML = role === "wait" ? "<b>Your teacher is pairing you.</b> Your work is saved. One moment."
+      : role === "driver" ? `<b>You are driving.</b> ${esc(other)} is navigating, and sees every key you type. Say what you are about to write.${at}`
+      : `<b>You are navigating.</b> ${esc(other)} is driving. Read each line, say what comes next, and look out for mistakes.${at}${follow ? "" : ' <button class="btn small" id="wkfollow">Follow the driver</button>'}`;
+    const f = $("#wkfollow"); if (f) f.onclick = () => { follow = true; if (theirs) take(theirs); banner(); };
+  }
+  let theirs = null;
+  function take(d) {
+    theirs = d; const files = JSON.parse(d.files), before = names().join(); work.files = files; const moved = follow && d.file && d.file !== file && names().includes(d.file); if (moved) file = d.file;
+    if (moved || names().join() !== before) { tabs(); if (moved) show(); }
+    const v = text(file); if (ed.value !== v) { const box = $(".wk-ed"), y = box.scrollTop; ed.value = v; box.scrollTop = y; }
+    if (file === d.file) { const line = v.slice(0, d.sel[0]).split("\n").length; ed.mark(line, "mate"); if (follow) $$(".ed .ln")[line - 1]?.scrollIntoView({ block: "nearest" }); } else ed.clearMarks();
+  }
+  function shown(d) {
+    if (d.at <= ran) return; ran = d.at; const out = $("#wkout"); if (!d.r) { out.innerHTML = `<p class="muted">${esc(d.label)}...</p>`; return; }
+    const r = JSON.parse(d.r); if (r.opened) { ctx.backend.loadWork(wid).then((w) => { if (w?.pass) work.pass = w.pass; else work.pass = "on"; read(); tabs(); bar(); }); }
+    if (r.score !== undefined) work.best = Math.max(work.best || 0, r.score); out.innerHTML = result(r, false); out.scrollTop = 0; out.classList.toggle("bad", !r.ok); jumps(out);
+  }
   function bar() {
     const el = $("#wkbar"), d = running ? "disabled" : "";
+    if (watching) { el.innerHTML = `<span class="small muted">${role === "wait" ? "" : `${esc(other)} runs the code. Results show below for both of you.`}</span>`; return; }
     el.innerHTML = q ? `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`
       : !work.pass ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
       : `<button class="btn primary" id="b1" ${d}>Run my tests</button><button class="btn" id="b2" ${d}>Submit</button><form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button><input name="args" size="8" value="200 100" aria-label="n and trials"></form>`;
@@ -205,10 +255,31 @@ export async function renderWork(view, id, ctx) {
     const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This takes about 15 seconds"));
     const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); run("main", "Running main", { args: new FormData(m).get("args") }); };
   }
-  const me = { flush, blocked, stop() { if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
-  live = me; read(); tabs(); show(); bar();
+  const me = { flush, blocked, stop() { me.pair(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
+  me.pair = () => { clearTimeout(pushing); stops.forEach((s) => s()); };
+  live = me; read(); tabs(); show(); bar(); banner.on = false; banner();
+  if (!ctx.isTeacher()) {
+    // A new pair, a swap, or the end of a pair opens the editor again in the new role. Whoever was driving saves first; the
+    // others wait a moment for that.
+    const sig = (p) => (p ? `${p.id} ${p.status} ${p.driver}` : ""), mine = sig(pair); let turning = false;
+    stops.push(watchPair(ctx.backend, sid, task, async (p) => {
+      const now = !p || p.status === "done" ? "" : sig(p); if (now === mine || turning || live !== me) return; turning = true; const was = role, next = roleOf(p, sid);
+      const el = $("#wkpair"); if (el && was !== "wait") el.innerHTML = next === "solo" ? "<b>The pair is ending.</b> You each have a copy of the code." : "<b>Switching.</b> One moment.";
+      if (ed) ed.textarea.readOnly = true; await flush(); if (was === "navigator") await new Promise((r) => setTimeout(r, 2500));
+      if (live !== me || location.hash !== "#work-" + id) return; await renderWork(view, id, ctx);
+      ctx.toast(next === "driver" ? "You are driving now." : next === "navigator" ? "You are navigating now." : next === "solo" ? "The pair has ended. The code is saved in your account." : "Your teacher is pairing you.");
+    }));
+    if (role === "driver" || role === "navigator") {
+      here(); const beat = setInterval(here, 30000); stops.push(() => clearInterval(beat));
+      let seen = 0; stops.push(ctx.backend.watchLive(pair.id, partner(pair, sid), (d) => { seen = d.seen; banner(seen); if (mate && (d.away || []).length > (mate.away || []).length) { mate.away = d.away; dirty = true; } })); const look = setInterval(() => banner(seen), 20000); stops.push(() => clearInterval(look));
+    }
+    if (role === "navigator") { stops.push(ctx.backend.watchLive(pair.id, "code", (d) => { if (live === me) take(d); })); stops.push(ctx.backend.watchLive(pair.id, "result", (d) => { if (live === me) shown(d); })); }
+    if (role === "driver") { const c = await ctx.backend.loadLive(pair.id, "code").catch(() => null); seq = c?.seq || 0; push(); }
+  }
   $("#wkout").innerHTML = `<p class="muted">${fresh ? "Results show here." : "Your work is where you left it. Results show here."}</p>`;
-  if (fresh) dirty = true;
+  if (fresh && !watching) dirty = true;
+  // Once someone has been in a pair, the log says who is typing at the start of each stretch.
+  if (role === "driver" || (role === "solo" && work.pair)) events.push([Date.now(), "", "driver", sid, role === "driver" ? pair.names[sid] : ""]);
 }
 
 // ---------------------------------------------------------------- the teacher's side
@@ -216,15 +287,33 @@ const score = (w, task) => (!w ? "" : task === "crawler" ? Object.entries(w.ques
 export async function renderWorkList(view, ctx) {
   const tasks = Object.entries(TASKS).filter(([, t]) => t.course === ctx.course().id); if (!tasks.length) { location.hash = "teacher"; return; }
   const [task, info] = tasks[0]; view.innerHTML = '<p class="muted">Loading the class...</p>';
-  const list = (await ctx.backend.listStudents(ctx.course().id)).sort(ctx.byLastName), work = await ctx.backend.loadWorkMany(list.map((s) => ctx.backend.workId(s.id, task)));
+  const list = (await ctx.backend.listStudents(ctx.course().id)).sort(ctx.byLastName), [work, pairs] = await Promise.all([ctx.backend.loadWorkMany(list.map((s) => ctx.backend.workId(s.id, task))), ctx.backend.listPairs(ctx.course().id)]);
+  const nameOf = (s) => s.name || s.login || s.email || s.id, inPair = (id) => pairs.find((p) => p.sids.includes(id)), free = list.filter((s) => !inPair(s.id)), opts = (none) => `<option value="">${none}</option>` + free.map((s) => `<option value="${esc(s.id)}">${esc(nameOf(s))}</option>`).join("");
   const rows = list.map((s) => ({ s, w: work[ctx.backend.workId(s.id, task)] }));
   view.innerHTML = `<section class="hero"><h1>Student work</h1><p class="muted">${esc(info.title)}. Open a student to play back how the code was written.</p></section>
+    <section class="panel"><h2>Pairs</h2>
+      ${pairs.length ? `<div class="tablewrap"><table class="ctable"><thead><tr><th>Driver, who types</th><th>Navigator, who watches</th><th></th></tr></thead><tbody>${pairs.map((p) => `<tr><td>${esc(p.names[p.driver])}</td><td>${esc(p.names[partner(p, p.driver)])}</td><td class="row"><button class="btn small" data-swap="${p.id}" ${p.status === "on" ? "" : "disabled"}>Swap</button><button class="btn small ghost" data-end="${p.id}">End</button></td></tr>`).join("")}</tbody></table></div>
+      <div class="row"><button class="btn" id="swapall">Swap every pair</button><button class="btn ghost" id="endall">End every pair</button></div>` : '<p class="muted">No one is in a pair.</p>'}
+      ${free.length > 1 ? `<form class="row" id="pairform"><label>Driver <select name="driver" required>${opts("Choose")}</select></label><label>Navigator <select name="navigator" required>${opts("Choose")}</select></label><label>Start from <select name="from"><option value="driver">the driver's code</option><option value="navigator">the navigator's code</option></select></label><button class="btn primary">Make the pair</button></form>` : ""}
+      <p class="small muted" id="pairmsg" role="status">Both see the code as it is typed. Only the driver can type and run it. It saves to both accounts, and so do the results. If the other student had code of their own, a copy is kept on their page here.</p></section>
     <section class="panel"><div class="tablewrap"><table class="ctable"><thead><tr><th>Student</th><th>Where they are</th><th>Time writing</th><th>Times away</th><th>Pastes stopped</th><th>Last change</th></tr></thead><tbody>
-    ${rows.map(({ s, w }) => `<tr><td><a href="#work-of-${encodeURIComponent(s.id)}">${esc(s.name || s.login || s.email)}</a></td><td>${w ? esc(score(w, task)) || "Started" : '<span class="muted">Not started</span>'}</td><td>${w ? clock(w.ms || 0) : ""}</td><td>${w?.away?.length ? `${w.away.length} (${clock(w.away.reduce((t, a) => t + a.s, 0) * 1000)})` : ""}</td><td>${w?.blocked?.n || ""}</td><td>${w ? when(w.updated) : ""}</td></tr>`).join("")}
+    ${rows.map(({ s, w }) => `<tr><td><a href="#work-of-${encodeURIComponent(s.id)}">${esc(s.name || s.login || s.email)}</a></td><td>${w ? esc(score(w, task)) || "Started" : '<span class="muted">Not started</span>'}${inPair(s.id) ? `<br><span class="small muted">${inPair(s.id).driver === s.id ? "Driving" : "Navigating"} with ${esc(inPair(s.id).names[partner(inPair(s.id), s.id)])}</span>` : ""}</td><td>${w ? clock(w.ms || 0) : ""}</td><td>${w?.away?.length ? `${w.away.length} (${clock(w.away.reduce((t, a) => t + a.s, 0) * 1000)})` : ""}</td><td>${w?.blocked?.n || ""}</td><td>${w ? when(w.updated) : ""}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="row"><button class="btn" id="wkzip">Download everyone's code</button></div>
     <p class="small muted">Times away and stopped pastes are reasons to look at the playback, not proof of anything. ${task === "percolation" ? "The download is ready for <code>grade.sh --all</code>." : ""}</p></section>`;
+  const again = () => { if (location.hash === "#work-list") renderWorkList(view, ctx); }, say = (m) => { const el = $("#pairmsg"); if (el) el.textContent = m; };
+  const act = async (label, f) => { $$("#pairform button, [data-swap], [data-end], #swapall, #endall").forEach((b) => (b.disabled = true)); say(label); try { await f(); again(); } catch (e) { console.error(e); const m = "That did not work: " + (e.message || e); await renderWorkList(view, ctx); say(m); } };
+  $$("[data-swap]").forEach((b) => (b.onclick = () => act("Swapping...", () => swapPair(ctx.backend, pairs.find((p) => p.id === b.dataset.swap)))));
+  $$("[data-end]").forEach((b) => (b.onclick = () => act("Ending the pair...", () => endPair(ctx.backend, pairs.find((p) => p.id === b.dataset.end)))));
+  if ($("#swapall")) { $("#swapall").onclick = () => act("Swapping every pair...", async () => { for (const p of pairs) if (p.status === "on") await swapPair(ctx.backend, p); }); $("#endall").onclick = () => act("Ending every pair...", async () => { for (const p of pairs) await endPair(ctx.backend, p); }); }
+  const pf = $("#pairform"); if (pf) pf.onsubmit = (e) => { e.preventDefault(); const d = new FormData(pf), driver = d.get("driver"), navigator = d.get("navigator"); if (driver === navigator) return say("Choose two different students."); const names = Object.fromEntries([driver, navigator].map((id) => [id, nameOf(list.find((s) => s.id === id))]));
+    act("Making the pair. This takes a few seconds...", () => startPair({ backend: ctx.backend, course: ctx.course().id, task, driver, navigator, from: d.get("from") === "navigator" ? navigator : driver, names, starts: task === "crawler" ? starters : Object.values(PROJECT_WORK).find((p) => p.task === task).starters, diff, grant: (sid) => askPass(ctx, task, sid) })); };
   $("#wkzip").onclick = () => { const files = {}; for (const { s, w } of rows) if (w) for (const [f, v] of Object.entries(w.files)) files[`${(s.name || s.id).replace(/[^\w.@ -]/g, "").trim().replace(/ /g, "_")}/${f}`] = v; download(`${task}.zip`, zip(files)); };
+}
+/** Asks the server for the pass that opens a project. Only a teacher's sign-in gets one this way. */
+async function askPass(ctx, task, sid) {
+  const token = await ctx.backend.token(), r = await (await fetch(ctx.runner(), { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action: "grant", sid }) })).json();
+  if (!r.pass) throw new Error(r.error || "The server did not answer."); return r.pass;
 }
 /** One student: the code now, and a slider that goes through every change. */
 export async function renderWorkOf(view, sid, ctx) {
@@ -234,10 +323,13 @@ export async function renderWorkOf(view, sid, ctx) {
   if (!w) { view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1><p>Nothing has been written yet.</p>${task === "percolation" ? '<button class="btn" id="wkgrant">Open the project without tests</button>' : ""}</section>`; grant(); return; }
   const ev = log.flatMap((p) => { try { return JSON.parse(p.ev); } catch (e) { return []; } }), start = log[0]?.start ? JSON.parse(log[0].start) : {};
   // Bursts: long stretches with hardly a pause or a deletion read like copying. The page shows the numbers and leaves the judgment to the teacher.
-  const typed = ev.filter((e) => e[1]), added = typed.reduce((t, e) => t + e[4].length, 0), removed = typed.reduce((t, e) => t + e[3], 0);
+  // Between "pair" marks, the code came from whoever was driving. Only their own typing counts in the numbers here.
+  let by = sid; const typed = [], own = []; for (const e of ev) { if (e[2] === "driver" && !e[1]) by = e[3]; if (!e[1]) continue; typed.push(e); if (by === sid && !e[5]) own.push(e); }
+  const added = own.reduce((t, e) => t + e[4].length, 0), removed = own.reduce((t, e) => t + e[3], 0);
   view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1>
-      <p>${esc(score(w, task)) || "Started"} · ${clock(w.ms || 0)} writing · ${added} characters typed, ${removed} taken out · ${w.runs?.length || 0} runs · away ${w.away?.length || 0} time${w.away?.length === 1 ? "" : "s"} · ${w.blocked?.n || 0} paste${w.blocked?.n === 1 ? "" : "s"} stopped</p>
+      <p>${esc(score(w, task)) || "Started"} · ${clock(w.ms || 0)} writing · ${added} characters typed, ${removed} taken out · ${w.runs?.length || 0} run${w.runs?.length === 1 ? "" : "s"} · away ${w.away?.length || 0} time${w.away?.length === 1 ? "" : "s"} · ${w.blocked?.n || 0} paste${w.blocked?.n === 1 ? "" : "s"} stopped</p>
       ${task === "percolation" && !w.pass ? '<button class="btn small" id="wkgrant">Open the project without tests</button>' : ""}</section>
+    ${w.kept?.length ? `<section class="panel"><h2>Before the pair</h2><p>${esc(name)} had different code in ${w.kept[w.kept.length - 1].files ? Object.keys(w.kept[w.kept.length - 1].files).map((f) => `<code>${esc(base(f))}</code>`).join(", ") : ""} before a pair began on ${when(w.kept[w.kept.length - 1].at)}. It is kept here.</p><details><summary>Read it</summary>${Object.entries(w.kept[w.kept.length - 1].files).map(([f, v]) => `<h3>${esc(base(f))}</h3><pre class="wk-show">${hl(v)}</pre>`).join("")}</details><div class="row" style="margin-top:10px"><button class="btn small" id="wkrestore">Put it back</button><span class="small muted" id="wkrestoremsg"></span></div></section>` : ""}
     <section class="panel"><h2>Playback</h2><div class="row"><button class="btn primary" id="pbplay">Play</button><label class="small">Speed <select id="pbspeed"><option value="20">20 times</option><option value="60" selected>60 times</option><option value="300">300 times</option></select></label><span class="small" id="pbat"></span></div>
       <input type="range" id="pb" min="0" max="${ev.length}" value="${ev.length}" aria-label="Change number"><p class="small" id="pbnote" role="status"></p><div class="wk-tabs" id="pbtabs"></div><pre class="wk-show" id="pbcode"></pre></section>
     <section class="panel"><h2>Runs</h2><div class="tablewrap"><table class="ctable"><tbody>${(w.runs || []).slice(-60).reverse().map((r) => `<tr><td>${when(r.t)}</td><td>${esc(r.a)}</td><td>${r.compile ? "did not compile" : r.score !== undefined ? r.score + " of 100" : r.caught !== undefined ? `caught ${r.caught}` : r.ok ? "passed" : "failed"}</td></tr>`).join("") || "<tr><td>None yet</td></tr>"}</tbody></table></div></section>
@@ -248,14 +340,22 @@ export async function renderWorkOf(view, sid, ctx) {
     seek(n); const e = ev[n - 1]; if (follow && e?.[1]) shown = e[1]; const f = shown || Object.keys(w.files)[0] || Object.keys(start)[0]; shown = f;
     const touched = [...new Set(typed.map((x) => x[1]))]; $("#pbtabs").innerHTML = touched.map((x) => `<button class="${x === f ? "on" : ""}" data-f="${esc(x)}">${esc(base(x))}</button>`).join(""); $$("[data-f]", $("#pbtabs")).forEach((b) => (b.onclick = () => { shown = b.dataset.f; draw(at, false); }));
     $("#pbcode").innerHTML = hl(n === ev.length && w.files[f] !== undefined ? w.files[f] : files[f] || ""); $("#pbat").textContent = e ? `${when(e[0])}, change ${n} of ${ev.length}` : "The start";
-    const gap = n > 1 && e ? e[0] - ev[n - 2][0] : 0; $("#pbnote").textContent = !e ? "" : e[2] === "away" ? `Left the page for ${clock(e[3] * 1000)}.` : !e[1] ? `Tried to ${e[2] === "paste" ? "paste" : e[2] === "drop" ? "drop in" : "add"} ${e[3] || "some"} characters from outside. It was stopped.` : gap > 60000 ? `After a pause of ${clock(gap)}.` : e[4].length > 30 ? `Moved ${e[4].length} characters from inside the workspace.` : "";
+    const gap = n > 1 && e ? e[0] - ev[n - 2][0] : 0; $("#pbnote").textContent = !e ? "" : e[2] === "pair" ? (e[4] ? `A pair with ${e[4]} starts here.` : "") : e[2] === "driver" ? (e[4] ? `${e[4]} is typing from here.` : `${name} is typing alone from here.`) : e[2] === "away" ? `Left the page for ${clock(e[3] * 1000)}.` : !e[1] ? `Tried to ${e[2] === "paste" ? "paste" : e[2] === "drop" ? "drop in" : "add"} ${e[3] || "some"} characters from outside. It was stopped.` : e[5] ? (e[5] === 2 ? "Their own code from before the pair, put back." : "Copied in from the other student's code when the pair began.") : gap > 60000 ? `After a pause of ${clock(gap)}.` : e[4].length > 30 ? `Moved ${e[4].length} characters from inside the workspace.` : "";
   };
   $("#pb").oninput = (e) => { clearTimeout(timer); timer = null; $("#pbplay").textContent = "Play"; draw(+e.target.value); };
   $("#pbplay").onclick = () => { if (timer) { clearTimeout(timer); timer = null; $("#pbplay").textContent = "Play"; return; } $("#pbplay").textContent = "Pause"; let n = +$("#pb").value; if (n >= ev.length) n = 0; const next = () => { if (n >= ev.length || !$("#pb")) { timer = null; if ($("#pbplay")) $("#pbplay").textContent = "Play"; return; } n++; $("#pb").value = n; draw(n); const gap = n < ev.length ? Math.min(ev[n][0] - ev[n - 1][0], 60000) : 0; timer = setTimeout(next, Math.max(8, gap / +$("#pbspeed").value)); }; next(); };
   draw(ev.length); grant();
+  const rb = $("#wkrestore"); if (rb) rb.onclick = async () => {
+    const msg = $("#wkrestoremsg"); if ((await ctx.backend.listPairs(ctx.course().id)).some((p) => p.sids.includes(sid) && p.task === task)) { msg.textContent = "End the pair first."; return; }
+    if (rb.dataset.armed !== "1") { rb.dataset.armed = "1"; rb.textContent = "Replace the pair's code with it?"; return; }
+    try {
+      const { id: _, ...now } = await ctx.backend.loadWork(id), k = now.kept[now.kept.length - 1], t = Date.now(), list = Object.entries(k.files).map(([f, v]) => [t, f, ...diff(now.files[f] ?? start[f] ?? "", v), 2]);
+      await ctx.backend.addLog(id, { at: t, ev: JSON.stringify(list) }); await ctx.backend.saveWork(id, { ...now, files: { ...now.files, ...k.files }, kept: now.kept.slice(0, -1), updated: t }); renderWorkOf(view, sid, ctx);
+    } catch (e) { msg.textContent = "That did not work: " + (e.message || e); }
+  };
   const ends = Object.entries(w.files).filter(([f, v]) => { seek(ev.length); return files[f] !== v; }).map(([f]) => base(f));
   if (ends.length) $("#pbnote").textContent = `The playback does not end at the saved code in ${ends.join(", ")}. A piece of the log is missing, or the file was changed some other way.`;
-  function grant() { const b = $("#wkgrant"); if (b) b.onclick = async () => { try { const token = await ctx.backend.token(), r = await (await fetch(ctx.runner(), { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action: "grant", sid }) })).json(); if (!r.pass) throw new Error(r.error); await ctx.backend.saveWork(id, { sid, task, files: {}, runs: [], away: [], blocked: { n: 0 }, ms: 0, n: 0, started: Date.now(), ...w, id: undefined, ...{ pass: r.pass, opened: Date.now(), granted: true } }); renderWorkOf(view, sid, ctx); } catch (e) { ctx.toast("That did not work: " + (e.message || e)); } }; }
+  function grant() { const b = $("#wkgrant"); if (b) b.onclick = async () => { try { const pass = await askPass(ctx, task, sid); const { id: _, ...rest } = w || {}; await ctx.backend.saveWork(id, { sid, task, files: {}, runs: [], away: [], blocked: { n: 0 }, ms: 0, n: 0, started: Date.now(), ...rest, pass, opened: Date.now(), granted: true }); renderWorkOf(view, sid, ctx); } catch (e) { ctx.toast("That did not work: " + (e.message || e)); } }; }
 }
 
 // ---------------------------------------------------------------- a plain .zip, nothing compressed

@@ -105,13 +105,43 @@ service cloud.firestore {
     function workSid(id) { return id.split('__')[0]; }
     function myWork(id) { return signedIn() && (workSid(id) == 't-' + request.auth.uid || isStudentOf(studentRec(workSid(id)))); }
     function teachesWork(id) { return isTeacher() && teachesAny(studentRec(workSid(id)).courses); }
+    // Pairs (pairs.js). A teacher makes them. The driver writes the shared code, and saves it to the partner's work as well.
+    // The one who was driving keeps that right for 20 seconds after a swap or an ending, so the last words are not lost.
+    function amStudent(sid) { return signedIn() && isStudentOf(studentRec(sid)); }
+    function pairDoc(id) { return get(/databases/$(database)/documents/pairs/$(id)).data; }
+    function inPair(p) { return amStudent(p.sids[0]) || amStudent(p.sids[1]); }
+    function drives(p) {
+      return (p.status == 'on' && amStudent(p.driver))
+        || (p.prev != '' && request.time < p.changedAt + duration.value(20, 's') && amStudent(p.prev));
+    }
+    function partnersWork(id, d) { return signedIn() && 'pair' in d && d.pair is string && d.pair != '' && workSid(id) in pairDoc(d.pair).sids; }
+    match /pairs/{id} {
+      allow get: if isTeacher() || inPair(resource.data);
+      allow list: if isTeacher();
+      allow create, update: if allMine([request.resource.data.course]) && request.resource.data.sids.size() == 2
+        && request.resource.data.driver in request.resource.data.sids && request.resource.data.changedAt == request.time;
+      match /live/{part} {
+        allow read: if isTeacher() || inPair(pairDoc(id));
+        allow write: if isTeacher() || (part in ['code', 'result'] ? drives(pairDoc(id)) : part in pairDoc(id).sids && amStudent(part));
+      }
+    }
+    match /pairOf/{sid} {
+      allow get: if isTeacher() || amStudent(sid);
+      allow create, update: if isTeacher() && teachesAny(studentRec(sid).courses);
+    }
     match /work/{id} {
-      allow get: if myWork(id) || teachesWork(id);
-      allow create, update: if (myWork(id) || teachesWork(id)) && request.resource.data.sid == workSid(id) && request.resource.size() < 500000;
+      allow get: if myWork(id) || teachesWork(id) || (partnersWork(id, resource.data) && inPair(pairDoc(resource.data.pair)));
+      allow create, update: if request.resource.data.sid == workSid(id) && request.resource.size() < 500000
+        && (myWork(id) || teachesWork(id));
+      // A driver saves to a partner's work that a teacher has already put in the same pair.
+      allow update: if request.resource.data.sid == workSid(id) && request.resource.size() < 500000
+        && partnersWork(id, resource.data) && request.resource.data.pair == resource.data.pair && drives(pairDoc(resource.data.pair));
       match /log/{n} {
+        function workDoc() { return get(/databases/$(database)/documents/work/$(id)).data; }
         allow read: if myWork(id) || teachesWork(id);
-        allow create: if myWork(id) && request.resource.data.keys().hasOnly(['at', 'ev', 'start']) && request.resource.data.at is int
-          && request.resource.data.at > request.time.toMillis() - 86400000 && request.resource.data.at < request.time.toMillis() + 600000 && request.resource.size() < 500000;
+        allow create: if request.resource.data.keys().hasOnly(['at', 'ev', 'start']) && request.resource.data.at is int
+          && request.resource.data.at > request.time.toMillis() - 86400000 && request.resource.data.at < request.time.toMillis() + 600000 && request.resource.size() < 500000
+          && (myWork(id) || teachesWork(id) || (partnersWork(id, workDoc()) && drives(pairDoc(workDoc().pair))));
       }
     }
 
