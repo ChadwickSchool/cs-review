@@ -15,11 +15,12 @@ import { percolation } from "./course/percolation-work.js";
 import { queues } from "./course/queues-work.js";
 import { collinear } from "./course/collinear-work.js";
 import { puzzle } from "./course/puzzle-work.js";
+import { kdtree } from "./course/kdtree-work.js";
 import { reportGuide } from "./course/report-guide.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle };
+export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
 const projectOf = (task) => Object.values(PROJECT_WORK).find((p) => p.task === task);
 const TASKS = { crawler: { course: "csa", title: "Quests" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.

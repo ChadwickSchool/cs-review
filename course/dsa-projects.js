@@ -56,7 +56,7 @@ export const projects = [
     test: "BoardTest" },
   { n: 10, title: "KD Trees", repo: "kdtrees-student", topic: "Trees in two dimensions, pruning", ...spec("kdtree"),
     intro: "Store points in the plane so that two questions are fast: which points are inside this rectangle, and which point is nearest to this one?",
-    files: ["`PointSET.java`, the slow version", "`KdTree.java`, the fast version", "your own tests for both"],
+    files: ["`PointSET.java`, the slow version", "`KdTree.java`, the fast version", "your own tests in `PointSETTest.java` and `KdTreeTest.java`, which come first"],
     know: ["Binary search trees, from Project 4", "`TreeSet`, for the slow version", "How far a point is from a rectangle"],
     steps: ["Write `PointSET` with a `TreeSet`. It is short, and it gives you right answers to compare with.", "Write `insert` and `contains` in `KdTree`. Levels take turns comparing x and y.", "Write `range`. Skip a subtree when its rectangle cannot hold an answer.", "Write `nearest`. Search the more likely side first.", "Write a test that puts the same random points in both classes and checks that they agree."],
     goals: ["`nearest` on 100,000 random points looks at a small part of the tree.", "`KdTree` and `PointSET` give the same answers.", "`draw` shows the points in black, vertical splits in red, and horizontal splits in blue."],
