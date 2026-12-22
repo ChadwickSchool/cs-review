@@ -36,7 +36,7 @@ Then come back to this site and press **Sign in with GitHub** on the first page.
     ] },
     { title: "Part 2 · Thursday 1/7 · AP CSA", note: "About 20 minutes at the start of class. If Part 1 went quickly, go on to this today.", steps: [
       { title: "Your own copy of the crawler",
-        both: `Open [this link](https://github.com/new?template_owner=${ORG}&template_name=${TEMPLATE}) while signed in to GitHub. It starts a new repository from the class template.
+        both: `Open [this link](https://github.com/new?template_owner=${ORG}&template_name=${TEMPLATE}&name=${REPO}&visibility=private) while signed in to GitHub. It starts a new repository from the class template.
 
 - Owner: you.
 - Repository name: \`${REPO}\`

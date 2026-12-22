@@ -18,7 +18,7 @@ export function renderProject(view, n, api) {
   const i = projects.findIndex((p) => p.n === n);
   if (i < 0) { location.hash = "projects"; return; }
   const p = projects[i], prev = projects[i - 1], next = projects[i + 1];
-  const repo = `https://github.com/${OWNER}/${p.repo}`, copy = p.accept || `https://github.com/new?template_owner=${OWNER}&template_name=${p.repo}`;
+  const repo = `https://github.com/${OWNER}/${p.repo}`, copy = p.accept || `https://github.com/new?template_owner=${OWNER}&template_name=${p.repo}&name=${p.repo.replace("-student", "")}&visibility=private`;
   const nav = `<nav class="questnav noprint"><a href="#projects">All projects</a><span>${prev ? `<a href="#project-${prev.n}">← ${esc(prev.title)}</a>` : ""}${next ? `<a href="#project-${next.n}">${esc(next.title)} →</a>` : ""}</span></nav>`;
   view.innerHTML = `<article class="quest">${nav}
     <section class="panel"><p class="small muted">${esc(p.topic)}${p.day ? " · " + esc(p.day) : ""}</p>
@@ -27,7 +27,7 @@ export function renderProject(view, n, api) {
       <p class="small">${p.spec ? `Read the full assignment first: ${link(p.spec, "specification")} and ${link(p.faq, "questions and tips")}. It is by Robert Sedgewick, Kevin Wayne, and others at Princeton. The page here is a guide to it, not a replacement. The specification ends with the library classes you may use.` : `The full assignment is in the project's ${link(repo + "#readme", "README")}.`}</p></section>
     <section class="panel"><h2>What you write</h2>${list("ul", p.files)}<h2>What it uses</h2>${list("ul", p.know)}</section>
     <section class="panel"><h2>Open it in VS Code</h2>${list("ol", [
-      p.accept ? "Press **Get the project** and accept the assignment." : "Press **Get the project**. Choose **Private**, then **Create repository**.",
+      p.accept ? "Press **Get the project** and accept the assignment." : "Press **Get the project**. Pick your account as the owner, check that it says **Private**, then press **Create repository**.",
       "In VS Code, open the Command Palette (Mac: Cmd+Shift+P. Windows: Ctrl+Shift+P), type **Git: Clone**, and pick your new repository. Press **Open**, then **Yes, I trust the authors**.",
       "Wait for **Java: Ready** at the bottom of the window.",
       "In the terminal: `git switch -c development`"])}
