@@ -21,7 +21,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 
 ## The editor
 
-Quests 18 to 40 and Projects 6, 7, and 8 (Percolation, Deques and Randomized Queues, and Collinear Points) are written on the site. The code is in `workspace.js`. A server compiles and runs it: `server/` in the private `algs-grader` project, with its address in `site.js` (`runner`). Until that is filled in, students can write and save but not run.
+Quests 18 to 40 and Projects 6 to 9 (Percolation, Deques and Randomized Queues, Collinear Points, and 8 Puzzle) are written on the site. The code is in `workspace.js`. A server compiles and runs it: `server/` in the private `algs-grader` project, with its address in `site.js` (`runner`). Until that is filled in, students can write and save but not run.
 
 - **Tests first.** In a project, only the test file is open. The server runs a student's tests on a correct version and on 14 broken ones, and opens the project when they catch 11. It refuses to run the project before that, whatever the page says. On the **Work** page a teacher can open it for one student.
 - **No pasting.** Text gets in by typing. Code can be moved around inside the editor, not pasted in or copied out. Students cannot select or print the quest and project pages.

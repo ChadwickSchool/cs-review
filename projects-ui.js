@@ -12,7 +12,7 @@ const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener
 
 export function renderProjectList(view, api) {
   view.innerHTML = `<section class="hero"><h1>Projects</h1>
-      <p class="muted">The course is built on these projects. Each one uses the data structures from the ones before it. Projects 6, 7, and 8 are written here, in the site's editor. The others are in VS Code for now: do <a href="#setup">Setup, Part 1</a> first.</p></section>
+      <p class="muted">The course is built on these projects. Each one uses the data structures from the ones before it. Projects 6 to 9 are written here, in the site's editor. The others are in VS Code for now: do <a href="#setup">Setup, Part 1</a> first.</p></section>
     <section class="panel"><ol class="questlist">${projects.map((p) => { const s = api.stats("p" + p.n); return `<li><a href="#project-${p.n}"><span class="qdate">${esc(p.day || "Project " + p.n)}</span><span class="qname">${esc(p.title)}<br><span class="small muted">${esc(p.topic)}</span></span><span class="qmeta">${s.seen} of ${s.total} reviewed</span></a></li>`; }).join("")}</ol></section>`;
 }
 

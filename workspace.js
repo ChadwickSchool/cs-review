@@ -14,11 +14,12 @@ import { startPair, swapPair, endPair, watchPair, roleOf, partner } from "./pair
 import { percolation } from "./course/percolation-work.js";
 import { queues } from "./course/queues-work.js";
 import { collinear } from "./course/collinear-work.js";
+import { puzzle } from "./course/puzzle-work.js";
 import { reportGuide } from "./course/report-guide.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear };
+export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle };
 const projectOf = (task) => Object.values(PROJECT_WORK).find((p) => p.task === task);
 const TASKS = { crawler: { course: "csa", title: "Quests" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
@@ -263,7 +264,7 @@ export async function renderWork(view, id, ctx) {
     if (watching) { el.innerHTML = `<span class="small muted">${role === "wait" ? "" : `${esc(other)} runs the code. Results show below for both of you.`}</span>`; return; }
     el.innerHTML = q ? `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`
       : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
-      : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button>${proj.main.choices ? `<select name="args" aria-label="${esc(proj.main.label)}">${proj.main.choices.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">`}${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
+      : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) || proj.main.all && !allOpen() ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button>${proj.main.choices ? `<select name="args" aria-label="${esc(proj.main.label)}">${proj.main.choices.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">`}${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
     $("#b1").onclick = () => (q ? run(String(q.n), "Checking Quest " + q.n) : gate ? run("tests", "Checking your tests", { test: gate.test }) : run("run", "Running your tests"));
     const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This can take half a minute"));
     const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); const v = new FormData(m); mainArgs = v.get("args"); mainInput = v.get("input") || ""; run("main", "Running main", { args: mainArgs, input: mainInput }); };

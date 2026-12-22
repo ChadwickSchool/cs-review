@@ -37,7 +37,7 @@ ${more}
 `;
 export const collinear = {
   task: "collinear", n: 8, title: "Collinear Points",
-  main: { file: "FastCollinearPoints.java", args: "fast", label: "which one to run", choices: ["fast", "brute"], inputs: ["input6.txt", "input8.txt", "input9.txt", "input10.txt", "input20.txt", "input40.txt", "horizontal5.txt", "vertical5.txt", "input80.txt"] },
+  main: { file: "FastCollinearPoints.java", all: true, args: "fast", label: "which one to run", choices: ["fast", "brute"], inputs: ["input6.txt", "input8.txt", "input9.txt", "input10.txt", "input20.txt", "input40.txt", "horizontal5.txt", "vertical5.txt", "input80.txt"] },
   read: `Given points in the plane, find every line segment that has **four or more** of them on it.
 
 ### Point
