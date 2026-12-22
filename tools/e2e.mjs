@@ -43,7 +43,7 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
   ok(await p.$$eval(".questlist li", (x) => x.length) === 24, "24 quests");
   ok((await p.textContent(".questlist li.next")).includes("Quest 18"), "Quest 18 is next");
   await p.screenshot({ path: `${out}/04-quests.png` });
-  await go(p, "quest-18", "h1:has-text('Quest 18')"); ok((await text(p)).includes("Finish the Setup page first"), "Quest 18 starts from Setup");
+  await go(p, "quest-18", "h1:has-text('Quest 18')"); ok((await text(p)).includes("Open the Monster.java tab"), "Quest 18 is written for the editor");
   await p.screenshot({ path: `${out}/05-quest18.png` });
   await go(p, "quest-23", "h1:has-text('Quest 23')"); ok(!(await text(p)).includes("null"), "a quest with no date");
   await go(p, "home", ".choices-home"); await p.click("[data-focus=unit3]"); await p.waitForSelector("#card");
@@ -57,7 +57,7 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
   ok(!(await p.$("nav a[href='#mock']")) && !(await p.$("nav a[href='#quests']")), "Post AP I has no quests or tests");
   await go(p, "projects", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === 12, "twelve projects");
   await p.screenshot({ path: `${out}/12-projects.png`, fullPage: true });
-  for (let k = 4; k <= 15; k++) { await go(p, "project-" + k, `h1:has-text('Project ${k} ')`); ok(!/undefined|NaN/.test((await p.textContent("h1")) + (await p.textContent(".hints"))), "project " + k); ok(await p.$$eval("a.primary[href^='https://github.com/new?template_owner=']", (x) => x.length) === 1, "copy link " + k); }
+  for (let k = 4; k <= 15; k++) { await go(p, "project-" + k, `h1:has-text('Project ${k} ')`); ok(!/undefined|NaN/.test((await p.textContent("h1")) + (await p.textContent(".hints"))), "project " + k); ok(await p.$$eval("a.primary[href^='https://github.com/new?template_owner=']", (x) => x.length) === (k === 6 ? 0 : 1), "copy link " + k); }
   await go(p, "project-6", "h1:has-text('Percolation')"); await p.screenshot({ path: `${out}/13-project.png`, fullPage: true });
   await p.click("#preview"); await p.waitForSelector("#card"); ok((await text(p)).includes("Project 6. Percolation"), "review for one project");
   await go(p, "setup", ".setupstep"); await go(p, "home", ".choices-home"); ok((await text(p)).includes("Seam Carver"), "skills are the projects");

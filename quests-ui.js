@@ -7,6 +7,7 @@ import { md } from "./md.js";
 import { SETUP } from "./course/setup.js";
 import { site } from "./site.js";
 import { esc } from "./editor.js";
+import { inEditor, steps } from "./workspace.js";
 
 export { quests };
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -33,7 +34,7 @@ export async function renderQuestList(view, api) {
   const t = today(), next = quests.find((q) => q.date && q.date >= t);
   view.innerHTML = `<section class="hero">
       <h1>Quests</h1>
-      <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You do the work on your own computer, in VS Code, in your crawler repository. New here? Start with <a href="#setup">Setup</a>.</p>
+      <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You write them here, in the site's editor. For the last two you also need <a href="#setup">Setup</a>.</p>
     </section>
     ${SECTIONS.map((sec) => { const list = quests.filter((q) => q.section === sec.id); return list.length ? `<section class="panel">
       <h2>${esc(sec.title)}</h2>
@@ -42,7 +43,7 @@ export async function renderQuestList(view, api) {
           <a href="#quest-${q.n}"><span class="qdate">${esc(q.day || "Date to come")}</span><span class="qname">Quest ${q.n} · ${esc(q.title)}</span><span class="qmeta">${q.points} points${videos[videoKey(api.courseId, q.n)] ? ' · <span class="badge">video</span>' : ""}${q === next ? ' · <span class="badge now">next</span>' : ""}</span></a>
         </li>`).join("")}</ol>
     </section>` : ""; }).join("")}
-    <section class="panel small muted"><p>From your crawler folder: <code>bash scripts/check.sh Quest18</code> checks one quest, and <code>bash scripts/play.sh --text</code> plays the game with your classes in it. The numbers skip 24, so nothing is missing.</p></section>`;
+    <section class="panel small muted"><p>Your files carry over from one quest to the next. The numbers skip 24, so nothing is missing.</p></section>`;
 }
 
 const rowsTable = (rows, start, pts, label = "points") => `<div class="tablewrap"><table class="ctable rows"><thead><tr><th>row</th><th>what the checker runs</th><th>${label}</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${start + i}</td><td>${esc(r)}</td><td>${pts}</td></tr>`).join("")}</tbody></table></div>`;
@@ -70,13 +71,13 @@ export async function renderQuest(view, n, api) {
       <div class="noprint" id="qvideo">${videoHTML(vid, q)}</div>
       ${api.isTeacher() ? `<form class="row small noprint" id="vidform"><label>YouTube link <input name="yt" size="40" value="${vid ? `https://youtu.be/${esc(vid)}` : ""}" placeholder="https://youtu.be/..."></label><button class="btn small">Save</button>${vid ? '<button type="button" class="btn small ghost" id="vidrm">Remove</button>' : ""}<span id="vidmsg" class="muted" role="status"></span></form>` : ""}
       <p>${inline(q.intro)}</p>
-      <button class="btn ghost small noprint" id="qprint">Print this quest</button>
+      <div class="row noprint">${inEditor(q) ? `<a class="btn primary" href="#work-q${q.n}">Open the editor</a>` : ""}${api.isTeacher() ? '<button class="btn ghost small" id="qprint">Print this quest</button>' : ""}</div>
     </section>
     <section class="panel"><h2>What you write</h2>${md(q.write)}</section>
-    <section class="panel"><h2>Steps</h2><ol class="qsteps">${q.steps.map((s) => `<li>${md(s)}</li>`).join("")}</ol>
-      <p class="small"><b>Stuck on a row?</b> ${inline(q.stuck)}</p></section>
+    <section class="panel"><h2>Steps</h2><ol class="qsteps">${(inEditor(q) ? steps(q) : q.steps).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
+      ${inEditor(q) ? "" : `<p class="small"><b>Stuck on a row?</b> ${inline(q.stuck)}</p>`}</section>
     <section class="panel"><h2>The rows the checker runs</h2>
-      <p class="small muted">One point a row. <code>bash scripts/check.sh Quest${q.n}</code> runs them all and shows each FAIL with the call it made, what came back, and what should have.</p>
+      <p class="small muted">One point a row. ${inEditor(q) ? "<b>Check</b>, in the editor," : `<code>bash scripts/check.sh Quest${q.n}</code>`} runs them all and shows each FAIL with the call it made, what came back, and what should have.</p>
       ${rowsTable(q.rows, 1, 1)}
       <h3>Getting started</h3><p class="small muted">Open one hint. Try again. Open the next only if you are still stuck.</p>${hints(q.start, "Hint")}
     </section>
@@ -92,7 +93,7 @@ export async function renderQuest(view, n, api) {
 
   // Hints open one at a time: opening one shows the button for the next.
   view.querySelectorAll("[data-hints]").forEach((box) => box.querySelectorAll("details").forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; })));
-  $("#qprint", view).onclick = () => {
+  const pr = $("#qprint", view); if (pr) pr.onclick = () => {
     const shut = [...view.querySelectorAll("details")].map((d) => [d, d.open, d.hidden]);
     shut.forEach(([d]) => { d.hidden = false; d.open = true; });
     window.addEventListener("afterprint", () => shut.forEach(([d, open, hidden]) => { d.open = open; d.hidden = hidden; }), { once: true });

@@ -100,6 +100,21 @@ service cloud.firestore {
       allow delete: if allMine([resource.data.course]);
     }
 
+    // Code written in the editor (workspace.js). A student reads and writes their own; a teacher of the course reads it, and may
+    // write it to open a project for a student. The log of what was typed is added a piece at a time: nobody changes or removes it.
+    function workSid(id) { return id.split('__')[0]; }
+    function myWork(id) { return signedIn() && (workSid(id) == 't-' + request.auth.uid || isStudentOf(studentRec(workSid(id)))); }
+    function teachesWork(id) { return isTeacher() && teachesAny(studentRec(workSid(id)).courses); }
+    match /work/{id} {
+      allow get: if myWork(id) || teachesWork(id);
+      allow create, update: if (myWork(id) || teachesWork(id)) && request.resource.data.sid == workSid(id) && request.resource.size() < 500000;
+      match /log/{n} {
+        allow read: if myWork(id) || teachesWork(id);
+        allow create: if myWork(id) && request.resource.data.keys().hasOnly(['at', 'ev', 'start']) && request.resource.data.at is int
+          && request.resource.data.at > request.time.toMillis() - 86400000 && request.resource.data.at < request.time.toMillis() + 600000 && request.resource.size() < 500000;
+      }
+    }
+
     match /assessments/{id} {
       allow read: if signedIn();
       allow create: if validAssessment(request.resource.data) && allMine(request.resource.data.courses);

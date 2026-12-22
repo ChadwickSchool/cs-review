@@ -1,3 +1,4 @@
+import { renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield } from "./workspace.js";
 import { firebaseConfig, teacherGithubIds, teacherName, firebaseSdk } from "./firebase-config.js";
 import { firebaseBackend, demoBackend, studentId } from "./backend.js";
 import { openItems, blankCard, grade, skillMastery, buildSession, counts, buildMock, partBPoints, partBMax, rowsMax, normOut, normCell, DAY } from "./srs.js";
@@ -227,8 +228,14 @@ function fmtTime(secs) {
 // Videos are read once per visit to the Quests tab and kept; a teacher's save updates the copy.
 let videoCache = null;
 const projectApi = {
+  isTeacher: () => isTeacher(),
   stats: (skill) => { const cards = deckState().cards, its = openItems(deck).filter((it) => it.skill === skill); return { total: its.length, seen: its.filter((it) => cards[it.id]?.n).length }; },
   review: (skill) => { const s = deck.skills.find((x) => x.id === skill); startProject(skill, "Project " + s.name); },
+};
+// The editor (workspace.js). In the demo, ?runner=8080 uses a server on this computer.
+const workApi = {
+  get backend() { return backend; }, sid: () => progressId(), isTeacher: () => isTeacher(), course: () => course, toast, byLastName: (a, b) => byLastName(a, b),
+  runner: () => (demo && /^\d+$/.test(params.get("runner") || "") ? `http://localhost:${params.get("runner")}/` : site.runner || ""),
 };
 const questApi = {
   get courseId() { return course.id; },
@@ -267,12 +274,13 @@ function renderBar() {
   const r = location.hash.slice(1) || "home";
   const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ["review", "Review"], ["misses", "My misses"], ...(deck.mock ? [["mock", deck.mock.name]] : [])];
   if (isTeacher()) links.push(["teacher", "Class"]);
+  if (isTeacher() && (course.quests || course.projects)) links.push(["work-list", "Work"]);
   if (canEdit()) links.push(["questions", "Questions"]);
   const mine = user && onRosterOrTeacher() ? myCourses() : [];
   $("#bar").innerHTML = `<div class="bar-in">
     <a class="mark" href="#home"><span class="tile" aria-hidden="true"></span>${esc(site.name)}</a>
     ${coursePickers(mine)}
-    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && r.startsWith("quest-")) || (h === "projects" && r.startsWith("project-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
+    ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && (r.startsWith("quest-") || r.startsWith("work-q"))) || (h === "projects" && (r.startsWith("project-") || r === "work-percolation")) || (h === "work-list" && r.startsWith("work-of-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     ${user ? `<div class="who">${user.photo ? `<img src="${esc(user.photo)}" alt="">` : ""}<a href="#account" title="Your account">${esc(displayName())}</a><button class="btn ghost small" id="signout">Sign out</button></div>` : ""}
   </div>`;
   $("#signout")?.addEventListener("click", async () => { await backend.signOut(); location.hash = ""; });
@@ -1794,6 +1802,9 @@ async function route() {
 }
 function routeNow() {
   renderBar();
+  // Students cannot copy out of, or print, the pages they work from.
+  shield(!!me && !isTeacher() && /^#(quest|project|work)/.test(location.hash), toast);
+  if (!location.hash.startsWith("#work-") || location.hash.startsWith("#work-list") || location.hash.startsWith("#work-of-")) leaveWork();
   // Setup is open to everyone, before sign-in and before a student is on a roster.
   if (location.hash === "#setup" && (!user || !onRosterOrTeacher())) return renderSetup(view);
   if (!user) return renderSignIn();
@@ -1806,6 +1817,15 @@ function routeNow() {
   if (r.startsWith("exam-")) return exams.renderExam(decodeURIComponent(r.slice(5)));
   if (r.startsWith("exammon-") && isTeacher()) return exams.renderMonitor(decodeURIComponent(r.slice(8)));
   if (r === "account") return renderAccount();
+  if (r === "work-list" && isTeacher()) return renderWorkList(view, workApi);
+  if (r.startsWith("work-of-") && isTeacher()) return renderWorkOf(view, decodeURIComponent(r.slice(8)), workApi);
+  if (r.startsWith("work-") && !r.startsWith("work-of-") && r !== "work-list") {
+    const need = /^work-q\d+$/.test(r) ? "quests" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
+    if (!c) { location.hash = "home"; return; }
+    if (c !== course) { setCourse(c.id); renderBar(); }
+    document.documentElement.style.setProperty("--wk-top", $("#bar").offsetHeight + ($("#demoband").hidden ? 0 : $("#demoband").offsetHeight) + "px");
+    return renderWork(view, r.slice(5), workApi);
+  }
   if (r === "cards" && isTeacher()) return renderCards();
   clearInterval(app.clock);
   if (r === "misses") return renderMisses();

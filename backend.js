@@ -13,6 +13,8 @@
 //   edits/{deck}:{item} { deck, item, fields, answer?, hidden?, by, ts }  a teacher's change to a question (see edits.js).
 //   assessments/{id} { courses, deck, name, date, topics, by, ts }  a quiz or test a teacher put on the calendar, with the
 //                    units ("u2") or topics ("2.3") it covers. Students see a countdown and a review set for it.
+//   work/{student}__{task} { sid, task, files, pass, runs, away, blocked, ms, ... }   code written in the editor (workspace.js)
+//   work/{id}/log/{n}  { at, ev }   every change typed, added a piece at a time and never changed
 //   roster/, users/                      the layout before 11/1, read once to move it over.
 
 const lower = (s) => String(s || "").trim().toLowerCase();
@@ -110,6 +112,15 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
     async listVideos() { return all(fb.collection(db, "videos")); },
     async saveVideo(id, data) { await fb.setDoc(fb.doc(db, "videos", id), data); },
     async deleteVideo(id) { await fb.deleteDoc(fb.doc(db, "videos", id)); },
+    // The editor (workspace.js): work/{student}__{task} has the files and where the student is; work/{id}/log/{n} has every
+    // change they typed, in pieces that can be added and never changed.
+    workId: (sid, task) => sid + "__" + task,
+    async loadWork(id) { return get("work", id); },
+    async saveWork(id, data) { await fb.setDoc(fb.doc(db, "work", id), data); },
+    async addLog(id, n, piece) { await fb.setDoc(fb.doc(db, "work", id, "log", String(n).padStart(5, "0")), piece); },
+    async loadLog(id) { return (await all(fb.collection(db, "work", id, "log"))).sort((a, b) => a.id.localeCompare(b.id)); },
+    async loadWorkMany(ids) { return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await get("work", id).catch(() => null)]))); },
+    async token() { return auth.currentUser ? auth.currentUser.getIdToken() : ""; },
     async saveAssessment(id, data) { await fb.setDoc(fb.doc(db, "assessments", id), data); },
     async deleteAssessment(id) { await fb.deleteDoc(fb.doc(db, "assessments", id)); },
     async saveEdit(id, data) { await fb.setDoc(fb.doc(db, "edits", id), data); },
@@ -244,6 +255,13 @@ export function demoBackend({ adminGithubIds, seed }) {
     async listVideos() { return Object.entries(s.videos || {}).map(([id, d]) => ({ id, ...copy(d) })); },
     async saveVideo(id, data) { if (!isDemoTeacher()) throw denied(); (s.videos ||= {})[id] = copy(data); persist(); },
     async deleteVideo(id) { if (!isDemoTeacher()) throw denied(); delete (s.videos || {})[id]; persist(); },
+    workId: (sid, task) => sid + "__" + task,
+    async loadWork(id) { return copy((s.work ||= {})[id]) || null; },
+    async saveWork(id, data) { (s.work ||= {})[id] = copy(data); persist(); },
+    async addLog(id, n, piece) { ((s.log ||= {})[id] ||= {})[n] = copy(piece); persist(); },
+    async loadLog(id) { return Object.entries((s.log || {})[id] || {}).sort((a, b) => a[0] - b[0]).map(([k, d]) => ({ id: k, ...copy(d) })); },
+    async loadWorkMany(ids) { return Object.fromEntries(ids.map((id) => [id, copy((s.work || {})[id]) || null])); },
+    async token() { return ""; },
     async saveAssessment(id, data) { (s.assessments ||= {})[id] = copy(data); persist(); },
     async deleteAssessment(id) { delete (s.assessments || {})[id]; persist(); },
     async saveEdit(id, data) { (s.edits ||= {})[id] = copy(data); persist(); },

@@ -4,7 +4,7 @@
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function hl(code) {
-  const re = /(\/\/[^\n]*)|(\$?@?"(?:[^"\\\n]|\\.)*"?)|('(?:[^'\\\n]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(int|string|bool|void|return|if|else|for|foreach|while|do|break|continue|new|true|false|var|double|char|in|null|const|static)\b|\b(List|Console|Math)\b/g;
+  const re = /(\/\/[^\n]*)|(\$?@?"(?:[^"\\\n]|\\.)*"?)|('(?:[^'\\\n]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(public|private|protected|class|interface|extends|implements|package|import|final|boolean|super|this|throws|throw|try|catch|instanceof|int|string|bool|void|return|if|else|for|foreach|while|do|break|continue|new|true|false|var|double|char|in|null|const|static)\b|\b(List|Console|Math)\b/g;
   let out = "", last = 0, m;
   while ((m = re.exec(code))) {
     out += esc(code.slice(last, m.index));
@@ -16,7 +16,7 @@ export function hl(code) {
 }
 
 let edCount = 0;
-export function makeEditor(host, { code = "", label = "Code", onChange = null, minLines = 3 } = {}) {
+export function makeEditor(host, { code = "", label = "Code", onChange = null, minLines = 3, guard = null } = {}) {
   const id = "ed" + ++edCount + "-" + Math.random().toString(36).slice(2, 6);
   host.classList.add("ed");
   host.innerHTML = `<div class="ed-gutter" aria-hidden="true"></div>
@@ -27,6 +27,31 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
   const ta = host.querySelector("textarea"), pre = host.querySelector(".ed-hl code"), gut = host.querySelector(".ed-gutter"), main = host.querySelector(".ed-main");
   let marks = {};
   ta.value = code;
+  // guard (the workspace): text gets in by typing, or by moving code from inside the same workspace. guard.clip holds what was
+  // cut or copied here; guard.blocked(kind, length) is told about anything stopped: paste, drop, or text from another program.
+  let own = false, known = code;
+  if (guard) {
+    const sel = () => ta.value.slice(ta.selectionStart, ta.selectionEnd);
+    ta.addEventListener("copy", (e) => { e.preventDefault(); e.stopPropagation(); if (sel()) guard.clip = sel(); });
+    ta.addEventListener("cut", (e) => { e.preventDefault(); e.stopPropagation(); if (sel()) { guard.clip = sel(); insert(""); } });
+    ta.addEventListener("paste", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const outside = (e.clipboardData?.getData("text/plain") || "").length;
+      if (guard.clip) insert(guard.clip); else guard.blocked("paste", outside);
+    });
+    for (const t of ["drop", "dragstart"]) ta.addEventListener(t, (e) => { e.preventDefault(); if (t === "drop") guard.blocked("drop", 0); });
+    ta.addEventListener("beforeinput", (e) => {
+      if (own || !e.inputType) return;
+      const typed = e.inputType === "insertText" || e.inputType === "insertCompositionText" || e.inputType === "insertLineBreak";
+      if (e.inputType.startsWith("delete") || e.inputType.startsWith("history") || (typed && (e.data || "").length <= 2)) return;
+      e.preventDefault(); guard.blocked(e.inputType === "insertReplacementText" ? "replace" : "outside", (e.data || "").length);
+    });
+  }
+  // The text changed without a key: put back what was there.
+  function checkOutside() {
+    if (!guard || ta.value === known) return false;
+    const n = ta.value.length - known.length; ta.value = known; paint(); guard.blocked("outside", Math.max(n, 0)); return true;
+  }
   function paint() {
     const v = ta.value;
     const lines = v.split("\n");
@@ -45,7 +70,10 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
   const lineH = () => parseFloat(getComputedStyle(ta).lineHeight) || 21;
   const pad = () => { const cs = getComputedStyle(ta); return parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2; };
   ta.addEventListener("scroll", () => { pre.parentElement.scrollLeft = ta.scrollLeft; });
-  ta.addEventListener("input", () => { marks = {}; paint(); onChange?.(ta.value); });
+  ta.addEventListener("input", (e) => {
+    if (guard && !own && !e.isTrusted) { checkOutside(); return; }
+    known = ta.value; marks = {}; paint(); onChange?.(ta.value);
+  });
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { ta.blur(); return; }
     const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
@@ -81,15 +109,16 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
       }
     }
   });
-  function insert(t) {
+  function insert(t) { own = true; try { put(t); } finally { own = false; } }
+  function put(t) {
     const s = ta.selectionStart, en = ta.selectionEnd;
     // execCommand keeps the browser's undo history where it is supported
-    if (!document.execCommand || !document.execCommand("insertText", false, t)) {
+    if (!document.execCommand || !(t ? document.execCommand("insertText", false, t) : document.execCommand("delete"))) {
       setText(ta.value.slice(0, s) + t + ta.value.slice(en), s + t.length, s + t.length);
     }
   }
   function setText(v, a, b) {
-    ta.value = v; ta.setSelectionRange(a, b);
+    ta.value = v; known = v; ta.setSelectionRange(a, b);
     marks = {}; paint(); onChange?.(ta.value);
   }
   paint();
@@ -97,7 +126,8 @@ export function makeEditor(host, { code = "", label = "Code", onChange = null, m
   if (document.fonts?.ready) document.fonts.ready.then(paint);
   return {
     get value() { return ta.value; },
-    set value(v) { ta.value = v; marks = {}; paint(); },
+    checkOutside,
+    set value(v) { ta.value = v; known = v; marks = {}; paint(); },
     mark(line, cls) { marks = line ? { [line]: cls } : {}; paint(); },
     clearMarks() { marks = {}; paint(); },
     focusLine(line) {

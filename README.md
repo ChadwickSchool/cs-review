@@ -19,6 +19,17 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 - **Class** (teachers) has the roster, each student's work, time on the site, assessments on the calendar, and official exams.
 - **Questions** (teachers) fixes a question's wording or answer, or hides it, for everyone at once.
 
+## The editor
+
+Quests 18 to 40 and Project 6 (Percolation) are written on the site. The code is in `workspace.js`. A server compiles and runs it: `server/` in the private `algs-grader` project, with its address in `site.js` (`runner`). Until that is filled in, students can write and save but not run.
+
+- **Tests first.** In a project, only the test file is open. The server runs a student's tests on a correct version and on 14 broken ones, and opens the project when they catch 11. It refuses to run the project before that, whatever the page says. On the **Work** page a teacher can open it for one student.
+- **No pasting.** Text gets in by typing. Code can be moved around inside the editor, not pasted in or copied out. Students cannot select or print the quest and project pages.
+- **Playback.** Every change is kept with its time. **Work** shows each student's time writing, times away from the page, and stopped pastes, and plays the code back as it was typed.
+- **What it cannot do.** It cannot see a phone or a second computer. A student can still copy from one by hand. The playback is where that shows.
+
+`tools/e2e-editor.mjs` tests all of this against a server on your computer. In the demo, `?demo&runner=8080` uses one.
+
 ## Where to change things
 
 | To change | Edit |

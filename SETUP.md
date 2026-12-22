@@ -57,6 +57,10 @@ Name in class, school email, github-username
 - A student who signs in with GitHub before being added shows under **Waiting to be added**. Press **Add**. On setup day this is the easiest way for the whole class.
 - Until a student chooses a password, anyone who knows the email and the first password can sign in as them. Have email students sign in the day you add them.
 
+## 8b. The server that runs code
+
+The editor needs it. It is in the private `algs-grader` project, and `server/README.md` there has the steps: about 15 minutes, once. It needs billing turned on for the Firebase project (the Blaze plan). Then put its address in `site.js` as `runner`, run `npm run build`, commit, and push. Publish `firestore.rules` again too: student work has its own rules.
+
 ## 9. Before setup day
 
 - `ChadwickSchool/ap-csa-crawler` must be public, with **Settings > Template repository** checked. The Setup page links to it.

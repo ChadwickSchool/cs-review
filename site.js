@@ -7,4 +7,7 @@ export const site = {
   firstPassword: "godolphins",
   // Used only in demo mode and as the example in the sign-in box. example.org can never belong to a real student.
   demoDomain: "example.org",
+  // The server that compiles and runs code from the editor: the Service URL from algs-grader/server/deploy.sh. While it is
+  // empty, students can write and save, and the Check buttons say that running is not turned on yet.
+  runner: "",
 };
