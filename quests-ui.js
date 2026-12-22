@@ -1,0 +1,136 @@
+// The Quests tab (AP CSA, spring): the crawler quests students do in VS Code on their own computers. Each quest page has
+// a slot for the walkthrough video, the steps, the rows the checker runs, hints that open one at a time, Yours, the
+// challenge, and the log questions. A teacher pastes a YouTube link into the slot (stored in Firestore, videos/<id>).
+// The words come from the crawler project (course/csa-quests/index.js is generated: see the comment at its top).
+import { quests } from "./course/csa-quests/index.js";
+import { md } from "./md.js";
+import { SETUP } from "./course/setup.js";
+import { site } from "./site.js";
+import { esc } from "./editor.js";
+
+export { quests };
+const $ = (sel, root = document) => root.querySelector(sel);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+const videoKey = (courseId, n) => `${courseId}-q${n}`;
+const SECTIONS = [
+  { id: "3", title: "Unit 3 · Your own classes", branch: "classes" },
+  { id: "4A", title: "Unit 4A · Arrays, ArrayList, searching and sorting", branch: "arrays" },
+  { id: "4B", title: "Unit 4B · 2D arrays, files, data, recursion", branch: "grids" },
+];
+
+// A YouTube link in any of its usual shapes, or the 11-character id alone. null when it is not one.
+export function youtubeId(text) {
+  const s = String(text || "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+/** The list: every quest by date, the next one marked. */
+export async function renderQuestList(view, api) {
+  const videos = await api.videos();
+  const t = today(), next = quests.find((q) => q.date && q.date >= t);
+  view.innerHTML = `<section class="hero">
+      <h1>Quests</h1>
+      <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You do the work on your own computer, in VS Code, in your crawler repository. New here? Start with <a href="#setup">Setup</a>.</p>
+    </section>
+    ${SECTIONS.map((sec) => { const list = quests.filter((q) => q.section === sec.id); return list.length ? `<section class="panel">
+      <h2>${esc(sec.title)}</h2>
+      <p class="small muted">Branch <code>${esc(sec.branch)}</code> · pull request after Quest ${list[list.length - 1].n}</p>
+      <ol class="questlist">${list.map((q) => `<li class="${q === next ? "next" : q.date && q.date < t ? "past" : ""}">
+          <a href="#quest-${q.n}"><span class="qdate">${esc(q.day || "Date to come")}</span><span class="qname">Quest ${q.n} · ${esc(q.title)}</span><span class="qmeta">${q.points} points${videos[videoKey(api.courseId, q.n)] ? ' · <span class="badge">video</span>' : ""}${q === next ? ' · <span class="badge now">next</span>' : ""}</span></a>
+        </li>`).join("")}</ol>
+    </section>` : ""; }).join("")}
+    <section class="panel small muted"><p>From your crawler folder: <code>bash scripts/check.sh Quest18</code> checks one quest, and <code>bash scripts/play.sh --text</code> plays the game with your classes in it. The numbers skip 24, so nothing is missing.</p></section>`;
+}
+
+const rowsTable = (rows, start, pts, label = "points") => `<div class="tablewrap"><table class="ctable rows"><thead><tr><th>row</th><th>what the checker runs</th><th>${label}</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${start + i}</td><td>${esc(r)}</td><td>${pts}</td></tr>`).join("")}</tbody></table></div>`;
+
+const hints = (list, name) => `<div class="hints" data-hints>${list.map((h, i) => `<details${i ? " hidden" : ""}><summary>${name} ${i + 1}</summary><div>${md(h)}</div></details>`).join("")}</div>`;
+
+function videoHTML(id, q) {
+  if (id) return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Walkthrough video: Quest ${q.n}, ${esc(q.title)}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  return `<div class="video soon" role="note"><span class="play" aria-hidden="true">▶</span><div><b>Walkthrough video coming</b><p class="small muted">The steps below have everything the video will show.</p></div></div>`;
+}
+
+/** One quest. */
+export async function renderQuest(view, n, api) {
+  const i = quests.findIndex((q) => q.n === n);
+  if (i < 0) { location.hash = "quests"; return; }
+  const q = quests[i], prev = quests[i - 1], next = quests[i + 1];
+  const videos = await api.videos(), key = videoKey(api.courseId, q.n), vid = videos[key]?.yt || null;
+  const main = q.rows.length, yp = q.yoursPoints;
+  view.innerHTML = `<article class="quest">
+    <nav class="questnav noprint"><a href="#quests">All quests</a><span>${prev ? `<a href="#quest-${prev.n}">← Quest ${prev.n}</a>` : ""}${next ? `<a href="#quest-${next.n}">Quest ${next.n} →</a>` : ""}</span></nav>
+    <section class="panel">
+      <p class="small muted">Unit ${q.section || q.unit} · ${esc(q.meeting)} · CED ${esc(q.ced)}</p>
+      <h1>Quest ${q.n} · ${esc(q.title)}</h1>
+      <p><b>${q.day ? esc(q.day) + ", in class. " : ""}About ${esc(q.minutes)} minutes. ${q.points} points${yp ? `, ${yp} in Yours` : ""}.</b><br>File: ${q.file.split(" and ").map((f) => f.split(", ").map((g) => `<code>${esc(g)}</code>`).join(", ")).join(" and ")}</p>
+      <div class="noprint" id="qvideo">${videoHTML(vid, q)}</div>
+      ${api.isTeacher() ? `<form class="row small noprint" id="vidform"><label>YouTube link <input name="yt" size="40" value="${vid ? `https://youtu.be/${esc(vid)}` : ""}" placeholder="https://youtu.be/..."></label><button class="btn small">Save</button>${vid ? '<button type="button" class="btn small ghost" id="vidrm">Remove</button>' : ""}<span id="vidmsg" class="muted" role="status"></span></form>` : ""}
+      <p>${inline(q.intro)}</p>
+      <button class="btn ghost small noprint" id="qprint">Print this quest</button>
+    </section>
+    <section class="panel"><h2>What you write</h2>${md(q.write)}</section>
+    <section class="panel"><h2>Steps</h2><ol class="qsteps">${q.steps.map((s) => `<li>${md(s)}</li>`).join("")}</ol>
+      <p class="small"><b>Stuck on a row?</b> ${inline(q.stuck)}</p></section>
+    <section class="panel"><h2>The rows the checker runs</h2>
+      <p class="small muted">One point a row. <code>bash scripts/check.sh Quest${q.n}</code> runs them all and shows each FAIL with the call it made, what came back, and what should have.</p>
+      ${rowsTable(q.rows, 1, 1)}
+      <h3>Getting started</h3><p class="small muted">Open one hint. Try again. Open the next only if you are still stuck.</p>${hints(q.start, "Hint")}
+    </section>
+    ${q.yours ? `<section class="panel"><h2>Yours · ${esc(q.yours.title)}</h2>${md(q.yours.body)}${rowsTable(q.yours.rows, main + 1, 1)}</section>` : ""}
+    <section class="panel"><h2>Challenge · ${esc(q.challenge.title)}</h2>
+      <p><b>Extra. Not graded. The checker marks it <code>extra</code>.</b> File: <code>${esc(q.challenge.file)}</code></p>
+      ${md(q.challenge.body)}${rowsTable(q.challenge.rows, 1, "extra", "")}
+      <h3>Hints</h3>${hints(q.challenge.hints, "Hint")}
+    </section>
+    <section class="panel"><h2>For the log</h2><ol>${q.log.map((l) => `<li>${inline(l)}</li>`).join("")}</ol></section>
+    <nav class="questnav noprint"><a href="#quests">All quests</a><span>${prev ? `<a href="#quest-${prev.n}">← Quest ${prev.n}</a>` : ""}${next ? `<a href="#quest-${next.n}">Quest ${next.n} →</a>` : ""}</span></nav>
+  </article>`;
+
+  // Hints open one at a time: opening one shows the button for the next.
+  view.querySelectorAll("[data-hints]").forEach((box) => box.querySelectorAll("details").forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; })));
+  $("#qprint", view).onclick = () => {
+    const shut = [...view.querySelectorAll("details")].map((d) => [d, d.open, d.hidden]);
+    shut.forEach(([d]) => { d.hidden = false; d.open = true; });
+    window.addEventListener("afterprint", () => shut.forEach(([d, open, hidden]) => { d.open = open; d.hidden = hidden; }), { once: true });
+    window.print();
+  };
+  const form = $("#vidform", view);
+  if (form) {
+    const msg = $("#vidmsg", view);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const id = youtubeId(new FormData(form).get("yt"));
+      if (!id) { msg.textContent = "That is not a YouTube link."; return; }
+      msg.textContent = "Saving...";
+      try { await api.saveVideo(key, id); renderQuest(view, n, api); } catch (err) { msg.textContent = "Could not save: " + (err.message || err); }
+    };
+    const rm = $("#vidrm", view);
+    if (rm) rm.onclick = async () => {
+      if (rm.dataset.armed !== "1") { rm.dataset.armed = "1"; rm.textContent = "Remove the video?"; return; }
+      try { await api.removeVideo(key); renderQuest(view, n, api); } catch (err) { msg.textContent = "Could not remove: " + (err.message || err); }
+    };
+  }
+}
+
+// ------------------------------------------------------------------ setup day
+// Open without signing in: a student has to be able to read it before their account exists.
+export function renderSetup(view) {
+  const step = (st, n) => `<section class="panel setupstep"><h2>${n}. ${esc(st.title)}</h2>
+    ${st.both ? md(st.both) : ""}
+    ${st.mac ? `<div class="osrow"><div><h3>Mac</h3>${md(st.mac)}</div><div><h3>Windows</h3>${md(st.win)}</div></div>` : ""}
+    ${st.after ? md(st.after) : ""}
+    <p class="check"><b>You should see:</b> ${inline(st.see)}</p></section>`;
+  let n = 0;
+  view.innerHTML = `<article class="quest">
+    <nav class="questnav noprint"><a href="#home">Home</a><button class="btn ghost small" id="setupprint">Print</button></nav>
+    <section class="hero"><span class="eyebrow">${esc(site.school)} · AP CSA</span><h1>Setup day</h1><p>${inline(SETUP.intro)}</p></section>
+    ${SETUP.parts.map((part) => `<h2 class="setuppart">${esc(part.title)}</h2><p class="small muted">${inline(part.note)}</p>${part.steps.map((st) => step(st, ++n)).join("")}`).join("")}
+    <section class="panel"><h2>If something breaks</h2>${md(SETUP.trouble)}</section>
+    <section class="panel"><h2>Every day after this</h2>${md(SETUP.daily)}</section>
+  </article>`;
+  $("#setupprint", view).onclick = () => window.print();
+}

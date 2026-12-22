@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS Review · Chadwick School</title>
+<meta name="description" content="Spaced review, practice tests, and quests for Chadwick School computer science: AP Computer Science A and Post AP I.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<div class="demo-band" id="demoband" hidden>Demo mode: progress is kept in this browser only. Nothing reaches the class view.</div>
+<main id="view"><p class="muted">Loading...</p></main>
+<!-- app.bundle.js is app.js with every course bundled into one file (npm run build): GitHub Pages limits requests per
+     IP address, and a whole school shares one. Add ?dev to the address to load the unbundled modules instead. -->
+<script type="module">import(new URLSearchParams(location.search).has("dev") ? "./app.js" : "./app.bundle.js");</script>
+</body>
+</html>

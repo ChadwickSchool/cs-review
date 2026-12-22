@@ -1,0 +1,51 @@
+# CS Review · Chadwick School
+
+The review site for Chadwick computer science: https://chadwickschool.github.io/cs-review/
+
+It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`), with its own repository, its own Firebase project, and only the courses Chadwick needs. Nothing links the two at run time, and student records are never shared.
+
+**This repository is public.** Never put a real quiz or test item, a roster, or a key file in it.
+
+## What is on it
+
+| Course | Review questions | Practice tests | Other |
+|---|---|---|---|
+| AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
+| Post AP I: Data Structures and Algorithms | 39, on nine topics | none yet | |
+
+- **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
+- **Setup** (`#setup`) opens without signing in, so students can use it before they have an account.
+- **Quests** has one page for each quest, with a slot for a walkthrough video. A teacher pastes a YouTube link on the page.
+- **Class** (teachers) has the roster, each student's work, time on the site, assessments on the calendar, and official exams.
+- **Questions** (teachers) fixes a question's wording or answer, or hides it, for everyone at once.
+
+## Where to change things
+
+| To change | Edit |
+|---|---|
+| Test dates in the countdown, and when each Unit 4 topic opens | the top of `decks/csa.js` (`DATES`, `OPENS`) |
+| When a Post AP I topic opens | `OPENS` in `decks/dsa.js` |
+| Quest dates | `DAYS` in `tools/make-quests.mjs`, or `date` and `day` in `course/csa-quests/index.js` |
+| The setup steps | `course/setup.js` |
+| The school name and the first password | `site.js` |
+| Sections and course names | `courses.js`, and `deckCourses` in `firestore.rules` |
+| Review questions | `decks/csa-u1` to `decks/csa-u4`, `decks/dsa` |
+
+A teacher can also add a test on the **Class** tab, with no change to any file.
+
+**After any change to a `.js` file, run `npm run build` and commit `app.bundle.js` and `bundle/`** (`git add -A`). The page loads the bundle, not the source files. `firebase-config.js` is the one exception: it is read directly.
+
+## Checking a change
+
+| Command | What it checks |
+|---|---|
+| `node tools/verify-java.mjs decks/csa-u3/review.js` (any question file) | compiles and runs every block of Java and compares it with the answer (needs Java 21) |
+| `node tools/measure-mcq.mjs decks/csa.js` | how often the right answer is the longest or shortest choice |
+| `node tools/e2e.mjs` | the whole site in a browser (needs Playwright; build and serve on port 8765 first) |
+
+## Known limits
+
+- The Unit 4 opening dates are estimates from the 2025-26 pace. Quests 20 and later have no dates.
+- Quest 24 is left out: it cuts up a project this class has not written.
+- The Post AP I block and the dates of its topics are not set. All of its topics are open.
+- Practice tests from the first site have no difficulty labels.
