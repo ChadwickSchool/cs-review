@@ -3,6 +3,7 @@ import { projects, OWNER } from "./course/dsa-projects.js";
 import { md } from "./md.js";
 import { esc } from "./editor.js";
 import { PROJECT_WORK } from "./workspace.js";
+import { reportGuide } from "./course/report-guide.js";
 export { projects };
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 const F = "```";
@@ -11,7 +12,7 @@ const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener
 
 export function renderProjectList(view, api) {
   view.innerHTML = `<section class="hero"><h1>Projects</h1>
-      <p class="muted">The course is built on these projects. Each one uses the data structures from the ones before it. Percolation and Deques and Randomized Queues are written here, in the site's editor. The others are in VS Code for now: do <a href="#setup">Setup, Part 1</a> first.</p></section>
+      <p class="muted">The course is built on these projects. Each one uses the data structures from the ones before it. Projects 6, 7, and 8 are written here, in the site's editor. The others are in VS Code for now: do <a href="#setup">Setup, Part 1</a> first.</p></section>
     <section class="panel"><ol class="questlist">${projects.map((p) => { const s = api.stats("p" + p.n); return `<li><a href="#project-${p.n}"><span class="qdate">${esc(p.day || "Project " + p.n)}</span><span class="qname">${esc(p.title)}<br><span class="small muted">${esc(p.topic)}</span></span><span class="qmeta">${s.seen} of ${s.total} reviewed</span></a></li>`; }).join("")}</ol></section>`;
 }
 
@@ -28,7 +29,7 @@ export function renderProject(view, n, api) {
       <div class="row noprint">${work ? `<a class="btn primary" href="#work-${work.task}">Open the editor</a>` : `<a class="btn primary" href="${esc(copy)}" target="_blank" rel="noopener">Get the project</a>`}<button class="btn" id="preview">Review for this project</button>${api.isTeacher() ? '<button class="btn ghost small" id="pprint">Print</button>' : ""}</div>
       <p class="small">${work ? "The idea for this project is from Robert Sedgewick and Kevin Wayne at Princeton." : p.spec ? `Read the full assignment first: ${link(p.spec, "specification")} and ${link(p.faq, "questions and tips")}. It is by Robert Sedgewick, Kevin Wayne, and others at Princeton. The page here is a guide to it, not a replacement. The specification ends with the library classes you may use.` : `The full assignment is in the project's ${link(repo + "#readme", "README")}.`}</p></section>
     <section class="panel"><h2>What you write</h2>${list("ul", p.files)}<h2>What it uses</h2>${list("ul", p.know)}</section>
-    ${work ? '<section class="panel"><h2>Tests first</h2><p>The project opens after you write tests that catch most of the broken versions. The editor has the full assignment beside your code.</p></section>' : `<section class="panel"><h2>Open it in VS Code</h2>${list("ol", [
+    ${work ? '<section class="panel"><h2>Tests first</h2><p>The project opens after you write tests that catch most of the broken versions. The editor has the full assignment beside your code.</p></section><section class="panel"><h2>The hidden tests</h2><p>Press <b>Submit</b> in the editor when your own tests pass. You get a score and a report, and you can submit as often as you like.</p><details><summary>How to read the report</summary>' + md(reportGuide) + "</details></section>" : `<section class="panel"><h2>Open it in VS Code</h2>${list("ol", [
       p.accept ? "Press **Get the project** and accept the assignment." : "Press **Get the project**. Pick your account as the owner, check that it says **Private**, then press **Create repository**.",
       "In VS Code, open the Command Palette (Mac: Cmd+Shift+P. Windows: Ctrl+Shift+P), type **Git: Clone**, and pick your new repository. Press **Open**, then **Yes, I trust the authors**.",
       "Wait for **Java: Ready** at the bottom of the window.",
