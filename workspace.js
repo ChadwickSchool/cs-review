@@ -21,6 +21,7 @@ import { counts, loopsOf } from "./course/counts-work.js";
 import { faster } from "./course/faster-work.js";
 import { eggs } from "./course/eggs-work.js";
 import { sorts, twosorts, shell, shuffle, atwork, KINDS } from "./course/sorts-work.js";
+import { merge, inversions, orders, fewest } from "./course/merge-work.js";
 import { withFigures, mountFigures } from "./figures.js";
 import { bytes, ITEMS, objectOf } from "./course/bytes-work.js";
 import { reportGuide } from "./course/report-guide.js";
@@ -31,7 +32,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
 // Labs. Those with lab: true (1, 2, 5, and 6) have no tests to write first. The others work like projects. The student writes one program, then answers questions about machines that only the server can run.
-export const LAB_WORK = [mystery, counts, faster, eggs, bytes, sorts, twosorts, shell, shuffle, atwork];
+export const LAB_WORK = [mystery, counts, faster, eggs, bytes, sorts, twosorts, shell, shuffle, atwork, merge, inversions, orders, fewest];
 const projectOf = (task) => [...Object.values(PROJECT_WORK), ...LAB_WORK].find((p) => p.task === task);
 const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])), ...Object.fromEntries(LAB_WORK.map((p) => [p.task, { course: "dsa", title: `Lab ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.

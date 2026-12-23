@@ -15,13 +15,29 @@ export const mystery = {
 | \`long limit()\` | The biggest n it can run. |
 | \`long run(long n)\` | Runs it at size n. Returns the number of steps it took. Past the limit, it throws an \`IllegalArgumentException\`. |
 
+## Why growth matters
+
+A program that takes a second for 1,000 items can take 2 seconds for 2,000, or 4, or 8. For a million items the difference is minutes or years. How the steps **grow** says more than how many there are.
+
+You do not need the code to find out. You need experiments, as in any science: measure, guess a rule, predict, and check.
+
 ## The doubling test
 
-Run a machine at n, then at 2n. Divide the second number of steps by the first. That is the **ratio**. Keep doubling n and watch where the ratio settles.
+Run a machine at n, then at 2n. Divide the second number of steps by the first. That is the **ratio**. Keep doubling n and watch where the ratio settles. Step through it, and try the other kinds of growth:
+
+[[fig doubling]]
 
 - If the steps grow like n to the power b, the ratio settles near 2 to the power b.
 - A lg n in the growth keeps the ratio a little above that. It comes down slowly and never quite gets there.
 - Small sizes can mislead. The last ratio is the best one.
+
+[[ask The ratio settles at 2.83. How do the steps grow? || 2 to the power 1.5 is 2.83, so they grow like n to the power 1.5. That is the same as n√n.]]
+
+## Predicting
+
+Once you know the ratio, you can go past what you can run. Each time n doubles, the steps are multiplied by the ratio again.
+
+[[ask A machine takes 1,000 steps at n = 100, and its ratio is 4. How many at n = 800? || n doubles three times: 200, 400, 800. So 1,000 x 4 x 4 x 4 = 64,000.]]
 
 Lab 1 is based on section 1.4 of *Algorithms*, by Robert Sedgewick and Kevin Wayne. Read pages 172 to 178 and 192 to 195.`,
   part1: `Write three methods in \`Doubling.java\`.

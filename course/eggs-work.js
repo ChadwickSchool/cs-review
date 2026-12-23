@@ -5,6 +5,25 @@ export const eggs = {
   topic: "Worst case, and the best that is possible",
   main: { file: "TwoEggs.java", all: true, args: "many", label: "what to run", choices: ["many", "two"] },
   guide: speedGuide("`drop` is not called too often, for any floor."),
+  teach: `This lab is about two questions. How bad can it get? And how good could any method be?
+
+### The worst case
+
+Try the first two ways here:
+
+[[fig eggs]]
+
+One floor at a time is fine if the answer is floor 2, and terrible if it is floor 16. When you promise a limit, you promise it for the **worst** answer. Halving takes at most lg n drops, rounded up, wherever the floor is.
+
+[[ask One floor at a time, with 1,000 floors. How many drops in the worst case? || 999. If no floor up to 999 breaks the egg, it has to be the top one.]]
+
+### When a mistake costs something
+
+Now try halving with only two eggs. It runs out. A drop from high up can teach you a lot, and it can also cost an egg. With **one** egg left there is no room for mistakes: go up one floor at a time from the highest floor you know is safe.
+
+[[ask You have one egg, and floor 20 is safe. The answer is 30 or lower. How many drops, at most? || 9. Floors 21 to 29, one at a time. If none of them breaks it, the answer is 30.]]
+
+So with two eggs, the first one should leave a short stretch for the second. How short? If the stretches are short, the first egg needs many drops. If they are long, the second one does. The best is somewhere in between.`,
   read: `A tower has floors 1 to n. An egg breaks when you drop it from some floor, and from every floor above that one. Below it, eggs never break, and you can use them again. Find the lowest floor that breaks an egg, with as few drops as you can.
 
 The top floor always breaks an egg, so the answer is from 1 to n.

@@ -8,6 +8,33 @@ export const faster = {
   topic: "3-sum, binary search, faster algorithms",
   main: { file: "HillSearch.java", all: true, args: "threesum", label: "what to run", choices: ["threesum", "hill"] },
   guide: speedGuide("`weigh` and `get` are not called too often."),
+  teach: `Both problems here have a slow answer: try everything. The fast ones use the fact that the numbers are **in order**.
+
+### Binary search
+
+To find a number in a sorted row, look in the middle. One look rules out half of the places.
+
+[[fig binary]]
+
+15 places take at most 4 looks. In general it is about **lg n**, the number of times you can cut n in half. A million places take 20.
+
+[[ask How many looks do 2,000,000 places take, if 1,000,000 take 20? || 21. Twice as many places cost one more look.]]
+
+[[ask What has to be true before you can use binary search? || The part you search has to be in order, going up or going down. If it goes down, too small means go the other way.]]
+
+### Two ends
+
+Here is another way to use the order. Which pairs of these numbers sum to 0?
+
+[[fig pairs]]
+
+Every sum rules out at least one number for good, so n numbers take at most n - 1 sums. Trying every pair takes n(n - 1) / 2.
+
+[[ask Why is it safe to give up on the smallest number when the sum is under 0? || It was added to the largest number left, and that was not enough. Every other number is smaller, so no partner can work.]]
+
+### From pairs to triples
+
+Three loops try every triple, and that grows like n³. For n = 1,000 it is 166 million. Think about what is left to do once the first number is fixed.`,
   read: `Two problems. Each one has a slow answer that is easy to write. Write a faster one. The numbers are inside an object that counts every time you ask it something.
 
 ### ThreeSum

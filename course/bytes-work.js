@@ -35,6 +35,14 @@ export const bytes = {
 - **An array** takes 24 bytes, plus its items. An array of objects or of arrays holds references, 8 bytes each. The things they refer to are extra.
 - **Each** object and each array is rounded up to a multiple of 8. This is **padding**.
 
+Step through a few:
+
+[[fig memory]]
+
+[[ask Why is anything rounded up to a multiple of 8? || The computer reads memory in pieces of 8 bytes. An object that starts at a multiple of 8 can be read faster.]]
+
+[[ask What takes more memory: an int[1000], or 1,000 Integer objects in an array? || The int array is 24 + 4,000 = 4,024 bytes. Each Integer is 16 + 4 = 20, rounded up to 24, and its reference is 8 more. That is 24 + 32,000 = 32,024 bytes, about 8 times as much.]]
+
 These are the numbers in the book. Your own Java can use less, because it can store references in 4 bytes.
 
 For example, \`class Counter { String name; int count; }\` takes 16 + 8 + 4 = 28 bytes, rounded up to 32. The characters of the name are extra.
