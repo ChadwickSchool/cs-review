@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 and 2, and 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 3, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -34,7 +34,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests to write first. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests to write first. Lab 3 does. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -47,6 +47,10 @@ The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests t
 - **The loops.** Eight pieces of code, and each has three versions. A student's id decides which ones they get. The page and the server work that out separately, so after any change to a loop, run `node tools/verify-counts.mjs`.
 - **Part 1, 80 points.** A method for each loop returns exactly how many steps it takes, with no loop. Two tests each, 5 points a test: every n from 1 to 200, and very big n, where a loop is too slow and a `double` is not exact.
 - **Part 2, 20 points.** The order of growth of each loop, 2.5 points each. The page says how many are right and not which.
+
+### Lab 3, Find It Faster (`course/faster-work.js`)
+
+It works like a project: tests first, then the class, then hidden tests with a report. Students count the triples that sum to 0 with at most n² questions, and search an array that rises and then falls with at most 6 lg n + 12 looks. The numbers are inside objects that count each question, so a slow solution cannot hide. Correctness is worth 40 points and speed 50. A right answer that is slow on one of the two earns 75. The report also says if a search reached 2 lg n + 4, for 0 points.
 
 ## Python for AI
 

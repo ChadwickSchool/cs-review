@@ -18,6 +18,7 @@ import { puzzle } from "./course/puzzle-work.js";
 import { kdtree } from "./course/kdtree-work.js";
 import { mystery, GROWTHS, MACHINES } from "./course/mystery-work.js";
 import { counts, loopsOf } from "./course/counts-work.js";
+import { faster } from "./course/faster-work.js";
 import { reportGuide } from "./course/report-guide.js";
 import { lessons, lessonOf, lessonHTML, stepsOf, isDone, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
 import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
@@ -25,8 +26,8 @@ import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
-// Labs: no tests to write first. The student writes one program, then answers questions about machines that only the server can run.
-export const LAB_WORK = [mystery, counts];
+// Labs. Lab 3 works like a project. Labs 1 and 2 (lab: true) have no tests to write first. The student writes one program, then answers questions about machines that only the server can run.
+export const LAB_WORK = [mystery, counts, faster];
 const projectOf = (task) => [...Object.values(PROJECT_WORK), ...LAB_WORK].find((p) => p.task === task);
 const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])), ...Object.fromEntries(LAB_WORK.map((p) => [p.task, { course: "dsa", title: `Lab ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
@@ -140,7 +141,7 @@ export async function renderWork(view, id, ctx) {
       ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(q.yours.body)}` : ""}
       <h2>Hints</h2>${q.start.map((h, k) => `<details${k ? " hidden" : ""}><summary>Hint ${k + 1}</summary><div>${md(h)}</div></details>`).join("")}
       <h2>Challenge · ${esc(q.challenge.title)}</h2><p class="small muted">Extra. Not graded.</p>${md(q.challenge.body)}`;
-    else el.innerHTML = `<p class="small"><a href="#projects">All projects</a> · <a href="#project-${proj.n}">Project page</a></p><h1>Project ${proj.n} · ${esc(proj.title)}</h1>
+    else el.innerHTML = `<p class="small"><a href="#projects">All projects</a>${proj.label ? "" : ` · <a href="#project-${proj.n}">Project page</a>`}</p><h1>${proj.label || `Project ${proj.n}`} · ${esc(proj.title)}</h1>
       <ol class="wk-stages">${proj.gates.map((g) => { const many = proj.gates.length > 1, o = isOpen(g), next = !o && g === proj.gates.find((x) => !isOpen(x)); return `<li class="${o ? "done" : next ? "now" : ""}">${many ? `Tests for ${g.cls}` : "Write tests"}</li><li class="${o ? (work.best >= 100 ? "done" : "now") : ""}">${many ? g.opens.map((f) => f.replace(".java", "")).join(", ") : "Write the project"}</li>`; }).join("")}<li class="${work.best >= 100 ? "done" : ""}">Pass the hidden tests</li></ol>
       ${proj.gates.filter((g, k, l) => isOpen(g) || g === l.find((x) => !isOpen(x))).sort((a, b) => isOpen(b) - isOpen(a) || (isOpen(a) ? proj.gates.indexOf(b) - proj.gates.indexOf(a) : 0)).map((g) => md(isOpen(g) ? g.building : g.testing)).join("<hr>")}<h2>What it promises</h2>${md(proj.read)}`;
     $$("details", el).forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; }));
@@ -367,7 +368,7 @@ export async function renderWork(view, id, ctx) {
       <h3>Your tests on a correct ${esc(r.test.replace(/Test$/, ""))}</h3><ul class="wk-list">${rows || "<li>There are no tests yet.</li>"}</ul>
       ${r.fair ? `<h3>Broken versions, by what is broken</h3><ul class="wk-list two">${r.bugs.map((b) => `<li class="${b.caught ? "ok" : "no"}"><b>${b.caught ? "CAUGHT" : "MISSED"}</b> ${esc(b.area)}</li>`).join("")}</ul>` : ""}`;
     if (r.tests) return `<p><b>${r.ok ? "Every test you wrote passes." : "Some of your tests fail."}</b></p><ul class="wk-list">${rows}</ul>${r.text ? `<h3>Printed</h3><pre>${esc(r.text)}</pre>` : ""}`;
-    if (r.score !== undefined) return `<p class="${r.ok ? "big-ok" : ""}"><b>Hidden tests: ${r.score.toFixed(2)} of 100.</b>${work.best > r.score ? ` Your best is ${work.best.toFixed(2)}.` : ""}</p><details class="wk-guide"><summary>How to read this report</summary>${md(reportGuide)}</details><pre>${linked(r.text)}</pre>`;
+    if (r.score !== undefined) return `<p class="${r.ok ? "big-ok" : ""}"><b>Hidden tests: ${r.score.toFixed(2)} of 100.</b>${work.best > r.score ? ` Your best is ${work.best.toFixed(2)}.` : ""}</p><details class="wk-guide"><summary>How to read this report</summary>${md(proj.guide || reportGuide)}</details><pre>${linked(r.text)}</pre>`;
     return `<pre>${linked(r.text || "It printed nothing.").replace(/^( *)(PASS)/gm, '$1<b class="t-ok">$2</b>').replace(/^( *)(FAIL)/gm, '$1<b class="t-no">$2</b>')}</pre>`;
   }
   let mainArgs = proj?.main.args || "", mainInput = proj?.main.inputs?.[0] || "";
