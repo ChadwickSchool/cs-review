@@ -1,0 +1,8 @@
+#!/bin/sh
+# RANDOM [N]: N random numbers from 0 to 65535. The same as GameShell's, in one program and not five.
+exec awk -v n="${1:-1}" -v f="${GSH_CONFIG:-$(dirname "$0")/../.config}/PRNG_seed" -v PID=$$ 'BEGIN {
+  getline seed < f; close(f)
+  if (seed ~ /^[0-9]+$/) srand(seed); else srand()
+  for (i = 0; i < n; i++) print int(rand() * 65536)
+  printf("%d\n", int(2^30 * rand()) + PID) > f
+}'

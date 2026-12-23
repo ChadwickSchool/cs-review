@@ -13,6 +13,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 18, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
+| GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
 - **Setup** (`#setup`) opens without signing in, so students can use it before they have an account.
@@ -108,6 +109,18 @@ A01 to A28 are typed and run on the site, except A16. A16 (packages with uv) and
 - **Small differences** from Python on a laptop: whole-number arrays are `int32` and not `int64`, ties can sort in another order (Ex 31, and drill 5 of Ex 35 scores 68 and not 67), and version numbers are a little older.
 - Answers to the drills and questions are only in the answer keys. Never put them here.
 
+## GameShell
+
+A middle school course, 45 minutes on Tuesdays and Thursdays. Students learn the command line by playing [GameShell](https://github.com/phyver/GameShell).
+
+- **It runs in the student's browser**, on a small Linux computer (`shell-run.js`, `shell/machine.bin`). There is no server and nothing to install. The first visit downloads about 12 MB. After that the browser keeps it.
+- **Saving.** The game saves to the student's account at each `gsh check`. Leaving in the middle of a mission starts that mission again. A student can go on from any computer. If two tabs are open, the older one cannot write over the newer one.
+- **Work** shows the mission each student is on, the checks that failed on it, and the time playing. If a student pressed **Start over**, a teacher can put the old game back.
+- **Stuck?** On the student's computer, type `gsh skip` and the teacher password. The password is not in this repository.
+- **No pasting** from outside the game. Names can be copied and pasted inside it.
+- **Dates.** Put the first day in `START`, at the top of `course/gameshell/missions.js`, and days with no class in `NO_CLASS`. Until then the page says Class 1, Class 2, and so on. How far a class gets in 45 minutes is a guess until you have taught it. `CLASSES` has the split.
+- `tools/gameshell/README.md` says how the computer is built.
+
 ## Where to change things
 
 | To change | Edit |
@@ -117,6 +130,7 @@ A01 to A28 are typed and run on the site, except A16. A16 (packages with uv) and
 | Project pages: words, dates, Classroom links | `course/dsa-projects.js` (add `date` and `day`, or `accept`) |
 | The account the project repositories are in | `OWNER` in `course/dsa-projects.js` |
 | Quest dates | `DAYS` in `tools/make-quests.mjs`, or `date` and `day` in `course/csa-quests/index.js` |
+| GameShell's missions, hints, classes, and dates | `course/gameshell/missions.js` |
 | The setup steps | `course/setup.js` |
 | The school name and the first password | `site.js` |
 | Sections and course names | `courses.js`, and `deckCourses` in `firestore.rules` |
@@ -134,6 +148,7 @@ A teacher can also add a test on the **Class** tab, with no change to any file.
 | `node tools/measure-mcq.mjs decks/csa.js` | how often the right answer is the longest or shortest choice |
 | `node tools/e2e-python.mjs`, `node tools/e2e-python-pairs.mjs` | types and runs every Python program in a browser. The top of each file says what to serve |
 | `node tools/verify-python.mjs` | compares the site's Python with ordinary Python, on every program, drill, and break |
+| `node tools/e2e-gameshell.mjs` | GameShell in a browser: opening, typing, saving, two tabs, starting over, and the teacher's pages |
 | `node tools/e2e.mjs` | the whole site in a browser (needs Playwright; build and serve on port 8765 first) |
 
 ## Known limits

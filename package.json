@@ -7,12 +7,14 @@
     "verify": "node tools/verify-java.mjs",
     "measure": "node tools/measure-mcq.mjs",
     "e2e": "node tools/e2e.mjs",
+    "e2e:gameshell": "node tools/e2e-gameshell.mjs",
     "build:firebase": "node tools/build-firebase.mjs",
     "first-passwords": "node tools/set-first-passwords.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
     "firebase": "^13.1.0",
-    "firebase-admin": "^13.0.0"
+    "firebase-admin": "^13.0.0",
+    "v86": "0.5.494"
   }
 }

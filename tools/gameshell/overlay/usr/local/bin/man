@@ -1,0 +1,11 @@
+#!/bin/bash
+# The manual pages here are already laid out (tools/gameshell/build.sh), which is much faster in a browser.
+[ $# -gt 0 ] || { echo "What manual page do you want? For example: man ls" >&2; exit 1; }
+for a in "$@"; do case $a in -*|[1-8]) continue;; esac
+  f=/usr/share/man/ready/$a.gz
+  if [ -f "$f" ]; then
+    if [ -t 1 ]; then zcat "$f" | LESS= less -i -Ps"Manual page $a. Space for more, / to search, q to quit"; else zcat "$f" | sed 's/.\x08//g'; fi
+  elif bash -c 'help "$1"' _ "$a" >/dev/null 2>&1; then
+    if [ -t 1 ]; then bash -c 'help -m "$1"' _ "$a" | LESS= less -i -Ps"Manual page $a. Space for more, / to search, q to quit"; else bash -c 'help -m "$1"' _ "$a"; fi
+  else echo "No manual entry for $a" >&2; r=16; fi
+done; exit ${r:-0}

@@ -1,0 +1,10 @@
+#!/bin/sh
+# random_string [N [ALPHABET]]
+# The same as GameShell's, in one program and not eight: some missions call it hundreds of times.
+exec awk -v n="${1:-32}" -v alpha="${2:-ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz}" -v f="${GSH_CONFIG:-$(dirname "$0")/../.config}/PRNG_seed" -v PID=$$ 'BEGIN {
+  getline seed < f; close(f)
+  if (seed ~ /^[0-9]+$/) srand(seed); else srand()
+  l = length(alpha); for (i = 0; i < n; i++) s = s substr(alpha, 1 + int(rand() * l), 1)
+  print s
+  printf("%d\n", int(2^30 * rand()) + PID) > f
+}'

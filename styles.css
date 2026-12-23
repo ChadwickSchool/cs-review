@@ -697,3 +697,16 @@ ol.variants [data-rec] { display: block; margin-top: 6px; }
 .fig .floor text { font-size: 10px; } .fig .floor.safe rect { fill: var(--good); } .fig .floor.over rect { fill: var(--bad); } .fig .floor.found rect { fill: var(--accent); } .fig .byte.over { fill: #6c7f99; } .fig .byte.ref { fill: #2f5fb3; } .fig .byte.data { fill: var(--good); } .fig .byte.pad { fill: none; stroke: var(--muted); stroke-dasharray: 3 2; } .fig .byte.new { stroke: var(--accent); stroke-width: 2; }
 .fig .cell.out rect { fill: var(--good-soft); stroke: var(--good); } .fig .card rect { stroke: var(--fg); } .fig .card.s1 rect { fill: var(--good-soft); } .fig .card.s2 rect { fill: var(--accent-soft); } .fig .card.on rect { stroke-width: 3; } .fig .card .mark { font-size: 10px; font-weight: 500; }
 .fig line { stroke: #93a1b5; stroke-width: 1.5; } .fig line.on { stroke: var(--accent); stroke-width: 3.5; } .fig .node rect { fill: var(--surface); stroke: var(--muted); } .fig .node text { font-size: 11px; } .fig .node.end rect { fill: var(--good-soft); } .fig .node.on rect { stroke: var(--accent); stroke-width: 2.5; }
+/* ---- GameShell (shell-ui.js) */
+.gs { grid-template-columns: minmax(250px, 27%) 1fr; }
+.gs-game { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: #0d1218; }
+.gs-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: .9rem; } .gs-bar #gssaved { margin-right: auto; color: var(--muted); } .gs-bar #gssaved.t-no { color: var(--bad); font-weight: 600; }
+.gs-keys { display: none; gap: 6px; } @media (pointer: coarse) { .gs-keys { display: flex; } }
+.gs-term { padding: 6px 0 6px 12px; overflow: hidden; min-height: 0; } .gs-term .xterm-viewport { background: none !important; }
+.gs-load { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 24px; text-align: center; background: #0d1218; color: #e6ebf2; } .gs-load[hidden] { display: none; } .gs-load > div { width: min(420px, 100%); } .gs-load .row { justify-content: center; }
+.gs-meter { height: 10px; margin: 12px 0; border-radius: 99px; background: var(--line); overflow: hidden; } .gs-meter i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.gs-eyes { position: absolute; top: 60px; right: 40px; width: 190px; z-index: 3; padding: 10px; border-radius: var(--r); background: #cfd6e0; box-shadow: 0 8px 30px rgb(0 0 0 / 45%); } .gs-eyes[hidden] { display: none; }
+.gs-new { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: .94rem; align-items: baseline; } .gs-new dd { margin: 0; color: var(--muted); } .gs-new code, .gs-list code { white-space: nowrap; }
+.gs-list li > div { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); } .gs-list li.next > div { border: 2px solid var(--accent); } .gs-list .qmeta { max-width: 300px; text-align: right; line-height: 1.9; }
+@media (max-width: 860px) { .gs { grid-template-columns: 1fr; } .gs-game { height: 88dvh; order: -1; } }
+@media (max-width: 620px) { .gs-list li > div { grid-template-columns: 26px 1fr; } .gs-list .qmeta { grid-column: 2; text-align: left; } }

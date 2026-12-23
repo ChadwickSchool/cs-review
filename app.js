@@ -12,6 +12,8 @@ import { examModule } from "./exams.js";
 import { renderQuestList, renderQuest, renderSetup } from "./quests-ui.js";
 // The Assignments tab (Python for AI): one page for each class meeting, written and run in the browser.
 import { renderLessonList, renderLesson } from "./lessons-ui.js";
+// GameShell (middle school): the command line as a game, on a Linux computer that runs in the page.
+import { renderMissions, renderPlay, leaveGame, renderShellWork, renderShellWorkOf } from "./shell-ui.js";
 
 // ------------------------------------------------------------------------------------------ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -284,9 +286,9 @@ function coursePickers(mine) {
 }
 function renderBar() {
   const r = location.hash.slice(1) || "home";
-  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ...(course.lessons ? [["lessons", "Assignments"]] : []), ...(hasReview() ? [["review", "Review"], ["misses", "My misses"]] : []), ...(deck.mock ? [["mock", deck.mock.name]] : [])];
+  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ...(course.lessons ? [["lessons", "Assignments"]] : []), ...(course.shell ? [["missions", "Missions"], ["play", "Play"]] : []), ...(hasReview() ? [["review", "Review"], ["misses", "My misses"]] : []), ...(deck.mock ? [["mock", deck.mock.name]] : [])];
   if (isTeacher()) links.push(["teacher", "Class"]);
-  if (isTeacher() && (course.quests || course.projects || course.lessons)) links.push(["work-list", "Work"]);
+  if (isTeacher() && (course.quests || course.projects || course.lessons || course.shell)) links.push(["work-list", "Work"]);
   if (canEdit() && hasReview()) links.push(["questions", "Questions"]);
   const mine = user && onRosterOrTeacher() ? myCourses() : [];
   $("#bar").innerHTML = `<div class="bar-in">
@@ -462,6 +464,11 @@ function renderHome() {
   </section>
   <div id="exambanner">${exams.homeHTML()}</div>
   <section class="choices-home">
+    ${course.shell ? `<div class="panel mode">
+      <span class="eyebrow">Missions</span>
+      <p class="small muted">Learn the command line by exploring a castle. There are 44 missions, and the game keeps your place.</p>
+      <div class="row"><a class="btn primary big" href="#play">Play</a><a class="btn ghost" href="#missions">See the missions</a></div>
+    </div>` : ""}
     ${course.lessons ? `<div class="panel mode">
       <span class="eyebrow">Assignments</span>
       <p class="small muted">Learn Python by typing and running it here, one assignment for each class. Then move to VS Code with a dataset of your own.</p>
@@ -1822,6 +1829,7 @@ function routeNow() {
   // Students cannot copy out of, or print, the pages they work from.
   shield(!!me && !isTeacher() && /^#(quest|project|work|lesson-(?!1$|16$|29$))/.test(location.hash), toast);
   if (!location.hash.startsWith("#work-") || location.hash.startsWith("#work-list") || location.hash.startsWith("#work-of-")) leaveWork();
+  if (location.hash !== "#play") leaveGame();
   // Setup is open to everyone, before sign-in and before a student is on a roster.
   if (location.hash === "#setup" && (!user || !onRosterOrTeacher())) return renderSetup(view);
   if (!user) return renderSignIn();
@@ -1834,8 +1842,8 @@ function routeNow() {
   if (r.startsWith("exam-")) return exams.renderExam(decodeURIComponent(r.slice(5)));
   if (r.startsWith("exammon-") && isTeacher()) return exams.renderMonitor(decodeURIComponent(r.slice(8)));
   if (r === "account") return renderAccount();
-  if (r === "work-list" && isTeacher()) return renderWorkList(view, workApi);
-  if (r.startsWith("work-of-") && isTeacher()) return renderWorkOf(view, decodeURIComponent(r.slice(8)), workApi);
+  if (r === "work-list" && isTeacher()) return course.shell ? renderShellWork(view, workApi) : renderWorkList(view, workApi);
+  if (r.startsWith("work-of-") && isTeacher()) return (course.shell ? renderShellWorkOf : renderWorkOf)(view, decodeURIComponent(r.slice(8)), workApi);
   if (r.startsWith("work-") && !r.startsWith("work-of-") && r !== "work-list") {
     const need = /^work-q\d+$/.test(r) ? "quests" : /^work-a\d\dt?$/.test(r) ? "lessons" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
     if (!c) { location.hash = "home"; return; }
@@ -1864,6 +1872,12 @@ function routeNow() {
     if (!withQuests) { location.hash = "home"; return; }
     setCourse(withQuests.id); renderBar();
     if (deck.lazy) return route();
+  }
+  if (r === "missions" || r === "play") {
+    if (!course.shell) { const other = myCourses().find((c) => c.shell); if (!other) { location.hash = "home"; return; } setCourse(other.id); renderBar(); if (deck.lazy) return route(); }
+    if (r === "missions") return renderMissions(view, workApi);
+    document.documentElement.style.setProperty("--wk-top", $("#bar").offsetHeight + ($("#demoband").hidden ? 0 : $("#demoband").offsetHeight) + "px");
+    return renderPlay(view, workApi);
   }
   if (r === "lessons" || r.startsWith("lesson-")) {
     if (!course.lessons) { const other = myCourses().find((c) => c.lessons); if (!other) { location.hash = "home"; return; } setCourse(other.id); renderBar(); if (deck.lazy) return route(); }

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Leaving the game (exit, or Control-d) comes back here.
+. /usr/local/lib/site/env
+cd "$GAME"
+# A new session on the terminal does not know its size until the window changes.
+[ -s /run/size ] && read -r c r </run/size && [ -n "$r" ] && stty cols "$c" rows "$r"
+while :; do
+  bash start.sh -C
+  stty sane; tput cnorm
+  printf '\n  You left the game. It is saved. Press Enter to go back in. '
+  read -r _; clear
+done

@@ -1,0 +1,33 @@
+#!/bin/bash
+# Listens to the page on the second serial line.
+#   make                 make the world of a new game (once, when the picture of the machine is taken)
+#   open                 start the game, up to the welcome (the same)
+#   new <seconds> <seed>      a student's first time: set the clock and the seed. The welcome is already on the screen
+#   time <seconds>            set the clock again, after the tab was asleep
+#   saved <seconds> <seed> <columns> <rows>   put a saved game back, and start it
+. /usr/local/lib/site/env
+as_player() { setpriv --reuid 1000 --regid 1000 --clear-groups "$@"; }
+echo READY
+clock() { date -s "@$1" >/dev/null; echo "$1 $2" >/dev/urandom; echo "$2" > "$GAME/.config/PRNG_seed"; chown player:player "$GAME/.config/PRNG_seed"; }
+# A program started with & ignores Control-c, and so does everything it starts. env undoes that for the game.
+open_game() { as_player setsid -c env --default-signal /usr/local/lib/site/play </dev/hvc0 >/dev/hvc0 2>&1 & }
+while read -r what a b cols rows; do
+  case $what in
+    make)
+      cd "$GAME" && as_player bash start.sh -R -q -c 'gsh exit' </dev/null >/run/first.log 2>&1
+      # The world is made. Forget that anyone has been here, so the first student sees the welcome.
+      sed -i '/^#/!d' .config/missions.log; rm -f .config/prev_cksum .config/history World/.bashrc
+      echo MADE ;;
+    open) open_game ;;
+    new) clock "$a" "$b"; echo STARTED ;;
+    time) date -s "@$a" >/dev/null ;;
+    saved)
+      pkill -KILL -u 1000; sleep 0.2; cd "$GAME"
+      chmod -R u+rwX $KEEP; rm -rf $KEEP
+      if ! tar -xpzf /run/site/in.tgz; then echo BROKEN; continue; fi
+      chmod u+rwx $KEEP   # the game hides these from ls while it is played, and has to read them to start
+      clock "$a" "$b"; stty -F /dev/hvc0 sane; printf '\033c' >/dev/hvc0
+      echo "$cols $rows" > /run/size; echo STARTED; open_game ;;
+    run) [ -e /etc/testing ] && bash -c "$a $b $cols $rows"; echo RAN ;;   # only in a machine built for testing
+  esac
+done

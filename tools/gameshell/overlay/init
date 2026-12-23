@@ -1,0 +1,16 @@
+#!/bin/bash
+# The first program in the little Linux computer. It gets the machine ready, then waits for the page (agent, below) to start a game.
+export PATH=/usr/local/bin:/usr/bin:/usr/sbin LANG=C.UTF-8
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm; mount -t devpts pts /dev/pts; mount -t tmpfs -o mode=1777 shm /dev/shm
+ln -sfn /proc/self/fd /dev/fd; ln -sfn /proc/self/fd/0 /dev/stdin; ln -sfn /proc/self/fd/1 /dev/stdout; ln -sfn /proc/self/fd/2 /dev/stderr
+mkdir -p /run/site; chmod 1777 /tmp
+hostname castle
+chown player:tty /dev/hvc0; chmod 620 /dev/hvc0   # the terminal belongs to whoever is using it. less will not open it otherwise
+# What the computer and the page pass to each other: a saved game going in, a saved game coming out.
+mount -t 9p -o trans=virtio,version=9p2000.L,cache=none host9p /run/site
+stty -F /dev/ttyS1 raw -echo
+mkfifo /run/save.req /run/save.done; chmod 666 /run/save.req /run/save.done
+/usr/local/lib/site/saver &
+/usr/local/lib/site/agent </dev/ttyS1 >/dev/ttyS1 2>/dev/ttyS0 &
+while :; do wait -n; sleep 1; done

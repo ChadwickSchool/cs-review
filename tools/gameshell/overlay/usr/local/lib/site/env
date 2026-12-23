@@ -1,0 +1,4 @@
+export HOME=/home/player USER=player LOGNAME=player SHELL=/bin/bash TERM=xterm-256color LANG=C.UTF-8 DISPLAY=:0
+export PATH=/usr/local/bin:/usr/bin
+GAME=/home/player/gameshell
+KEEP="World .config .bin .sbin .tmp"   # everything GameShell changes while it is played

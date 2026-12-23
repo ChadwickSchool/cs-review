@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# On the site, a save goes to the student's account and not to a file.
+echo save >/run/save.req && read -r _ </run/save.done
+echo "[ your progress was saved ]"

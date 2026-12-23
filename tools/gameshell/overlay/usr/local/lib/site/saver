@@ -1,0 +1,13 @@
+#!/bin/bash
+# Saves when the game asks: at the end of each gsh check, between missions, when GameShell says a game can be saved.
+. /usr/local/lib/site/env
+cd "$GAME" || exit 1
+while :; do
+  read -r _ </run/save.req
+  if tar -czf /run/site/out.tmp $KEEP; then
+    grep -v '^#' .config/missions.log | cut -d' ' -f1-3 > /run/site/log.txt
+    mv /run/site/out.tmp /run/site/out.tgz
+    printf '\033]777;saved\007' >/dev/hvc0
+  fi
+  echo ok >/run/save.done
+done
