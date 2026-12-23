@@ -684,4 +684,4 @@ ol.variants { list-style: none; padding: 0; margin: 0 0 12px; counter-reset: v; 
 ol.variants [data-rec] { display: block; margin-top: 6px; }
 
 /* Labs: one line for each machine. */
-.labs { display: grid; gap: 8px; margin: 14px 0; } .lab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); } .lab > b { width: 1.2em; } .lab input { flex: 1 1 150px; min-width: 0; } .lab span { flex: 1; min-width: 0; } .lab.done { border-color: var(--good); }
+.labs { display: grid; gap: 8px; margin: 14px 0; } .lab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r); } .lab > b { width: 1.2em; } .lab input { flex: 1 1 150px; min-width: 0; } .lab span { flex: 1; min-width: 0; } .lab.done { border-color: var(--good); } .labs.two { grid-template-columns: 1fr 1fr; } .wk-read h3 { font-size: 1rem; margin: 14px 0 6px; }

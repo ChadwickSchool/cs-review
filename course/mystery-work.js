@@ -5,6 +5,7 @@ export const MACHINES = ["A", "B", "C", "D", "E"];
 export const mystery = {
   task: "mystery", n: 1, lab: true, title: "Mystery Machines", gates: [],
   topic: "Doubling tests, growth rates, predictions",
+  score: (lab) => labScore(lab),
   main: { file: "Doubling.java", args: "A", label: "Machine", choices: MACHINES },
   read: `You have five machines, **A** to **E**. You can run a machine. You cannot read its code. Find out how each one grows, then predict what it does at a size it cannot run. Everyone has different machines.
 
@@ -68,4 +69,4 @@ public class Doubling {
   },
 };
 /** 40 points for the program, 12 for each machine. */
-export const labScore = (lab) => Math.round(((lab?.got || 0) / 16) * 400) / 10 + 12 * Object.keys(lab?.done || {}).length;
+const labScore = (lab) => Math.round(((lab?.got || 0) / 16) * 400) / 10 + 12 * Object.keys(lab?.done || {}).length;

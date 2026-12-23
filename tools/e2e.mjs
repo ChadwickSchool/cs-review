@@ -55,7 +55,7 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
   await p.click("[data-form=u3a]"); await p.waitForSelector("textarea, input[type=radio], .choice, button"); await p.screenshot({ path: `${out}/08-test.png` });
   await p.reload(); await p.waitForSelector("#coursepick"); await p.selectOption("#coursepick", "dsa"); await p.waitForFunction(() => document.querySelector("#view").textContent.includes("Data Structures and Algorithms"));
   ok(!(await p.$("nav a[href='#mock']")) && !(await p.$("nav a[href='#quests']")), "Post AP I has no quests or tests");
-  await go(p, "projects", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === 13, "twelve projects and a lab");
+  await go(p, "projects", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === 14, "twelve projects and two labs");
   await p.screenshot({ path: `${out}/12-projects.png`, fullPage: true });
   for (let k = 4; k <= 15; k++) { await go(p, "project-" + k, `h1:has-text('Project ${k} ')`); ok(!/undefined|NaN/.test((await p.textContent("h1")) + (await p.textContent(".hints"))), "project " + k); ok(await p.$$eval("a.primary[href^='https://github.com/new?template_owner=']", (x) => x.length) === (k >= 6 && k <= 10 ? 0 : 1), "copy link " + k); }
   await go(p, "project-6", "h1:has-text('Percolation')"); await p.screenshot({ path: `${out}/13-project.png`, fullPage: true });
