@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 14, and 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 18, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -34,7 +34,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-Labs 1 to 5, on the analysis of algorithms, come after Project 5 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+Labs 1 to 5, on the analysis of algorithms, come after Project 5 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -83,6 +83,17 @@ Every lab teaches its topic before the work. `figures.js` has figures that go on
 | 12, Counting Inversions | Count inversions in n lg n time, and how far apart two rankings are. | 40 correct, 50 time |
 | 13, Orders and Stability | Four comparators, then a stable sort that takes any comparator. The idea behind `slopeOrder` in Project 8. | 70 correct, 20 counts |
 | 14, The Fewest Compares | Sort 3, 4, and 5 items with at most 3, 5, and 7 compares. | 40 correct, 50 counts |
+
+### Labs 15 to 18, quicksort (`course/quick-work.js`)
+
+All four have tests first, and are worth 40 for correct and 50 for counts. The limits leave room for luck: a correct class goes over about once in a million runs, and the grader measures again when it is a little over.
+
+| Lab | What students do | Limit |
+|---|---|---|
+| 15, Quicksort | `partition` and `sort`, in place, for any row. | n + 1 and 2n lg n compares |
+| 16, Selection | The kth item, and the first m in order, without sorting the rest. | 10n compares |
+| 17, Equal Items | Quicksort in three parts. The page also says which sort to use when. | n - 1, and 2n(lg d + 1) for d different values |
+| 18, Lids and Jars | Match lids and jars when two lids cannot be compared. | 4n lg n tries |
 
 ## Python for AI
 
