@@ -12,7 +12,8 @@ export const LOOPS = [
   [two("for (long i = 1; i <= n; i *= 2)", "for (long j = 0; j < i; j++)"), two("for (long i = 2; i <= n; i *= 2)", "for (long j = 0; j < i; j++)"), two("for (long i = 1; i <= n; i *= 2)", "for (long j = 0; j < 2 * i; j++)")],
   [three(I, "for (long j = i + 1; j < n; j++)", "for (long k = j + 1; k < n; k++)"), three(I, "for (long j = i; j < n; j++)", "for (long k = j; k < n; k++)"), three(I, "for (long j = 0; j <= i; j++)", "for (long k = 0; k < j; k++)")],
 ];
-export function version(set, loop) { let h = 0x811c9dc5; const s = `${set}/${loop}`; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return ((h ^ (h >>> 15)) >>> 0) % 3; }
+export function hash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h ^ (h >>> 15)) >>> 0; }
+export const version = (set, loop) => hash(`${set}/${loop}`) % 3;
 export const loopsOf = (set) => LOOPS.map((v, k) => v[version(set, k + 1)]);
 
 export const counts = {

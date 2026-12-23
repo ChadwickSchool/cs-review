@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 4, and 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 5, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -34,7 +34,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests to write first. Labs 3 and 4 do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+The labs come after Project 5 and before Project 6. Labs 3 and 4 have tests to write first. The others do not. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -55,6 +55,11 @@ It works like a project: tests first, then the class, then hidden tests with a r
 ### Lab 4, The Egg Drop (`course/eggs-work.js`)
 
 Tests first, like Lab 3, with the same weights. Students find the lowest floor that breaks an egg, first with plenty of eggs (at most 2 lg n + 2 drops), then with two (at most 3√n). The limits are for the worst floor. The report shows the fewest drops that any method can promise, and has two challenges for 0 points.
+
+### Lab 5, Count the Bytes (`course/bytes-work.js`)
+
+- **Part 1, 8 points an object.** Students work out the bytes for six objects, by the book's costs. Each has four versions. A wrong answer shows how to count it and gives another version, so after four misses the first one comes back. The answers are only on the server. After a change to an object, run `labs/bytes/verify.mjs` in `algs-grader`.
+- **Part 2, 52 points.** Students are given a class that works and wastes memory, and have to get it under 8n + 200 bytes. The points are the share of size tests passed times the share of behavior tests passed, so the class they start with earns 0, and so does a small one that does not work.
 
 ## Python for AI
 
