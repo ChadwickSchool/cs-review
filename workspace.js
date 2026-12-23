@@ -179,7 +179,7 @@ export async function renderWork(view, id, ctx) {
     running = true; bar(); const out = $("#wkout"); if (!typed.length) { out.innerHTML = `<p class="muted">Running...</p>`; flush(); }
     const files = les.isTest ? { "python_test.py": text("python_test.py") } : Object.fromEntries([...new Set([...Object.keys(work.files).filter((f) => f !== "python_test.py"), ...names()])].map((f) => [f, text(f)]));
     let shownAt = Date.now(); const see = (t) => { if (Date.now() - shownAt < 250) return; shownAt = Date.now(); out.innerHTML = `<pre>${esc(t.slice(-20000))}</pre>`; out.scrollTop = out.scrollHeight; };
-    const r = await runPython({ command: line, files, typed }, { see, note: (p) => { out.innerHTML = `<p class="muted">Loading ${esc({ numpy: "NumPy", matplotlib: "Matplotlib", pytest: "pytest" }[p] || p)}. The first time takes a few seconds...</p>`; } });
+    const r = await runPython({ command: line, files, typed }, { see, note: (p) => { out.innerHTML = p === null ? `<p class="muted">Running...</p>` : `<p class="muted">Loading ${esc({ numpy: "NumPy", matplotlib: "Matplotlib", pytest: "pytest" }[p] || p)}. The first time can take half a minute...</p>`; } });
     running = false; if (live !== me) return; bar();
     if (r.status === "input") {
       out.innerHTML = `<pre>${esc(r.text)}<input class="stdin" aria-label="Type what the program asked for, then press Enter" autocomplete="off" spellcheck="false"></pre><p class="small muted">The program is waiting. Type, then press Enter.</p>`; out.classList.remove("bad");

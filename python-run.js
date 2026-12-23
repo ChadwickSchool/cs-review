@@ -1,14 +1,14 @@
 // The page's side of the student's Python (py-worker.js). One worker for the whole visit, started when a lesson opens.
 import { CDN } from "./py-core.js";
-let w = null, ready = null, base = CDN, wanted = {}, n = 0, job = null;
+let w = null, ready = null, up = false, base = CDN, wanted = {}, n = 0, job = null;
 
 function start() {
-  if (ready) return ready;
+  if (ready) return ready; up = false;
   const mine = w = new Worker(new URL("py-worker.js", document.baseURI), { type: "module" });
   ready = new Promise((ok, no) => {
     mine.onerror = (e) => { e.preventDefault?.(); fail("Python did not load. Check the connection, then reload the page."); no(new Error("worker")); };
     mine.onmessage = ({ data: m }) => {
-      if (m.type === "ready") return ok();
+      if (m.type === "ready") { up = true; return ok(); }
       if (m.type === "failed" && !m.id) { fail(""); return no(new Error(m.message)); }
       if (!job || m.id !== job.id) return;
       if (m.type === "out") { job.text += m.text; job.see(job.text); }
@@ -33,7 +33,7 @@ export async function prepare(names, from) {
 export function addFiles(files) { wanted = { ...wanted, ...files }; if (ready) ready.then(() => w.postMessage({ type: "files", files })).catch(() => {}); }
 /** Runs one command. see(text) gets everything printed so far. */
 export async function runPython({ command, files, typed = [] }, { see = () => {}, note = () => {} } = {}) {
-  try { if (!ready) note("Python"); await start(); } catch (e) { console.error(e); return { status: "broken", text: "" }; }
+  try { if (!up || !ready) { note("Python"); await start(); note(null); } } catch (e) { console.error(e); return { status: "broken", text: "" }; }
   return new Promise((done) => { job = { id: ++n, text: "", see, note, done }; w.postMessage({ type: "run", id: n, command, files, typed }); });
 }
 /** Stops the program. Python starts again behind the page. */

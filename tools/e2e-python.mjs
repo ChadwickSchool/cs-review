@@ -28,6 +28,8 @@ ok(/Open the assignments/.test(await p.textContent("main")) && !(await p.$("nav 
 await go("lessons", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === 29, "29 assignments"); await shot("p02-list", { fullPage: true });
 for (const l of lessons) { await go("lesson-" + l.n, `h1:has-text('A${String(l.n).padStart(2, "0")} ')`); const t = await p.textContent("main"); ok(!/undefined|NaN|\[object/.test(t), "page " + l.n); ok(!!(await p.$("a[href^='#work-a']")) === !!l.exercises, "editor link " + l.n); if ([1, 5, 16, 17, 29].includes(l.n)) await shot("p03-lesson" + l.n, { fullPage: true }); }
 ok(/not open yet/.test(await (await go("lesson-17", "#ltest h2"), p.textContent("#ltest"))), "the Python Test is shut");
+// A run before Python is ready says so
+await go("work-a02", ta); await p.reload(); await p.waitForSelector(".wk-cmd button"); await p.click(".wk-cmd button"); ok(/^Loading Python/.test((await outText()).trim()), "says that Python is loading: " + await outText()); await idle(); ok(!/Loading|Running/.test(await outText()), "then runs");
 // Every program in the course
 for (const l of lessons.filter((x) => x.exercises)) {
   await go("work-a" + String(l.n).padStart(2, "0"), ta);
