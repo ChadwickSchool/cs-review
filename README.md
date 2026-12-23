@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 5, and 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 10, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -34,7 +34,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-The labs come after Project 5 and before Project 6. Labs 3 and 4 have tests to write first. The others do not. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+Labs 1 to 5, on the analysis of algorithms, come after Project 5 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7 and before Project 8. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -60,6 +60,18 @@ Tests first, like Lab 3, with the same weights. Students find the lowest floor t
 
 - **Part 1, 8 points an object.** Students work out the bytes for six objects, by the book's costs. Each has four versions. A wrong answer shows how to count it and gives another version, so after four misses the first one comes back. The answers are only on the server. After a change to an object, run `labs/bytes/verify.mjs` in `algs-grader`.
 - **Part 2, 52 points.** Students are given a class that works and wastes memory, and have to get it under 8n + 200 bytes. The points are the share of size tests passed times the share of behavior tests passed, so the class they start with earns 0, and so does a small one that does not work.
+
+### Labs 6 to 10, elementary sorts (`course/sorts-work.js`)
+
+These pages teach the topic before the work. `figures.js` has figures that go one step at a time: the four sorts, a fair shuffle, the three-color sort, turning, and the convex hull. In a page's words, a line `[[fig selection]]` puts one in, and `[[ask Question || Answer]]` makes a question with its answer folded away. The figures work with no server. In Labs 7 to 10 the teaching folds up once a class is open.
+
+| Lab | What students do | Points |
+|---|---|---|
+| 6, Mystery Sorts | Name five hidden sorts, and predict their compares for 1,000,000 numbers in order. Bubble and insertion sort only differ on some rows. | 40 for the program, 12 a sort |
+| 7, Two Sorts | Selection and insertion sort, with exact limits on compares and swaps. | 40 correct, 50 counts |
+| 8, Shellsort | Shellsort, then a row that makes the steps 1, 2, 4, 8 slow. | 40 correct, 50 counts |
+| 9, A Fair Shuffle | Tests that catch unfair shuffles, then a fair one. | 70 fair, 20 time |
+| 10, Sorting at Work | Three colors in one pass, then the convex hull. | 40 correct, 50 counts and time |
 
 ## Python for AI
 
