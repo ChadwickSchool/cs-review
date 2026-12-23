@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 3, and 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 4, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -34,7 +34,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests to write first. Lab 3 does. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests to write first. Labs 3 and 4 do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -51,6 +51,10 @@ The labs come after Project 5 and before Project 6. Labs 1 and 2 have no tests t
 ### Lab 3, Find It Faster (`course/faster-work.js`)
 
 It works like a project: tests first, then the class, then hidden tests with a report. Students count the triples that sum to 0 with at most n² questions, and search an array that rises and then falls with at most 6 lg n + 12 looks. The numbers are inside objects that count each question, so a slow solution cannot hide. Correctness is worth 40 points and speed 50. A right answer that is slow on one of the two earns 75. The report also says if a search reached 2 lg n + 4, for 0 points.
+
+### Lab 4, The Egg Drop (`course/eggs-work.js`)
+
+Tests first, like Lab 3, with the same weights. Students find the lowest floor that breaks an egg, first with plenty of eggs (at most 2 lg n + 2 drops), then with two (at most 3√n). The limits are for the worst floor. The report shows the fewest drops that any method can promise, and has two challenges for 0 points.
 
 ## Python for AI
 

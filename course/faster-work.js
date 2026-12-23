@@ -1,12 +1,13 @@
 // Lab 3, Find It Faster: what the student reads beside the code, and the files they start with. It works like a project: tests first, then hidden tests.
 import { reportGuide } from "./report-guide.js";
+/** The report guide for a lab with no memory tests, where speed counts for more. */
+export const speedGuide = (timing) => reportGuide.replace("| Correctness | 60 |", "| Correctness | 40 |").replace(/\| Memory \| 10 \|.*\n/, "").replace("| Timing | 20 | The program is fast enough, or makes few enough calls. |", `| Timing | 50 | ${timing} |`)
+  .replace("If 34 of 41 correctness tests pass, that part is worth 34/41 of 60.", "If 12 of 16 correctness tests pass, that part is worth 12/16 of 40.").replace("**A line of memory or timing**", "**A line of timing**").replace(/\*\*`Estimated memory`\*\*.*\n\n/, "");
 export const faster = {
   task: "faster", n: 3, label: "Lab 3", title: "Find It Faster",
   topic: "3-sum, binary search, faster algorithms",
   main: { file: "HillSearch.java", all: true, args: "threesum", label: "what to run", choices: ["threesum", "hill"] },
-  // No memory tests here, and speed counts for more.
-  guide: reportGuide.replace("| Correctness | 60 |", "| Correctness | 40 |").replace(/\| Memory \| 10 \|.*\n/, "").replace("| Timing | 20 | The program is fast enough, or makes few enough calls. |", "| Timing | 50 | `weigh` and `get` are not called too often. |")
-    .replace("If 34 of 41 correctness tests pass, that part is worth 34/41 of 60.", "If 15 of 20 correctness tests pass, that part is worth 15/20 of 40.").replace("**A line of memory or timing**", "**A line of timing**").replace(/\*\*`Estimated memory`\*\*.*\n\n/, ""),
+  guide: speedGuide("`weigh` and `get` are not called too often."),
   read: `Two problems. Each one has a slow answer that is easy to write. Write a faster one. The numbers are inside an object that counts every time you ask it something.
 
 ### ThreeSum

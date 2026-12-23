@@ -19,6 +19,7 @@ import { kdtree } from "./course/kdtree-work.js";
 import { mystery, GROWTHS, MACHINES } from "./course/mystery-work.js";
 import { counts, loopsOf } from "./course/counts-work.js";
 import { faster } from "./course/faster-work.js";
+import { eggs } from "./course/eggs-work.js";
 import { reportGuide } from "./course/report-guide.js";
 import { lessons, lessonOf, lessonHTML, stepsOf, isDone, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
 import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
@@ -26,8 +27,8 @@ import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
-// Labs. Lab 3 works like a project. Labs 1 and 2 (lab: true) have no tests to write first. The student writes one program, then answers questions about machines that only the server can run.
-export const LAB_WORK = [mystery, counts, faster];
+// Labs. Labs 3 and 4 work like projects. Labs 1 and 2 (lab: true) have no tests to write first. The student writes one program, then answers questions about machines that only the server can run.
+export const LAB_WORK = [mystery, counts, faster, eggs];
 const projectOf = (task) => [...Object.values(PROJECT_WORK), ...LAB_WORK].find((p) => p.task === task);
 const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])), ...Object.fromEntries(LAB_WORK.map((p) => [p.task, { course: "dsa", title: `Lab ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
