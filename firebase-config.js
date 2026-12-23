@@ -3,7 +3,15 @@
 // These values are not secrets: every Firebase web app ships them to the browser. firestore.rules is what protects the data.
 // Use a Firebase project made for Chadwick. Do not paste the Sierra Canyon project's values: the two schools' student
 // records must stay apart.
-export const firebaseConfig = null;
+// Your web app's Firebase configuration
+export const firebaseConfig = {
+  apiKey: "AIzaSyDBjNXd-L9kEgv0ytxsMEjtwPtvY23oe0g",
+  authDomain: "chadwick-cs-review.firebaseapp.com",
+  projectId: "chadwick-cs-review",
+  storageBucket: "chadwick-cs-review.firebasestorage.app",
+  messagingSenderId: "78515475711",
+  appId: "1:78515475711:web:bf6f7b387dc44b9b6ce8ca",
+};
 
 // GitHub account numbers (not usernames) that see the Class view. 5401810 is @jd12.
 // The same number is in firestore.rules, which is what actually grants teacher access.
