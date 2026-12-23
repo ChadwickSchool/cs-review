@@ -16,6 +16,7 @@ import { queues } from "./course/queues-work.js";
 import { collinear } from "./course/collinear-work.js";
 import { puzzle } from "./course/puzzle-work.js";
 import { kdtree } from "./course/kdtree-work.js";
+import { mystery, GROWTHS, MACHINES, labScore } from "./course/mystery-work.js";
 import { reportGuide } from "./course/report-guide.js";
 import { lessons, lessonOf, lessonHTML, stepsOf, isDone, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
 import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
@@ -23,8 +24,10 @@ import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
-const projectOf = (task) => Object.values(PROJECT_WORK).find((p) => p.task === task);
-const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])) };
+// Labs: no tests to write first. The student writes one program, then answers questions about machines that only the server can run.
+export const LAB_WORK = [mystery];
+const projectOf = (task) => [...Object.values(PROJECT_WORK), ...LAB_WORK].find((p) => p.task === task);
+const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])), ...Object.fromEntries(LAB_WORK.map((p) => [p.task, { course: "dsa", title: `Lab ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
 const openGates = (proj, work) => proj.gates.filter((g) => work?.passes?.[g.test]);
 // Which project the teacher's pages show, for each course.
@@ -104,11 +107,12 @@ export async function renderWork(view, id, ctx) {
   } catch (e) { view.innerHTML = '<section class="panel"><h1>Your work did not load</h1><p>Check the connection, then reload the page. Nothing was lost.</p></section>'; return; }
   const fresh = !work;
   work = { sid, task, files: {}, passes: {}, runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
+  const lab = proj?.lab ? (work.lab ||= { set: sid, round: {}, done: {}, got: 0, log: [] }) : null, labNow = () => work.lab;
   const text = (f) => work.files[f] ?? start[f] ?? "";
   const names = () => (les ? (les.isTest ? ["python_test.py"] : [...new Set(les.exercises.flatMap((x) => x.programs.flatMap((p) => [...(p.uses || []), p.file])))].sort((a, b) => order(a) - order(b))) : q ? [...questFiles(q), ...(q.n === 26 ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
   const order = (f) => { const k = les.exercises.flatMap((x) => x.programs.map((p) => p.file)).indexOf(f); return k < 0 ? 99 : k; };
   const gateOf = (f) => proj?.gates.find((g) => g.test + ".java" === f), isOpen = (g) => !!work.passes[g.test], allOpen = () => proj.gates.every(isOpen);
-  const shut = (f) => !!proj && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
+  const shut = (f) => !!proj && !lab && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
   const watching = role === "navigator" || role === "wait", other = pair ? pair.names[partner(pair, sid)] || "your partner" : "";
   let follow = true, seq = 0, pushing = null, ran = 0, stops = [];
   let file = names()[0], ed = null, events = [], dirty = false, last = Date.now(), typing = 0, toldAway = 0, awayAt = 0, running = false;
@@ -129,6 +133,7 @@ export async function renderWork(view, id, ctx) {
   function read() {
     const el = $("#wkread");
     if (les) return readLesson(el);
+    if (lab) return readLab(el);
     if (q) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#quest-${q.n}">Quest page</a></p><h1>Quest ${q.n} · ${esc(q.title)}</h1><p>${inline(q.intro)}</p>
       <h2>What you write</h2>${md(q.write)}<h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
       ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(q.yours.body)}` : ""}
@@ -138,6 +143,40 @@ export async function renderWork(view, id, ctx) {
       <ol class="wk-stages">${proj.gates.map((g) => { const many = proj.gates.length > 1, o = isOpen(g), next = !o && g === proj.gates.find((x) => !isOpen(x)); return `<li class="${o ? "done" : next ? "now" : ""}">${many ? `Tests for ${g.cls}` : "Write tests"}</li><li class="${o ? (work.best >= 100 ? "done" : "now") : ""}">${many ? g.opens.map((f) => f.replace(".java", "")).join(", ") : "Write the project"}</li>`; }).join("")}<li class="${work.best >= 100 ? "done" : ""}">Pass the hidden tests</li></ol>
       ${proj.gates.filter((g, k, l) => isOpen(g) || g === l.find((x) => !isOpen(x))).sort((a, b) => isOpen(b) - isOpen(a) || (isOpen(a) ? proj.gates.indexOf(b) - proj.gates.indexOf(a) : 0)).map((g) => md(isOpen(g) ? g.building : g.testing)).join("<hr>")}<h2>What it promises</h2>${md(proj.read)}`;
     $$("details", el).forEach((d, k, all) => d.addEventListener("toggle", () => { if (d.open && all[k + 1]) all[k + 1].hidden = false; }));
+  }
+  // ---- a lab: the program, then an answer for each machine. work.lab has what is done, and how many times each machine was replaced.
+  const num = (x) => Math.round(x).toLocaleString("en-US");
+  function readLab(el) {
+    const y = el.scrollTop, on = document.activeElement?.dataset?.lab, L = labNow(), names = Object.fromEntries(GROWTHS), prog = L.got === 16, all = MACHINES.every((m) => L.done[m]);
+    el.innerHTML = `<p class="small"><a href="#projects">All projects</a></p><h1>Lab ${proj.n} · ${esc(proj.title)}</h1>
+      <ol class="wk-stages"><li class="${prog ? "done" : "now"}">Your program</li><li class="${all ? "done" : prog ? "now" : ""}">Your machines</li></ol>
+      ${md(proj.read)}<h2>Part 1. Your program</h2><p class="small muted">40 points${L.got ? `. Best so far: ${L.got} of 16 tests` : ""}</p>${md(proj.part1)}
+      <h2>Part 2. Your machines</h2><p class="small muted">12 points each</p>${md(proj.part2)}
+      <div class="labs">${MACHINES.map((m) => { const d = L.done[m], a = work.answers || {}, off = watching ? "disabled" : ""; return d
+        ? `<div class="lab done"><b>${m}</b><span>${esc(d.was)}${d.steps ? `. You said ${num(d.guess)}. It takes ${num(d.steps)}.` : ""}</span></div>`
+        : `<form class="lab" data-m="${m}"><b>${m}</b><select data-lab="${m}g" aria-label="How machine ${m} grows" ${off}><option value="">grows like</option>${GROWTHS.filter(([k]) => m !== "E" || ["n", "n2", "n3"].includes(k)).map(([k, t]) => `<option value="${k}" ${a[m + "g"] === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>${m === "E" ? "" : `<input data-lab="${m}p" value="${esc(a[m + "p"] || "")}" placeholder="steps at 1,048,576" aria-label="Steps machine ${m} takes at 1,048,576" autocomplete="off" inputmode="decimal" ${off}>`}<button class="btn small" ${off}>Lock it in</button></form>`; }).join("")}</div>
+      <p><b>Score: ${labScore(L)} of 100.</b></p>`;
+    $$("[data-lab]", el).forEach((t) => (t.oninput = () => { (work.answers ||= {})[t.dataset.lab] = t.value; dirty = true; push(); }));
+    $$("form.lab", el).forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); lockIn(f.dataset.m); }));
+    if (on) $(`[data-lab="${on}"]`, el)?.focus(); el.scrollTop = y;
+  }
+  /** What a student typed as a number: 12,345 or 1.2e9 or 3.4 * 10^12. */
+  const asNumber = (s) => { const m = String(s || "").replace(/[,\s_]/g, "").match(/^(\d+\.?\d*|\.\d+)(?:e\+?(\d+)|[x*×]10\^?(\d+))?$/i); return m ? +m[1] * 10 ** +(m[2] || m[3] || 0) : NaN; };
+  function lockIn(m) {
+    if (running || watching) return; const a = work.answers || {}, guess = asNumber(a[m + "p"]);
+    if (!a[m + "g"]) return ctx.toast(`Pick how machine ${m} grows first.`);
+    if (m !== "E" && !(guess > 0)) return ctx.toast("Write your prediction as a number, such as 12,345,678 or 1.2e7.");
+    run("lock", `Checking your answer for machine ${m}`, { machine: m, growth: a[m + "g"], ...(m === "E" ? {} : { guess }) });
+  }
+  /** Keeps what the server said about a program or an answer. */
+  function labResult(r) {
+    const L = labNow();
+    if (r.program) L.got = Math.max(L.got || 0, r.got);
+    if (r.locked) {
+      const m = r.locked, k = { t: Date.now(), m, said: r.said, was: r.was, ok: r.ok, ...(r.steps ? { guess: r.guess, steps: r.steps } : {}) }; L.log = [...(L.log || []), k].slice(-60);
+      if (r.ok) L.done[m] = k; else L.round[m] = (L.round[m] || 0) + 1; for (const x of ["g", "p"]) delete work.answers?.[m + x];
+    }
+    if (r.program || r.locked) work.best = Math.max(work.best || 0, labScore(L));
   }
   // ---- an assignment: predictions, results, and answers are kept in the work, beside the files
   function readLesson(el) {
@@ -241,14 +280,14 @@ export async function renderWork(view, id, ctx) {
   // In a pair, the driver's code goes to the partner's screen about twice a second while it changes.
   function push(now) {
     if (role !== "driver") return; if (pushing && !now) return; clearTimeout(pushing);
-    const send = async () => { pushing = null; try { await ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), ...(les ? { answers: JSON.stringify(work.answers || {}), did: JSON.stringify(work.did || {}) } : {}), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq }); } catch (e) { console.error(e); } };
+    const send = async () => { pushing = null; try { await ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), ...(les || lab ? { answers: JSON.stringify(work.answers || {}), did: JSON.stringify((lab ? work.lab : work.did) || {}) } : {}), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq }); } catch (e) { console.error(e); } };
     if (now) return send(); pushing = setTimeout(send, 450);
   }
   // The same work goes into the partner's account: the files, the runs, and the log. Their own pastes and times away stay theirs.
   async function saveMate(ev) {
     if (!mate) return;
     if (ev.some((e) => e[1])) { await ctx.backend.addLog(mwid, { at: Date.now(), ev: JSON.stringify(ev.filter((e) => e[1] || e[2] === "driver")), ...(mate.n ? {} : { start: JSON.stringify(start) }) }); mate.n = (mate.n || 0) + 1; }
-    Object.assign(mate, { files: work.files, updated: work.updated, ...(les ? { answers: { ...mate.answers, ...work.answers } } : {}) }); await ctx.backend.saveWork(mwid, mate);
+    Object.assign(mate, { files: work.files, updated: work.updated, ...(les ? { answers: { ...mate.answers, ...work.answers } } : {}), ...(lab ? { lab: work.lab, answers: work.answers || {}, best: Math.max(mate.best || 0, work.best || 0) } : {}) }); await ctx.backend.saveWork(mwid, mate);
   }
   async function flush() {
     if (watching) return; if (saving) await saving; if (pushing) await push(true); if (!dirty && !events.length) return;
@@ -282,7 +321,7 @@ export async function renderWork(view, id, ctx) {
     const url = ctx.runner(); if (!url) return { error: "Running code is not turned on yet. Your work is saved." };
     const files = Object.fromEntries(q ? Object.entries(work.files).filter(([f, v]) => v !== start[f]) : names().filter((f) => !shut(f)).map((f) => [f, text(f)]));
     const token = await ctx.backend.token();
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, ...(proj ? { passes: work.passes } : {}), files, ...(mate ? { partner: partner(pair, sid) } : {}), ...extra }) });
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, ...(proj ? { passes: work.passes } : {}), ...(lab ? { set: labNow().set, rounds: labNow().round } : {}), files, ...(mate ? { partner: partner(pair, sid) } : {}), ...extra }) });
     return r.json();
   }
   async function run(action, label, extra) {
@@ -290,14 +329,15 @@ export async function renderWork(view, id, ctx) {
     let r; try { r = await call(action, extra); } catch (e) { r = { error: "The server did not answer. Check the connection and try again. The first run of the day can take a few seconds longer." }; }
     running = false; if (live !== me) return;
     const rec = { t: Date.now(), a: q ? "q" + action : action, ok: !!r.ok };
-    if (r.compile) rec.compile = 1; if (r.score !== undefined) { rec.score = r.score; work.best = Math.max(work.best || 0, r.score); work.report = r.text; } if (r.caught !== undefined) rec.caught = r.caught;
+    if (r.compile) rec.compile = 1; if (r.score !== undefined) { rec.score = r.score; work.best = Math.max(work.best || 0, r.score); work.report = r.text; } if (r.caught !== undefined) rec.caught = r.caught; if (r.program) rec.got = r.got; if (r.locked) { rec.a = "machine " + r.locked; rec.said = `${r.said}. It was ${r.was}`; }
+    if (lab) { labResult(r); push(); }
     if (q && r.text) { const m = r.text.match(/points: (\d+) of (\d+)/); if (m && +action) { (work.quests ||= {})[action] = { got: +m[1], of: +m[2], t: Date.now() }; } }
     if (!r.error) { work.runs.push(rec); if (work.runs.length > 400) work.runs.shift(); }
     const opened = !!r.pass && !work.passes[r.test]; if (r.pass) work.passes[r.test] = r.pass; dirty = true;
     if (mate) { if (!r.error) mate.runs = [...(mate.runs || []), { ...rec, pair: 1 }].slice(-400); if (r.score !== undefined) { mate.best = Math.max(mate.best || 0, r.score); mate.report = r.text; } if (q && work.quests?.[action]) (mate.quests ||= {})[action] = work.quests[action]; if (r.partnerPass) (mate.passes ||= {})[r.test] ||= r.partnerPass; const { pass, partnerPass, ...rest } = r; ctx.backend.saveLive(pair.id, "result", { r: JSON.stringify({ ...rest, opened }), label, at: Date.now() }).catch(() => {}); }
     flush();
     if (opened) { work.opened = Date.now(); flush(); read(); tabs(); }
-    if (proj && r.score >= 100) read();
+    if (proj && r.score >= 100 || r.program || r.locked) read();
     bar(); out.innerHTML = result(r, opened); out.scrollTop = 0; out.classList.toggle("bad", !r.ok); jumps(out);
     $("#wkopen", out)?.addEventListener("click", () => { file = gateOf(r.test + ".java").opens[0]; tabs(); show(); bar(); ed.textarea.focus(); });
     if (opened) $("#wkread").scrollTop = 0;
@@ -305,9 +345,14 @@ export async function renderWork(view, id, ctx) {
   // "Monster.java:12: error" and "Percolation.java, line 19" jump to that line.
   function jumps(el) { $$("[data-line]", el).forEach((b) => (b.onclick = () => { const f = names().find((x) => base(x) === b.dataset.file && !shut(x)); if (!f) return; if (f !== file) { file = f; tabs(); show(); bar(); } ed.mark(+b.dataset.line, "err"); ed.focusLine(+b.dataset.line); })); }
   const linked = (s) => esc(s).replace(/([A-Z]\w*\.java)(:|, line | line )(\d+)/g, '<button class="linkish" data-file="$1" data-line="$3">$1$2$3</button>');
+  const off = (a, b) => { const p = Math.round(Math.abs(a / b - 1) * 100); return p < 1 ? "less than 1% off" : a > 5 * b ? "far too high" : a * 5 < b ? "far too low" : `${p}% too ${a > b ? "high" : "low"}`; };
   function result(r, opened) {
     if (r.py) return pyResult(r);
     if (r.error) return `<p><b>${esc(r.error)}</b></p>`;
+    if (r.locked) return `<p class="${r.ok ? "big-ok" : ""}"><b>${r.ok ? `Machine ${r.locked} is done.` : r.growthOk ? "The growth is right. The prediction is not." : r.guessOk ? "The prediction is close enough. The growth is not right." : "Not this time."}</b></p>
+      <table class="two"><tr><th>It grows like</th><td>${esc(r.was)}</td></tr><tr><th>You said</th><td>${esc(r.said)}</td></tr>${r.steps ? `<tr><th>Steps at 1,048,576</th><td>${num(r.steps)}</td></tr><tr><th>You said</th><td>${num(r.guess)}, ${off(r.guess, r.steps)}</td></tr>` : ""}</table>
+      ${r.ok ? "" : `<p>You have a new machine ${esc(r.locked)}. Press <b>Run main</b> to see it.</p>`}`;
+    if (r.program) return `<p class="${r.ok ? "big-ok" : ""}"><b>${r.got} of ${r.of} tests pass.</b>${r.ok ? " Now use it on your own machines." : ""}</p><ul class="wk-list">${r.tests.map((t) => `<li class="${t.ok ? "ok" : "no"}"><b>${t.ok ? "PASS" : "FAIL"}</b> ${esc(t.name)}${t.why ? `<br><span class="small">${linked(t.why)}</span>` : ""}</li>`).join("")}</ul>`;
     if (r.compile) return `<p><b>It does not compile, so nothing ran.</b> Fix the first error first.</p><pre>${linked(r.compile)}</pre>`;
     const rows = (r.tests || []).map((t) => `<li class="${t.ok ? "ok" : "no"}"><b>${t.ok ? "PASS" : "FAIL"}</b> ${esc(t.name)}${t.why ? `<br><span class="small">${linked(t.why)}</span>` : ""}</li>`).join("");
     if (r.bugs) return `${opened || r.ok ? `<p class="big-ok"><b>Your tests are accepted.</b> They catch ${r.caught} of ${r.bugs.length} broken versions.</p>${opened ? `<button class="btn primary" id="wkopen">Open ${esc(gateOf(r.test + ".java").opens[0])}</button>` : ""}`
@@ -333,6 +378,7 @@ export async function renderWork(view, id, ctx) {
   let theirs = null;
   function take(d) {
     if (les && d.answers) { const now = d.answers + d.did; if (take.was !== now) { take.was = now; work.answers = JSON.parse(d.answers); work.did = JSON.parse(d.did); readLesson($("#wkread")); } }
+    if (lab && d.answers) { const now = d.answers + d.did; if (take.lab !== now) { take.lab = now; work.answers = JSON.parse(d.answers); work.lab = JSON.parse(d.did); read(); } }
     theirs = d; const files = JSON.parse(d.files), before = names().join(); work.files = files; const moved = follow && d.file && d.file !== file && names().includes(d.file); if (moved) file = d.file;
     if (moved || names().join() !== before) { tabs(); if (moved) show(); }
     const v = text(file); if (ed.value !== v) { const box = $(".wk-ed"), y = box.scrollTop; ed.value = v; box.scrollTop = y; }
@@ -350,6 +396,11 @@ export async function renderWork(view, id, ctx) {
       el.innerHTML = `<form class="wk-cmd"><span aria-hidden="true">$</span><input name="cmd" value="${esc(cmd ||= mainCmd(file))}" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false">${running ? '<button type="button" class="btn" id="wkstop">Stop</button>' : '<button class="btn primary">Run</button>'}</form>`;
       const f = $(".wk-cmd", el); f.cmd.oninput = () => { cmd = f.cmd.value; }; f.onsubmit = (e) => { e.preventDefault(); cmd = f.cmd.value; runCommand(null); };
       const st = $("#wkstop"); if (st) st.onclick = stopPython; return;
+    }
+    if (lab) {
+      el.innerHTML = `<form id="wkmain" class="row"><button class="btn primary" ${d}>Run main</button><label class="small">Machine <select name="args">${MACHINES.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${x}</option>`).join("")}</select></label></form><button class="btn" id="b2" ${d}>Check my program</button>`;
+      $("#wkmain").onsubmit = (e) => { e.preventDefault(); mainArgs = new FormData(e.target).get("args"); run("main", `Running main on machine ${mainArgs}`, { args: mainArgs }); }; $("#wkmain select").onchange = (e) => { mainArgs = e.target.value; };
+      $("#b2").onclick = () => run("check", "Running your program on seven new machines"); return;
     }
     el.innerHTML = q ? `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`
       : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
@@ -389,7 +440,7 @@ export async function renderWork(view, id, ctx) {
 }
 
 // ---------------------------------------------------------------- the teacher's side
-const score = (w, task) => (!w ? "" : task === "python" ? listScore(w) : task === "crawler" ? Object.entries(w.quests || {}).map(([n, x]) => `Q${n} ${x.got}/${x.of}`).join(", ") : w.best !== undefined ? `Submitted: best ${w.best.toFixed(1)}` : (() => { const p = projectOf(task), o = openGates(p, w), next = p.gates.find((g) => !o.includes(g)); return p.gates.length === 1 ? (o.length ? "Writing the project" : "Writing tests") : [...(next ? [`Writing tests for ${next.cls}`] : ["Everything is open"]), ...(next && o.length ? [`${o.map((g) => g.cls).join(", ")} open`] : [])].join(". "); })());
+const score = (w, task) => (!w ? "" : task === "python" ? listScore(w) : task === "crawler" ? Object.entries(w.quests || {}).map(([n, x]) => `Q${n} ${x.got}/${x.of}`).join(", ") : projectOf(task).lab ? (w.lab ? `Program ${w.lab.got || 0} of 16. Machines ${Object.keys(w.lab.done).sort().join(", ") || "none"}. Score ${w.best || 0}` : "Started") : w.best !== undefined ? `Submitted: best ${w.best.toFixed(1)}` : (() => { const p = projectOf(task), o = openGates(p, w), next = p.gates.find((g) => !o.includes(g)); return p.gates.length === 1 ? (o.length ? "Writing the project" : "Writing tests") : [...(next ? [`Writing tests for ${next.cls}`] : ["Everything is open"]), ...(next && o.length ? [`${o.map((g) => g.cls).join(", ")} open`] : [])].join(". "); })());
 export async function renderWorkList(view, ctx) {
   const tasks = Object.entries(TASKS).filter(([, t]) => t.course === ctx.course().id); if (!tasks.length) { location.hash = "teacher"; return; }
   const task = picked(ctx.course().id), info = TASKS[task]; view.innerHTML = '<p class="muted">Loading the class...</p>';
@@ -406,7 +457,7 @@ export async function renderWorkList(view, ctx) {
     ${rows.map(({ s, w }) => `<tr><td><a href="#work-of-${encodeURIComponent(s.id)}">${esc(s.name || s.login || s.email)}</a></td><td>${w ? esc(score(w, task)) || "Started" : '<span class="muted">Not started</span>'}${inPair(s.id) ? `<br><span class="small muted">${inPair(s.id).driver === s.id ? "Driving" : "Navigating"} with ${esc(inPair(s.id).names[partner(inPair(s.id), s.id)])}</span>` : ""}</td><td>${w ? clock(w.ms || 0) : ""}</td><td>${w?.away?.length ? `${w.away.length} (${clock(w.away.reduce((t, a) => t + a.s, 0) * 1000)})` : ""}</td><td>${w?.blocked?.n || ""}</td><td>${w ? when(w.updated) : ""}</td></tr>`).join("")}
     </tbody></table></div>
     <div class="row"><button class="btn" id="wkzip">Download everyone's code</button></div>
-    <p class="small muted">Times away and stopped pastes are reasons to look at the playback, not proof of anything. ${projectOf(task) ? "The download is ready for <code>grade.sh --all</code>." : ""}</p></section>`;
+    <p class="small muted">Times away and stopped pastes are reasons to look at the playback, not proof of anything. ${projectOf(task) && !projectOf(task).lab ? "The download is ready for <code>grade.sh --all</code>." : ""}</p></section>`;
   const again = () => { if (location.hash === "#work-list") renderWorkList(view, ctx); }, say = (m) => { const el = $("#pairmsg"); if (el) el.textContent = m; };
   const act = async (label, f) => { $$("#pairform button, [data-swap], [data-end], #swapall, #endall").forEach((b) => (b.disabled = true)); say(label); try { await f(); again(); } catch (e) { console.error(e); const m = "That did not work: " + (e.message || e); await renderWorkList(view, ctx); say(m); } };
   if ($("#wktask")) $("#wktask").onchange = (e) => { pick(ctx.course().id, e.target.value); renderWorkList(view, ctx); };
@@ -427,7 +478,7 @@ export async function renderWorkOf(view, sid, ctx) {
   const task = picked(ctx.course().id), proj = projectOf(task); if (!task) { location.hash = "teacher"; return; }
   const id = ctx.backend.workId(sid, task), [s, w, log] = await Promise.all([ctx.backend.findStudent({ email: sid }).then((x) => x || (sid.startsWith("gh-") ? ctx.backend.findStudent({ ghId: sid.slice(3) }) : null)), ctx.backend.loadWork(id), ctx.backend.loadLog(id)]);
   const name = s?.name || s?.login || sid;
-  if (!w) { view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1><p>Nothing has been written yet for ${esc(TASKS[task].title)}.</p>${proj ? '<button class="btn" id="wkgrant">Open all of the project without tests</button>' : ""}</section>`; grant(); return; }
+  if (!w) { view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1><p>Nothing has been written yet for ${esc(TASKS[task].title)}.</p>${proj && !proj.lab ? '<button class="btn" id="wkgrant">Open all of the project without tests</button>' : ""}</section>`; grant(); return; }
   const ev = log.flatMap((p) => { try { return JSON.parse(p.ev); } catch (e) { return []; } }), start = log[0]?.start ? JSON.parse(log[0].start) : {};
   // Bursts: long stretches with hardly a pause or a deletion read like copying. The page shows the numbers and leaves the judgment to the teacher.
   // Between "pair" marks, the code came from whoever was driving. Only their own typing counts in the numbers here.
@@ -440,7 +491,7 @@ export async function renderWorkOf(view, sid, ctx) {
     ${task === "python" ? `<section class="panel"><h2>Answers</h2><label>Assignment <select id="ansof">${lessons.filter((l) => l.exercises).map((l) => { const p = progress(w, l); return `<option value="${l.n}">A${String(l.n).padStart(2, "0")} · ${p.got} of ${p.of}</option>`; }).join("")}</select></label>${w.test ? `<p>Python Test: <b>${w.test.got} of ${w.test.of}</b> tests pass, last run ${when(w.test.t)}.</p>` : ""}<div id="answers"></div></section>` : ""}
     <section class="panel"><h2>Playback</h2><div class="row"><button class="btn primary" id="pbplay">Play</button><label class="small">Speed <select id="pbspeed"><option value="20">20 times</option><option value="60" selected>60 times</option><option value="300">300 times</option></select></label><span class="small" id="pbat"></span></div>
       <input type="range" id="pb" min="0" max="${ev.length}" value="${ev.length}" aria-label="Change number"><p class="small" id="pbnote" role="status"></p><div class="wk-tabs" id="pbtabs"></div><pre class="wk-show" id="pbcode"></pre></section>
-    <section class="panel"><h2>Runs</h2><div class="tablewrap"><table class="ctable"><tbody>${(w.runs || []).slice(-60).reverse().map((r) => `<tr><td>${when(r.t)}</td><td>${esc(r.a)}</td><td>${r.compile ? "did not compile" : r.score !== undefined ? r.score + " of 100" : r.caught !== undefined ? `caught ${r.caught}` : r.ok ? "passed" : "failed"}</td></tr>`).join("") || "<tr><td>None yet</td></tr>"}</tbody></table></div></section>
+    <section class="panel"><h2>Runs</h2><div class="tablewrap"><table class="ctable"><tbody>${(w.runs || []).slice(-60).reverse().map((r) => `<tr><td>${when(r.t)}</td><td>${esc(r.a)}</td><td>${r.compile ? "did not compile" : r.score !== undefined ? r.score + " of 100" : r.caught !== undefined ? `caught ${r.caught}` : r.said ? `${r.ok ? "right" : "wrong"}: said ${esc(r.said)}` : r.got !== undefined ? `${r.got} of 16` : r.ok ? "passed" : "failed"}</td></tr>`).join("") || "<tr><td>None yet</td></tr>"}</tbody></table></div></section>
     ${w.report ? `<section class="panel"><h2>Last hidden test report</h2><pre class="wk-show">${esc(w.report)}</pre></section>` : ""}`;
   if (task === "python") { const sel = $("#ansof"), begun = lessons.filter((l) => l.exercises && progress(w, l).got); let was = 0; try { was = +sessionStorage.getItem("answers-of"); } catch (e) {} sel.value = String(was || begun[begun.length - 1]?.n || 1); const fill = () => { $("#answers").innerHTML = answersHTML(w, +sel.value); }; fill(); sel.onchange = () => { try { sessionStorage.setItem("answers-of", sel.value); } catch (e) {} fill(); }; }
   let files = {}, at = 0, shown = null, timer = null; const reset = () => { files = { ...start }; at = 0; };

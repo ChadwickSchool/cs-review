@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Lab 1, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -31,6 +31,15 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 - **What it cannot do.** It cannot see a phone or a second computer. A student can still copy from one by hand. The playback is where that shows.
 
 `tools/e2e-editor.mjs` tests all of this against a server on your computer. In the demo, `?demo&runner=8080` uses one.
+
+## Labs
+
+Lab 1, Mystery Machines (`course/mystery-work.js`), comes after Project 5 and before Project 6. It has no tests to write first.
+
+- **Part 1, 40 points.** Students write a doubling test. **Check my program** runs it on seven new machines each time, 16 tests in all.
+- **Part 2, 12 points a machine.** Each student has five machines of their own. They pick how each one grows and predict the steps at 1,048,576. A prediction within 15% is right. A wrong answer shows what the machine was and replaces it with a different one, so there is no limit on tries.
+- **Machine E** takes real time in place of counting steps, so it depends a little on how busy the server is. Only its growth is graded.
+- **Work** shows the tests passed, the machines done, the score, and every answer. A pair shares the driver's machines, and both get the score.
 
 ## Python for AI
 

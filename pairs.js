@@ -22,6 +22,8 @@ export async function startPair({ backend, course, task, driver, navigator, from
     const src = docs[from], other = docs[partner(pair, from)], files = { ...src.files }, now = Date.now(), changed = {}, ev = [];
     // Whatever is open for one is open for both. The server signs a pass for each student.
     const need = Object.keys(src.passes || {}).filter((t) => !other.passes?.[t]); if (need.length) { const all = await grant(other.sid); other.passes = { ...other.passes, ...Object.fromEntries(need.map((t) => [t, all[t]])) }; }
+    // In a lab, both have the same machines from here on.
+    if (src.lab || other.lab) { other.lab = JSON.parse(JSON.stringify(src.lab || { set: from, round: {}, done: {}, got: 0, log: [] })); other.answers = { ...src.answers }; }
     for (const f of new Set([...Object.keys(files), ...Object.keys(other.files)])) {
       const was = other.files[f] ?? starts[f] ?? "", will = files[f] ?? starts[f] ?? "";
       if (was !== will) { if (was !== (starts[f] ?? "")) changed[f] = was; ev.push([now, f, ...diff(was, will), 1]); }

@@ -2,7 +2,7 @@
 import { projects, OWNER } from "./course/dsa-projects.js";
 import { md } from "./md.js";
 import { esc } from "./editor.js";
-import { PROJECT_WORK } from "./workspace.js";
+import { PROJECT_WORK, LAB_WORK } from "./workspace.js";
 import { reportGuide } from "./course/report-guide.js";
 export { projects };
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
@@ -13,6 +13,7 @@ const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener
 export function renderProjectList(view, api) {
   view.innerHTML = `<section class="hero"><h1>Projects</h1>
       <p class="muted">The course is built on these projects. Each one uses the data structures from the ones before it. Projects 6 to 10 are written here, in the site's editor. The others are in VS Code for now: do <a href="#setup">Setup, Part 1</a> first.</p></section>
+    <section class="panel"><h2>Labs: analysis of algorithms</h2><p class="muted">Short, and written here in the editor. Do them after Project 5 and before Project 6.</p><ol class="questlist">${LAB_WORK.map((p) => `<li><a href="#work-${p.task}"><span class="qdate">Lab ${p.n}</span><span class="qname">${esc(p.title)}<br><span class="small muted">${esc(p.topic)}</span></span></a></li>`).join("")}</ol></section>
     <section class="panel"><ol class="questlist">${projects.map((p) => { const s = api.stats("p" + p.n); return `<li><a href="#project-${p.n}"><span class="qdate">${esc(p.day || "Project " + p.n)}</span><span class="qname">${esc(p.title)}<br><span class="small muted">${esc(p.topic)}</span></span><span class="qmeta">${s.seen} of ${s.total} reviewed</span></a></li>`; }).join("")}</ol></section>`;
 }
 
