@@ -9,5 +9,5 @@ export const site = {
   demoDomain: "example.org",
   // The server that compiles and runs code from the editor: the Service URL from algs-grader/server/deploy.sh. While it is
   // empty, students can write and save, and the Check buttons say that running is not turned on yet.
-  runner: "",
+  runner: "https://cs-runner-78515475711.us-west1.run.app",
 };
