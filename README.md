@@ -11,7 +11,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
-| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 22, and 12 projects, 4 to 15 |
+| Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 26, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 | GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
@@ -35,7 +35,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-Labs 1 to 5, on the analysis of algorithms, come after Project 5 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 19 to 22, on priority queues, come after Project 8 and before Project 9. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+Labs 1 to 5, on the analysis of algorithms, come after Project 5 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 19 to 22, on priority queues, come after Project 8 and before Project 9. Labs 23 to 26, on symbol tables and search trees, come after Project 9 and before Project 10. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -106,6 +106,17 @@ All four have tests first, and are worth 40 for correct and 50 for counts, memor
 | 20, Heapsort | `sink`, `build`, and `sort`, in place, with no luck. | 2 lg n, 2n, and 2n lg n compares |
 | 21, Numbers in a Stream | The m largest without keeping the rest, and a running median. | 500,000 bytes, and 4 seconds for 1,024,000 numbers |
 | 22, Best First | The k cheapest meals from two lists. The idea behind the search in Project 9. | a + b + 2k prices |
+
+### Labs 23 to 26, symbol tables and search trees (`course/table-work.js`)
+
+All four have tests first, and are worth 40 for correct and 50 for counts or time. Project 4 has the plain search tree (nodes, traversals, `remove`), so these go on from there.
+
+| Lab | What students do | Limit |
+|---|---|---|
+| 23, A Table in Order | A symbol table in two arrays, with `rank`, `floor`, and `delete`. | 2 + 2 lg n compares |
+| 24, Count the Words | `WordCount`, with a symbol table from a library. | 4 seconds for 1,024,000 words |
+| 25, A Tree That Counts | A search tree with sizes: `rank` and `select`. | One compare for each level |
+| 26, Cut the Search Short | `range` and `nearest` in a search tree. The idea behind Project 10. | 2h + m and h calls to `key` |
 
 ## Python for AI
 
