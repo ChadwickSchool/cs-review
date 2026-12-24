@@ -10,6 +10,7 @@ import { esc, makeEditor, hl, langOf } from "./editor.js";
 import { md } from "./md.js";
 import { quests } from "./course/csa-quests/index.js";
 import { starters } from "./course/csa-quests/starters.js";
+import { FINAL } from "./course/csa-final.js";
 import { startPair, swapPair, endPair, watchPair, roleOf, partner } from "./pairs.js";
 import { bst } from "./course/bst-work.js";
 import { percolation } from "./course/percolation-work.js";
@@ -125,7 +126,7 @@ export async function leave() { if (!live) return; const l = live; live = null; 
 /** id: "q18" for a quest, "percolation" for the project, "a05" for an assignment, "a17t" for the Python Test. */
 export async function renderWork(view, id, ctx) {
   await leave();
-  const q = id === "game" ? GAME : /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
+  const q = id === "game" ? GAME : id === "final" ? FINAL : /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
   let les = lessonOf(id);
   if (id === TEST_ID) { const t = await ctx.getTest().catch(() => null); if (!t || (!t.open && !ctx.isTeacher())) { ctx.toast("The Python Test is not open."); location.hash = "lesson-17"; return; } les = testLesson(t); }
   if (!q && !proj && !les) { location.hash = "home"; return; }
@@ -144,7 +145,8 @@ export async function renderWork(view, id, ctx) {
   work = { sid, task, files: {}, passes: {}, runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
   const lab = proj?.lab ? (work.lab ||= { set: sid, round: {}, done: {}, got: 0, log: [] }) : null, labNow = () => work.lab;
   const text = (f) => work.files[f] ?? start[f] ?? "";
-  const names = () => (les ? (les.isTest ? ["python_test.py"] : [...new Set(les.exercises.flatMap((x) => x.programs.flatMap((p) => [...(p.uses || []), p.file])))].sort((a, b) => order(a) - order(b))) : q ? [...questFiles(q), ...(q.n === 26 ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
+  const ownClass = () => q?.n === 26 || q?.final;   // a file for a class the student names
+  const names = () => (les ? (les.isTest ? ["python_test.py"] : [...new Set(les.exercises.flatMap((x) => x.programs.flatMap((p) => [...(p.uses || []), p.file])))].sort((a, b) => order(a) - order(b))) : q ? [...questFiles(q), ...(ownClass() ? Object.keys(work.files).filter((f) => start[f] === undefined) : [])] : Object.keys(start));
   const order = (f) => { const k = les.exercises.flatMap((x) => x.programs.map((p) => p.file)).indexOf(f); return k < 0 ? 99 : k; };
   const gateOf = (f) => proj?.gates.find((g) => g.test + ".java" === f), isOpen = (g) => !!work.passes[g.test], allOpen = () => proj.gates.every(isOpen);
   const shut = (f) => !!proj && !lab && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
@@ -172,6 +174,7 @@ export async function renderWork(view, id, ctx) {
     if (q?.game) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#game">The crawler</a></p><h1>${esc(q.title)}</h1><p>These files are not graded. The lines that start with <code>//</code> in each one say what goes in it.</p>
       <ul><li><code>character.txt</code> is your character, who joins Rook and Mote.</li><li><code>spell.txt</code> is your spell. It is number 4 in the spell book.</li><li><code>level.txt</code> is your own level. It comes after level 3, and you can start on it. Quests 36 to 40 use it too.</li><li><code>dialogue.txt</code> is what the person on your level says. Put an <code>N</code> on the level first.</li></ul>
       <p>Press <b>Play</b> to see a change. If a file has a mistake, the game says so in its messages.</p>`;
+    else if (q?.final) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#game">The crawler</a></p><h1>Final project · ${esc(q.title)}</h1>${md(q.body)}`;
     else if (q) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#quest-${q.n}">Quest page</a></p><h1>Quest ${q.n} · ${esc(q.title)}</h1><p>${inline(q.intro)}</p>
       <h2>What you write</h2>${md(q.write)}<h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
       ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(yoursText(q))}` : ""}
@@ -312,7 +315,7 @@ export async function renderWork(view, id, ctx) {
     ${r.docs.length ? `<h3>Files it wrote</h3>${r.docs.map((d) => `<details><summary>${esc(d.name)} <span class="small muted">${d.size.toLocaleString("en-US")} bytes</span></summary><pre>${esc(d.text)}${d.size > 4000 ? "\n..." : ""}</pre></details>`).join("")}` : ""}`;
 
   function tabs() {
-    $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (q?.n === 26 && !watching ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
+    $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (ownClass() && !watching ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
     $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; if (les) cmd = mainCmd(file); follow = false; tabs(); show(); bar(); ed.textarea.focus(); push(); if (watching) banner(); }));
     const on = $("#wktabs .on"); if (on) $("#wktabs").scrollLeft = Math.max(0, on.offsetLeft - $("#wktabs").offsetLeft - 40);
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };
@@ -386,7 +389,7 @@ export async function renderWork(view, id, ctx) {
     if (running || watching) return; running = true; bar(); flush(); if (role === "driver") ctx.backend.saveLive(pair.id, "result", { r: "", label, at: Date.now() }).catch(() => {}); const out = $("#wkout"); out.innerHTML = `<p class="muted">${esc(label)}...</p>`;
     let r; try { r = await call(action, extra); } catch (e) { r = { error: "The server did not answer. Check the connection and try again. The first run of the day can take a few seconds longer." }; }
     running = false; if (live !== me) return;
-    const rec = { t: Date.now(), a: q ? "q" + action : action, ok: !!r.ok };
+    const rec = { t: Date.now(), a: action === "final" ? "final project" : q ? "q" + action : action, ok: !!r.ok };
     if (r.compile) rec.compile = 1; if (r.score !== undefined) { rec.score = r.score; work.best = Math.max(work.best || 0, r.score); work.report = r.text; } if (r.caught !== undefined) rec.caught = r.caught; if (r.program) rec.got = r.got; if (r.growth) { rec.got = r.right; rec.of = 8; } if (r.locked) { rec.a = ({ bytes: "number ", sorts: "sort " }[proj.task] || "machine ") + r.locked; rec.said = r.said ? `${r.said}. It was ${r.was}` : `${r.guess}. It was ${r.steps}`; }
     if (lab) { labResult(r); push(); }
     if (q && r.text) { const m = r.text.match(/points: (\d+) of (\d+)/); if (m && +action) { (work.quests ||= {})[action] = { got: +m[1], of: +m[2], t: Date.now() }; } }
@@ -477,11 +480,11 @@ export async function renderWork(view, id, ctx) {
       const f = $("#wkmain"); f.onsubmit = (e) => { e.preventDefault(); mainArgs = f.args.value; run("main", m ? `Running main on ${proj.main.label.toLowerCase()} ${mainArgs}` : `Running main with n = ${mainArgs}`, { args: mainArgs }); }; f.args.oninput = () => { mainArgs = f.args.value; };
       $("#b2").onclick = () => run("check", m ? (proj === sorts ? "Checking your arrays, then eight sorts" : "Running your program on seven new machines") : "Testing your formulas"); return;
     }
-    el.innerHTML = q ? `${q.game ? "" : `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`}<button class="btn${q.game ? " primary" : ""}" id="bplay" ${d}>Play</button>`
+    el.innerHTML = q ? `${q.game ? "" : `<button class="btn primary" id="b1" ${d}>Check</button>${q.final ? "" : `<button class="btn" id="b2" ${d}>Check every quest</button>`}`}<button class="btn${q.game ? " primary" : ""}" id="bplay" ${d}>Play</button>`
       : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
       : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) || proj.main.all && !allOpen() ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button>${proj.main.choices ? `<select name="args" aria-label="${esc(proj.main.label)}">${proj.main.choices.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">`}${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
     if (q) $("#bplay").onclick = playNow; if (q?.game) return;
-    $("#b1").onclick = () => (q ? run(String(q.n), "Checking Quest " + q.n) : gate ? run("tests", "Checking your tests", { test: gate.test }) : run("run", "Running your tests"));
+    $("#b1").onclick = () => (q?.final ? run("final", "Checking your project and playing the game with it") : q ? run(String(q.n), "Checking Quest " + q.n) : gate ? run("tests", "Checking your tests", { test: gate.test }) : run("run", "Running your tests"));
     const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This can take half a minute"));
     const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); const v = new FormData(m); mainArgs = v.get("args"); mainInput = v.get("input") || ""; run("main", "Running main", { args: mainArgs, input: mainInput }); };
   }

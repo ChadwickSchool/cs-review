@@ -138,6 +138,8 @@ Students play the dungeon crawler on the site, on the classes they have written 
 
 The server runs the game (`algs-grader/server/Dungeon.java` and `crawler/host/GameHost.java`) and `game-ui.js` draws it. The pictures and sounds are in `game/`.
 
+The **final project** (`#work-final`, words and dates in `course/csa-final.js`) is a new part for the crawler: a class called `NewPart` that the game calls on every turn, and classes the student designs.
+
 ## GameShell
 
 A middle school course, 45 minutes on Tuesdays and Thursdays. Students learn the command line by playing [GameShell](https://github.com/phyver/GameShell).

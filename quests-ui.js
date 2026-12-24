@@ -9,7 +9,8 @@ import { site } from "./site.js";
 import { esc } from "./editor.js";
 import { steps, yoursText } from "./workspace.js";
 import { datesPanel, isoToday as today } from "./dates-ui.js";
-import { CSA_TESTS } from "./course/schedule.js";
+import { CSA_TESTS, dayOf } from "./course/schedule.js";
+import { FINAL } from "./course/csa-final.js";
 
 export { quests };
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -38,13 +39,16 @@ export async function renderQuestList(view, api) {
       <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You write them here, in the site's editor. There is nothing to install.</p>
       <div class="row"><a class="btn primary" href="#game">Play the crawler</a><a class="btn" href="#work-game">Make the game yours</a></div>
     </section>
-    ${datesPanel([...quests.filter((q) => q.due).map((q) => ({ date: q.due, name: `Quest ${q.n}, ${q.title}`, href: "#quest-" + q.n })), ...CSA_TESTS.map((x) => ({ ...x, test: true }))])}
+    ${datesPanel([...quests.filter((q) => q.due).map((q) => ({ date: q.due, name: `Quest ${q.n}, ${q.title}`, href: "#quest-" + q.n })), { date: FINAL.dates.plan, name: "Final project, the plan", href: "#work-final" }, { date: FINAL.dates.runs, name: "Final project, a version that runs", href: "#work-final" }, ...CSA_TESTS.map((x) => ({ ...x, test: true }))])}
     ${SECTIONS.map((sec) => { const list = quests.filter((q) => q.section === sec.id); return list.length ? `<section class="panel">
       <h2>${esc(sec.title)}</h2>
       <ol class="questlist">${list.map((q) => `<li class="${q === next ? "next" : q.due && q.due < t ? "past" : ""}">
           <a href="#quest-${q.n}"><span class="qdate">${q.due ? "Due " + esc(q.dueDay) : "Optional"}</span><span class="qname">Quest ${q.n} · ${esc(q.title)}</span><span class="qmeta">${q.points} points${videos[videoKey(api.courseId, q.n)] ? ' · <span class="badge">video</span>' : ""}${q === next ? ' · <span class="badge now">next</span>' : ""}</span></a>
         </li>`).join("")}</ol>
     </section>` : ""; }).join("")}
+    <section class="panel"><h2>Final project · ${esc(FINAL.title)}</h2>
+      <p>Design a new part for the crawler, write its classes, and put it in the game. The plan is due ${dayOf(FINAL.dates.plan)}, and a version that runs is due ${dayOf(FINAL.dates.runs)}. Show it on ${dayOf(FINAL.dates.show)} in grade 11, or ${dayOf(FINAL.dates.show2)} in grades 9 and 10.</p>
+      <p><a class="btn" href="#work-final">Open the final project</a></p></section>
     <section class="panel small muted"><p>Your files carry over from one quest to the next. The numbers skip 24, so nothing is missing.</p></section>`;
 }
 

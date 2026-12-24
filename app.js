@@ -1844,7 +1844,7 @@ function routeNow() {
   if (r === "work-list" && isTeacher()) return course.shell ? renderShellWork(view, workApi) : renderWorkList(view, workApi);
   if (r.startsWith("work-of-") && isTeacher()) return (course.shell ? renderShellWorkOf : renderWorkOf)(view, decodeURIComponent(r.slice(8)), workApi);
   if (r.startsWith("work-") && !r.startsWith("work-of-") && r !== "work-list") {
-    const need = /^work-(q\d+|game)$/.test(r) ? "quests" : /^work-a\d\dt?$/.test(r) ? "lessons" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
+    const need = /^work-(q\d+|game|final)$/.test(r) ? "quests" : /^work-a\d\dt?$/.test(r) ? "lessons" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
     if (!c) { location.hash = "home"; return; }
     if (c !== course) { setCourse(c.id); renderBar(); }
     document.documentElement.style.setProperty("--wk-top", $("#bar").offsetHeight + ($("#demoband").hidden ? 0 : $("#demoband").offsetHeight) + "px");

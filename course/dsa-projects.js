@@ -49,7 +49,7 @@ export const projects = [
   { n: 9, title: "8 Puzzle", repo: "8puzzle-student", topic: "A* search, priority queues, immutable classes", ...spec("8puzzle"),
     intro: "Solve a sliding tile puzzle in the fewest moves. The A* algorithm explores boards in order of how promising they look, with a priority queue choosing the next one.",
     files: ["`Board.java`", "`Solver.java`", "your own tests in `BoardTest.java` and `SolverTest.java`, which come first"],
-    know: ["Priority queues, from Project 5", "Hamming and Manhattan distance", "Immutable classes, and why a 2D array has to be copied row by row", "How to write `equals`"],
+    know: ["Priority queues, from Labs 19 and 22", "Hamming and Manhattan distance", "Immutable classes, and why a 2D array has to be copied row by row", "How to write `equals`"],
     steps: ["Write `Board`: the constructor, `toString`, the two distances, and `equals`. Try each on a board you can check by hand.", "Write `neighbors` and `twin`.", "Write a private class in `Solver` for a search node: the board, the moves so far, and the node before it.", "Run A* with `MinPQ` on a puzzle that has a solution. Start with `puzzle04.txt`.", "Handle puzzles that cannot be solved."],
     goals: ["Every `Board` method takes time proportional to n² or better.", "Most puzzles that need up to 30 moves are solved in a few seconds."],
     hints: ["The blank does not count in either distance.", "A move can be undone by the next move. Do not put the board you just came from back in the queue.", "Work out the Manhattan distance once for each search node and store it."],
