@@ -33,28 +33,27 @@ import u4a from "./csa-year/u4a.js";
 import u4 from "./csa-year/u4.js";
 import apa from "./csa-year/apa.js";
 import apb from "./csa-year/apb.js";
+import { CSA_TESTS } from "../course/schedule.js";
 
-// ---------------------------------------------------------------- the calendar: change dates here
+// ---------------------------------------------------------------- the calendar: test dates are in course/schedule.js
 // The countdown on Home shows the next of these. Tests can also be added on the Class tab, with no change to this file.
-const DATES = [
-  { name: "The Unit 3 Test", date: "2027-01-12" },
-  { name: "The AP exam", date: "2027-05-12" },
-];
+const DATES = CSA_TESTS.map(({ name, date, note }) => ({ name: "The " + name + (/^Grade/.test(note || "") ? ` (${note.toLowerCase()})` : ""), date }));
 // A topic's review questions stay out of review until its date, so nothing is practiced before it is taught.
-// These are estimates from last year's pace (Unit 4 tests on 1/27, 2/9, 2/24, and 3/17). Change them to fit the class.
+// These follow the plan for F Block, spring 2027.
 const OPENS = {
-  arrays: "2027-01-13", files: "2027-01-13",
-  arraylist: "2027-01-28",
-  search: "2027-02-10", twod: "2027-02-10",
-  recursion: "2027-02-25",
+  arrays: "2027-01-21",
+  arraylist: "2027-02-01",
+  search: "2027-02-16", twod: "2027-02-22",
+  files: "2027-03-04", recursion: "2027-03-15",
 };
 // Practice tests by group. past: the unit is finished, so the group is listed under Earlier this year.
 const GROUPS = [
   { name: "Unit 3 Test: Class Creation", date: "2027-01-12", ids: /^(u3|q6|q7)/ },
-  { name: "Arrays Quiz", ids: /^q8/ },
-  { name: "Arrays, ArrayList, Searching, and Sorting Test", ids: /^c4/ },
-  { name: "Unit 4 Test: Data Collections", ids: /^u4/ },
-  { name: "AP Practice Exam", ids: /^ap[ab]/ },
+  { name: "Arrays Quiz", date: "2027-01-28", ids: /^q8/ },
+  { name: "Arrays, ArrayList, Searching, and Sorting Test", date: "2027-02-25", ids: /^c4/ },
+  { name: "Unit 4 Test: Data Collections", date: "2027-03-11", ids: /^u4/ },
+  { name: "AP Practice Exam A", date: "2027-04-12", ids: /^apa/ },
+  { name: "AP Practice Exam B", date: "2027-05-11", ids: /^apb/ },
   { name: "Units 1 and 2 together", past: true, ids: /^(ps|pm2|mt|cr|cfr)/ },
   { name: "Unit 2: Selection and Iteration", past: true, ids: /^(u2|q3|q4|q5)/ },
   { name: "Unit 1: Using Objects and Methods", past: true, ids: /^(u1|q1|q2)/ },

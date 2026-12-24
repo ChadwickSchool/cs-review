@@ -1,3 +1,4 @@
+// Not in use since December 2026: the quests have been changed in course/csa-quests/index.js since, and running this would undo that.
 // Writes course/csa-quests/index.js for Chadwick from the crawler project's quest list (the same file the Sierra Canyon site
 // uses, written by its make_spring.py). The Chadwick class starts the crawler in January, so this takes out what leans on
 // the fall: the fall branches, Quest 24 (it cuts up a November project), and mentions of Quests 1 to 17.

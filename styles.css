@@ -598,7 +598,12 @@ details.xexits ul { margin: 4px 0 0; padding-left: 1.1em; }
 
 /* The Quests tab (AP CSA): quests-ui.js */
 .questlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.questlist a { display: grid; grid-template-columns: 6.5em 1fr auto; gap: 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: inherit; }
+.duelist { list-style: none; padding: 0; margin: 0 0 10px; }
+.duelist li { display: grid; grid-template-columns: 5.5em 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.duelist li:last-child { border-bottom: 0; }
+.duelist .qdate { color: var(--muted); font-variant-numeric: tabular-nums; }
+.duelist li.past { opacity: .6; }
+.questlist a { display: grid; grid-template-columns: 7.5em 1fr auto; gap: 10px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: inherit; }
 .questlist a:hover { background: var(--surface-2); }
 .questlist .qdate { color: var(--muted); font-variant-numeric: tabular-nums; }
 .questlist .qname { font-weight: 600; }

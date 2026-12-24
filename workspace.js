@@ -11,6 +11,7 @@ import { md } from "./md.js";
 import { quests } from "./course/csa-quests/index.js";
 import { starters } from "./course/csa-quests/starters.js";
 import { startPair, swapPair, endPair, watchPair, roleOf, partner } from "./pairs.js";
+import { bst } from "./course/bst-work.js";
 import { percolation } from "./course/percolation-work.js";
 import { queues } from "./course/queues-work.js";
 import { collinear } from "./course/collinear-work.js";
@@ -33,7 +34,7 @@ import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-export const PROJECT_WORK = { 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
+export const PROJECT_WORK = { 4: bst, 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
 // Labs. Those with lab: true (1, 2, 5, and 6) have no tests to write first. The others work like projects. The student writes one program, then answers questions about machines that only the server can run.
 export const LAB_WORK = [mystery, counts, faster, eggs, bytes, sorts, twosorts, shell, shuffle, atwork, merge, inversions, orders, fewest, quick, select, equals, jars, heap, heapsort, stream, meals, table, words, ranktree, range];
 const projectOf = (task) => [...Object.values(PROJECT_WORK), ...LAB_WORK].find((p) => p.task === task);
@@ -43,8 +44,8 @@ const openGates = (proj, work) => proj.gates.filter((g) => work?.passes?.[g.test
 // Which project the teacher's pages show, for each course.
 const picked = (course) => { const l = Object.keys(TASKS).filter((t) => TASKS[t].course === course); let t = ""; try { t = sessionStorage.getItem("work-task-" + course); } catch (e) {} return l.includes(t) ? t : l[0]; };
 const pick = (course, t) => { try { sessionStorage.setItem("work-task-" + course, t); } catch (e) {} };
-// Quests 41 and 42 need the game's log and a debugger, so for now they stay in VS Code.
-export const inEditor = (q) => q.n <= 40;
+/** What a student makes theirs, without the lines about the game: it runs only on a computer that has the crawler. */
+export const yoursText = (q) => q.yours.body.split("\n").filter((l) => !l.startsWith("- **In the game:**")).join("\n").trim();
 const clock = (ms) => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min${m < 5 && s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`; };
 const when = (t) => (t ? new Date(t).toLocaleString("en-US", { weekday: "short", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 const base = (f) => f.split("/").pop();
@@ -103,7 +104,7 @@ export async function renderWork(view, id, ctx) {
   const q = /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
   let les = lessonOf(id);
   if (id === TEST_ID) { const t = await ctx.getTest().catch(() => null); if (!t || (!t.open && !ctx.isTeacher())) { ctx.toast("The Python Test is not open."); location.hash = "lesson-17"; return; } les = testLesson(t); }
-  if ((!q && !proj && !les) || (q && !inEditor(q))) { location.hash = "home"; return; }
+  if (!q && !proj && !les) { location.hash = "home"; return; }
   const task = q ? "crawler" : les ? "python" : proj.task, sid = ctx.sid(), wid = ctx.backend.workId(sid, task), start = q ? starters : les ? les.start || {} : proj.starters;
   view.innerHTML = '<p class="muted">Opening your work...</p>';
   let work, pair = null, mate = null, role = "solo", mwid = "";
@@ -146,7 +147,7 @@ export async function renderWork(view, id, ctx) {
     if (lab) return readLab(el);
     if (q) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#quest-${q.n}">Quest page</a></p><h1>Quest ${q.n} · ${esc(q.title)}</h1><p>${inline(q.intro)}</p>
       <h2>What you write</h2>${md(q.write)}<h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
-      ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(q.yours.body)}` : ""}
+      ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(yoursText(q))}` : ""}
       <h2>Hints</h2>${q.start.map((h, k) => `<details${k ? " hidden" : ""}><summary>Hint ${k + 1}</summary><div>${md(h)}</div></details>`).join("")}
       <h2>Challenge · ${esc(q.challenge.title)}</h2><p class="small muted">Extra. Not graded.</p>${md(q.challenge.body)}`;
     else el.innerHTML = `<p class="small"><a href="#projects">All projects</a>${proj.label ? "" : ` · <a href="#project-${proj.n}">Project page</a>`}</p><h1>${proj.label || `Project ${proj.n}`} · ${esc(proj.title)}</h1>

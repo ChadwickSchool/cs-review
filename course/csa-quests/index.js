@@ -1,18 +1,18 @@
-// Written by tools/make-quests.mjs. The checker in the crawler template uses the same row names, so do not reword the rows.
+// The crawler quests. The words first came from the crawler project (tools/make-quests.mjs). They have been changed here since, so change them here, and do
+// not run that tool again. The checker (algs-grader/crawler/tests) uses the same row names. date: the class it is started in. due: the class it is due.
 export const quests = [
  {
   "n": 18,
   "title": "Your Monster",
-  "date": "2027-01-07",
-  "day": "Thu 1/7",
+  "date": "2027-01-06",
+  "day": "Wed 1/6",
   "meeting": "Anatomy of a class",
   "ced": "3.3",
   "minutes": "15 + 5",
   "file": "src/mine/Monster.java",
-  "intro": "The dungeon crawler comes with its own `Monster` class. Now you write yours. When it works, every monster in the game is made from your class as well.",
+  "intro": "A dungeon needs monsters. Write the class that every one of them is made from.",
   "write": "| | what it does |\n|---|---|\n| six `private` instance variables | a name, a health, the most health, an attack, a row and a column |\n| `new Monster(String monsterName, int startHealth, int attackPower, int startRow, int startCol)` | Health starts full: the health and the most health are both `startHealth`. The row comes before the column. |\n| `String getName()` | Returns the name. |\n| `int getHealth()` | Returns the health. |\n| `int getMaxHealth()` | Returns the health it started with. |\n| `int getAttack()` | Returns the attack. |\n| `int getRow()` | Returns the row. |\n| `int getCol()` | Returns the column. |",
   "steps": [
-   "Finish the Setup page first. Open your crawler folder in VS Code and run `git status` in the terminal.\n\n*You should see* `On branch classes`.",
    "Open `src/mine/Monster.java`. Delete the `NOT STARTED YET` line. Leave `package mine;` at the top: it keeps your classes apart from the game's.",
    "Inside the braces, declare the six instance variables, each one `private`.",
    "Write the constructor. Copy its header from the table exactly. Give every instance variable a value.",
@@ -63,7 +63,9 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": "2027-01-11",
+  "dueDay": "Mon 1/11"
  },
  {
   "n": 19,
@@ -74,7 +76,7 @@ export const quests = [
   "ced": "3.4",
   "minutes": "15 + 5",
   "file": "src/mine/Monster.java",
-  "intro": "The game makes the monsters for each level. It knows the level, not the health. A second constructor takes the level and works out the rest.",
+  "intro": "A level says how strong its monsters are, and not how much health they have. A second constructor takes the level and works out the rest.",
   "write": "| | what it does |\n|---|---|\n| `new Monster(String monsterName, int level)` | The monster stands at row 0, column 0. Its attack is `1 + level / 2`. Its health is your formula (Yours) and starts full. Its first statement calls the five-value constructor with `this(...)`. |",
   "steps": [
    "In `src/mine/Monster.java`, under your first constructor, write the header `public Monster(String monsterName, int level)`.",
@@ -125,19 +127,21 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": "2027-01-14",
+  "dueDay": "Thu 1/14"
  },
  {
   "n": 20,
   "title": "Hurt, Alive, Described",
-  "date": null,
-  "day": null,
+  "date": "2027-01-07",
+  "day": "Thu 1/7",
   "meeting": "Accessors, mutators, toString",
   "ced": "3.5",
   "minutes": "15 + 5",
   "file": "src/mine/Monster.java",
-  "intro": "Getters read an object. Now write the methods that change one, and one that describes it. From here on, every hit in the game goes through your `takeDamage`.",
-  "write": "| | what it does |\n|---|---|\n| `void takeDamage(int amount)` | Lowers the health by `amount`. Health never goes below 0. |\n| `boolean isAlive()` | True while the health is above 0. |\n| `String describe()` | One line about this monster, in your format (Yours). |\n\nThe game calls `describe()`. A `toString()` of your own also works in Java, and the AP subset scan flags it, because the exam never asks for one.",
+  "intro": "Getters read an object. Now write the methods that change one, and one that describes it.",
+  "write": "| | what it does |\n|---|---|\n| `void takeDamage(int amount)` | Lowers the health by `amount`. Health never goes below 0. |\n| `boolean isAlive()` | True while the health is above 0. |\n| `String describe()` | One line about this monster, in your format (Yours). |\n\nOther classes call `describe()`. A `toString()` of your own also works in Java, and the AP subset scan flags it, because the exam never asks for one.",
   "steps": [
    "In `src/mine/Monster.java`, write `takeDamage`.",
    "Write `isAlive`.",
@@ -188,13 +192,15 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": "2027-01-14",
+  "dueDay": "Thu 1/14"
  },
  {
   "n": 21,
   "title": "A Hero from a Description",
-  "date": null,
-  "day": null,
+  "date": "2027-01-14",
+  "day": "Thu 1/14",
   "meeting": "A class from a spec",
   "ced": "3.3 to 3.5",
   "minutes": "30",
@@ -250,13 +256,15 @@ export const quests = [
   },
   "log": [
    "Name one accessor and one mutator in `Hero`, and say how you can tell from the header.",
-   "`heal` returns an `int`. What would a caller like the game lose if `heal` were `void`?",
-   "When does the game call your battle cry method, and what does it return for `new Hero(\"Mote\", 7, 3)`?"
+   "`heal` returns an `int`. What would a caller lose if `heal` were `void`?",
+   "What does your own method do, and what does it return for `new Hero(\"Mote\", 7, 3)`?"
   ],
   "points": 7,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": "2027-01-21",
+  "dueDay": "Thu 1/21"
  },
  {
   "n": 22,
@@ -313,13 +321,15 @@ export const quests = [
   },
   "log": [
    "After `Combat.attack(rook, grub)`, the caller's `grub` has less health, though `attack` returned an `int`. Why?",
-   "`strongerOf` returns `a` or `b`. What would go wrong in the game if it returned a new `Monster` with the same values?",
+   "`strongerOf` returns `a` or `b`. What would go wrong if it returned a new `Monster` with the same values?",
    "In your special move, which situation does the most damage, and which values decide it?"
   ],
   "points": 7,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": null,
+  "dueDay": null
  },
  {
   "n": 23,
@@ -330,7 +340,7 @@ export const quests = [
   "ced": "3.7",
   "minutes": "15 + 5",
   "file": "src/mine/Combat.java and src/mine/Monster.java",
-  "intro": "Your `Combat` takes over the game's arithmetic, and `Monster` keeps one count shared by every monster.",
+  "intro": "Your `Combat` does the arithmetic of a fight, and `Monster` keeps one count shared by every monster.",
   "write": "In `Combat`:\n\n| | what it does |\n|---|---|\n| `static int damage(int attackPower, int defense)` | The attack minus the defense, and always at least 1. |\n| `static int clamp(int value, int low, int high)` | `value`, kept from `low` to `high`, both ends included. |\n| `static int distance(int row1, int col1, int row2, int col2)` | How many squares apart two places are, across plus down. Never negative. |\n\nIn `Monster`:\n\n| | what it does |\n|---|---|\n| a `private static int` | how many monsters have been made, by either constructor |\n| `static int getMade()` | Returns that count. |",
   "steps": [
    "In `src/mine/Combat.java`, write `damage`, `clamp` and `distance`. They promise the same as the given `Combat` in `given/API.md`.",
@@ -355,7 +365,7 @@ export const quests = [
   "stuck": "Breakpoint on the line that adds 1 to the count, F5 (Mac: Fn+F5), **Check one quest**, `Quest23`. Each stop is one new monster.",
   "yours": {
    "title": "Every Turn",
-   "body": "In `Combat`, a method with this header exactly:\n\n```\npublic static String eachTurn(int turn)\n```\n\nIt returns a line for the game to print at the end of that turn, or `\"\"` for nothing. What it says, and on which turns, is yours. It may use `Monster.getMade()`.\n\n- It gives `\"\"` on some turns from 1 to 12 and a line on others.\n- The same turn always gives the same line (no `Math.random`), at most 60 characters, on one line.\n- **In the game:** at the end of every turn, the game prints what your `eachTurn` returns.",
+   "body": "In `Combat`, a method with this header exactly:\n\n```\npublic static String eachTurn(int turn)\n```\n\nIt returns a line to print at the end of that turn, or `\"\"` for nothing. What it says, and on which turns, is yours. It may use `Monster.getMade()`.\n\n- It gives `\"\"` on some turns from 1 to 12 and a line on others.\n- The same turn always gives the same line (no `Math.random`), at most 60 characters, on one line.\n- **In the game:** at the end of every turn, the game prints what your `eachTurn` returns.",
    "rows": [
     "Yours: Combat.eachTurn gives \"\" on some turns from 1 to 12 and a line on others",
     "Yours: the same turn gives the same line, at most 60 characters"
@@ -385,7 +395,9 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": null,
+  "dueDay": null
  },
  {
   "n": 25,
@@ -444,13 +456,15 @@ export const quests = [
   },
   "log": [
    "In a constructor whose parameter is called `health`, what does `health = health;` do, and what does `this.health = health;` do?",
-   "When the game runs `ogre.isStrongerThan(grub)`, which monster is `this` and which is `other`?",
+   "In the call `ogre.isStrongerThan(grub)`, which monster is `this` and which is `other`?",
    "State your rule for stronger in one sentence, and give two monsters where it does not just pick the one with more health."
   ],
   "points": 6,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": null,
+  "dueDay": null
  },
  {
   "n": 26,
@@ -461,8 +475,8 @@ export const quests = [
   "ced": "3.1, 3.2",
   "minutes": "20 + 10",
   "file": "my/design26.txt, src/mine/YourClass.java and src/mine/Hook26.java",
-  "intro": "Design a class the game does not have: a trap, a companion, a merchant, the weather, a lantern. Describe it first, the way an AP free response question would, then write it. `Hook26` puts it in the game. On Mon 1/25 a partner answers your description as a free response.",
-  "write": "| | |\n|---|---|\n| `my/design26.txt` | What your class is and keeps track of, then one line for each constructor and method: what it takes, what it returns, what it does. |\n| `src/mine/YourClass.java` | Your class, under a name of your own. At least two `private` instance variables, a constructor with a parameter, a method that returns a value, and a `void` method that changes an instance variable. |\n| `src/mine/Hook26.java` | Keeps one object of your class and uses it in `onTurn`, which the game calls at the end of every turn. |",
+  "intro": "Design a class of your own for a dungeon: a trap, a companion, a merchant, the weather, a lantern. Describe it first, the way an AP free response question would, then write it. `Hook26` uses it, turn by turn. A partner can answer your description as a free response.",
+  "write": "| | |\n|---|---|\n| `my/design26.txt` | What your class is and keeps track of, then one line for each constructor and method: what it takes, what it returns, what it does. |\n| `src/mine/YourClass.java` | Your class, under a name of your own. At least two `private` instance variables, a constructor with a parameter, a method that returns a value, and a `void` method that changes an instance variable. |\n| `src/mine/Hook26.java` | Keeps one object of your class and uses it in `onTurn`, which is called at the end of every turn. |",
   "steps": [
    "Write `my/design26.txt` before any code.",
    "Make `src/mine/YourClass.java` with your class's name, capitalized, and `package mine;` as its first line.",
@@ -486,7 +500,7 @@ export const quests = [
   "stuck": "Breakpoint inside `onTurn`, F5 (Mac: Fn+F5), **Play the game**, then take a step. The Variables pane shows your object under the static variable.",
   "yours": {
    "title": "The Whole Design",
-   "body": "The whole class is yours. Two rows check the parts the game and your partner depend on.\n\n- `my/design26.txt` names your class, and every constructor and public method in it.\n- `onTurn` returns `\"\"` on some turns, and no line longer than 60 characters.\n- **In the game:** at the end of every turn, the game prints what your `onTurn` returns.",
+   "body": "The whole class is yours. Two rows check the parts other code and your partner depend on.\n\n- `my/design26.txt` names your class, and every constructor and public method in it.\n- `onTurn` returns `\"\"` on some turns, and no line longer than 60 characters.\n- **In the game:** at the end of every turn, the game prints what your `onTurn` returns.",
    "rows": [
     "Yours: my/design26.txt names your class, and every constructor and public method",
     "Yours: onTurn gives \"\" on some turn, and no line over 60 characters"
@@ -512,13 +526,15 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 3,
-  "section": "3"
+  "section": "3",
+  "due": null,
+  "dueDay": null
  },
  {
   "n": 27,
   "title": "Your Bestiary",
-  "date": null,
-  "day": null,
+  "date": "2027-01-21",
+  "day": "Thu 1/21",
   "meeting": "Array creation and access",
   "ced": "4.3",
   "minutes": "15 + 5",
@@ -576,13 +592,15 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-01-22",
+  "dueDay": "Fri 1/22"
  },
  {
   "n": 28,
   "title": "The Report Again",
-  "date": null,
-  "day": null,
+  "date": "2027-01-22",
+  "day": "Fri 1/22",
   "meeting": "Traversal: indexed for and enhanced for",
   "ced": "4.4",
   "minutes": "15 + 5",
@@ -640,13 +658,15 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-01-25",
+  "dueDay": "Mon 1/25"
  },
  {
   "n": 29,
   "title": "Who Leads the Pack",
-  "date": null,
-  "day": null,
+  "date": "2027-01-25",
+  "day": "Mon 1/25",
   "meeting": "Standard array algorithms",
   "ced": "4.5",
   "minutes": "15 + 5",
@@ -700,13 +720,15 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-01-26",
+  "dueDay": "Tue 1/26"
  },
  {
   "n": 30,
   "title": "Turn Order",
-  "date": null,
-  "day": null,
+  "date": "2027-01-26",
+  "day": "Tue 1/26",
   "meeting": "Shift, reverse, swap",
   "ced": "4.5",
   "minutes": "15 + 5",
@@ -763,18 +785,20 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-01-28",
+  "dueDay": "Thu 1/28"
  },
  {
   "n": 31,
   "title": "Your Inventory",
-  "date": null,
-  "day": null,
+  "date": "2027-02-01",
+  "day": "Mon 2/1",
   "meeting": "Wrapper classes, ArrayList",
   "ced": "4.7, 4.8",
   "minutes": "15 + 15",
   "file": "src/mine/Inventory.java",
-  "intro": "What the party carries, as an `ArrayList<String>` that grows and shrinks. When yours works, the game keeps the party's things in it.",
+  "intro": "What the party carries, as an `ArrayList<String>` that grows and shrinks.",
   "write": "| | what it does |\n|---|---|\n| a `private ArrayList<String>` | one String for each item |\n| `new Inventory()` | An empty inventory. |\n| `void add(String item)` | One more of that item. |\n| `void addMany(String item, int count)` | `count` more of it. |\n| `int count(String item)` | How many of that item. |\n| `boolean remove(String item)` | Takes out ONE copy and returns true, or returns false when there is none. |\n| `int size()` | How many items in all. |",
   "steps": [
    "Open `src/mine/Inventory.java` and delete the `NOT STARTED YET` line. Under `package mine;`, add `import java.util.ArrayList;`.",
@@ -798,7 +822,7 @@ export const quests = [
   "stuck": "Breakpoint inside the loop of `remove`, F5 (Mac: Fn+F5), **Check one quest**, `Quest31`. Watch `size()` drop by one.",
   "yours": {
    "title": "An Item of Your Own",
-   "body": "Two static methods with these headers exactly:\n\n```\npublic static String yourItem()\npublic static int yourItemHeals()\n```\n\n`yourItem` is the name of something the party can eat or drink, and `yourItemHeals` is how much health it gives back.\n\n- The name is one lowercase word of 3 to 12 letters that the game does not already use (not potion, gold, shield, arrow, stone or key).\n- It heals from 1 to 4.\n- **In the game:** the first loot on every level also gives your item. Type `use` and the leader has it.",
+   "body": "Two static methods with these headers exactly:\n\n```\npublic static String yourItem()\npublic static int yourItemHeals()\n```\n\n`yourItem` is the name of something the party can eat or drink, and `yourItemHeals` is how much health it gives back.\n\n- The name is one lowercase word of 3 to 12 letters and none of these: potion, gold, shield, arrow, stone, key.\n- It heals from 1 to 4.\n- **In the game:** the first loot on every level also gives your item. Type `use` and the leader has it.",
    "rows": [
     "Yours: yourItem() is one new lowercase word",
     "Yours: yourItemHeals() is from 1 to 4"
@@ -824,18 +848,20 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-02-02",
+  "dueDay": "Tue 2/2"
  },
  {
   "n": 32,
   "title": "Your Party",
-  "date": null,
-  "day": null,
+  "date": "2027-02-02",
+  "day": "Tue 2/2",
   "meeting": "ArrayList traversal",
   "ced": "4.9",
   "minutes": "20 + 5",
   "file": "src/mine/Party.java",
-  "intro": "Your heroes, in an `ArrayList<Hero>` of the `Hero` you wrote in Quest 21. When yours works, the game asks your party who is standing and who is strongest.",
+  "intro": "Your heroes, in an `ArrayList<Hero>` of the `Hero` you wrote in Quest 21.",
   "write": "| | what it does |\n|---|---|\n| a `private ArrayList<Hero>` | the heroes, in order |\n| `new Party()` | An empty party. |\n| `void add(Hero hero)`, `int size()`, `Hero get(int index)` | Add one, count them, get one. |\n| `int totalHealth()` | Everyone's health right now, added up. |\n| `int strongestIndex()` | The index of the biggest attack. A tie goes to the first. |\n| `boolean anyAlive()` | True when at least one hero is still standing. |\n| `int find(String name)` | The index of the hero with that name, or -1. |",
   "steps": [
    "Open `src/mine/Party.java`, delete the `NOT STARTED YET` line, and import `ArrayList`.",
@@ -886,13 +912,15 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-02-04",
+  "dueDay": "Thu 2/4"
  },
  {
   "n": 33,
   "title": "Wearing Off",
-  "date": null,
-  "day": null,
+  "date": "2027-02-04",
+  "day": "Thu 2/4",
   "meeting": "ArrayList algorithms; the remove-while-traversing trap",
   "ced": "4.10",
   "minutes": "15 + 5",
@@ -921,7 +949,7 @@ export const quests = [
   "stuck": "Breakpoint on the line in `tick` that removes, F5 (Mac: Fn+F5), **Check one quest**, `Quest33`. Watch `i` and `names.size()` after each remove.",
   "yours": {
    "title": "A Powerup of Your Own",
-   "body": "Two static methods with these headers exactly:\n\n```\npublic static String yourPowerup()\npublic static int yourTurns()\n```\n\n- The name is one lowercase word of 3 to 12 letters that the game does not already use (not might, guard or regen).\n- It lasts from 3 to 15 turns.\n- **In the game:** the first powerup on every level also switches yours on, and while it lasts every hit is 1 stronger.",
+   "body": "Two static methods with these headers exactly:\n\n```\npublic static String yourPowerup()\npublic static int yourTurns()\n```\n\n- The name is one lowercase word of 3 to 12 letters and none of these: might, guard, regen.\n- It lasts from 3 to 15 turns.\n- **In the game:** the first powerup on every level also switches yours on, and while it lasts every hit is 1 stronger.",
    "rows": [
     "Yours: yourPowerup() is one new lowercase word",
     "Yours: yourTurns() is from 3 to 15"
@@ -947,13 +975,15 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-02-09",
+  "dueDay": "Tue 2/9"
  },
  {
   "n": 34,
   "title": "Find It",
-  "date": null,
-  "day": null,
+  "date": "2027-02-16",
+  "day": "Tue 2/16",
   "meeting": "Linear and binary search",
   "ced": "4.14",
   "minutes": "20",
@@ -1006,18 +1036,20 @@ export const quests = [
   "points": 5,
   "yoursPoints": 0,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-02-18",
+  "dueDay": "Thu 2/18"
  },
  {
   "n": 35,
   "title": "High Scores",
-  "date": null,
-  "day": null,
+  "date": "2027-02-18",
+  "day": "Thu 2/18",
   "meeting": "Selection sort and insertion sort",
   "ced": "4.15",
   "minutes": "20 + 5",
   "file": "src/mine/Scores.java",
-  "intro": "A high-score table, highest first, sorted two ways. Trace each one in the debugger before you trust it.",
+  "intro": "A high-score table, highest first, sorted two ways. Trace each one on paper before you trust it.",
   "write": "| | what it does |\n|---|---|\n| `static void selectionSort(int[] scores)` | Sorts the array in place, highest first: for each place, find the best of the rest and swap it there. |\n| `static void insertionSort(int[] scores)` | The same order, by taking each score in turn and shifting the lower ones along until it fits. |\n\nNo `Arrays.sort`, and no second array.",
   "steps": [
    "Open `src/mine/Scores.java` and delete the `NOT STARTED YET` line.",
@@ -1072,18 +1104,20 @@ export const quests = [
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4A"
+  "section": "4A",
+  "due": "2027-02-22",
+  "dueDay": "Mon 2/22"
  },
  {
   "n": 36,
   "title": "The Level in 2D",
-  "date": null,
-  "day": null,
+  "date": "2027-02-22",
+  "day": "Mon 2/22",
   "meeting": "2D array creation and access",
   "ced": "4.11",
   "minutes": "15 + 5",
   "file": "src/mine/Level.java",
-  "intro": "A level is rows of tiles. Your `Level` keeps them in a `String[][]`, row first. When it works, every level in the game is held in yours.",
+  "intro": "A level is rows of tiles. Your `Level` keeps them in a `String[][]`, row first.",
   "write": "| | what it does |\n|---|---|\n| a `private String[][]` | the tiles: `tiles[row][col]`, each a one-character String |\n| `new Level(String[] rows)` | One row of text per row, every row the same length. Each character becomes one tile. |\n| `int getRows()`, `int getCols()` | How many rows, and how many columns. |\n| `String tileAt(int row, int col)` | The tile there. Off the edge of the level is `\"#\"`, a wall. |\n| `void setTile(int row, int col, String tile)` | Changes one tile. Off the edge does nothing. |",
   "steps": [
    "**Start the branch for Unit 4B, once,** if Quest 35's pull request did not already: `git checkout main`, `git pull`, `git switch -c grids`, `git push -u origin grids`.",
@@ -1128,24 +1162,26 @@ export const quests = [
   },
   "log": [
    "In `tiles[r][c]`, which number picks the row? How do you know?",
-   "What does `tileAt(-1, 0)` return, and why does the game need it to?",
+   "What does `tileAt(-1, 0)` return, and why is that better than an exception?",
    "How many rows and columns is your own level?"
   ],
   "points": 7,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-02-23",
+  "dueDay": "Tue 2/23"
  },
  {
   "n": 37,
   "title": "Count and Find",
-  "date": null,
-  "day": null,
+  "date": "2027-02-23",
+  "day": "Tue 2/23",
   "meeting": "Row-major and column-major traversal",
   "ced": "4.12",
   "minutes": "15 + 5",
   "file": "src/mine/Level.java",
-  "intro": "Row by row is row-major. Column by column is column-major. The game counts and finds tiles the first way, and your minimap draws the level your way.",
+  "intro": "Row by row is row-major. Column by column is column-major. You count and find tiles the first way, and your minimap draws the level your way.",
   "write": "| | what it does |\n|---|---|\n| `int countTiles(String tile)` | How many squares hold that tile. |\n| `int findRow(String tile)`, `int findCol(String tile)` | The row and the column of the first copy, row by row. -1 when there is none. |\n| `String column(int col)` | That column's tiles, top to bottom, as one String. |",
   "steps": [
    "In `src/mine/Level.java`, write `countTiles` with a loop inside a loop.",
@@ -1195,13 +1231,15 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-02-25",
+  "dueDay": "Thu 2/25"
  },
  {
   "n": 38,
   "title": "Neighbors",
-  "date": null,
-  "day": null,
+  "date": "2027-03-01",
+  "day": "Mon 3/1",
   "meeting": "2D traces",
   "ced": "4.13",
   "minutes": "15 + 5",
@@ -1254,13 +1292,15 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-03-02",
+  "dueDay": "Tue 3/2"
  },
  {
   "n": 39,
   "title": "Row by Row",
-  "date": null,
-  "day": null,
+  "date": "2027-03-02",
+  "day": "Tue 3/2",
   "meeting": "2D algorithms: row sums, column operations, search",
   "ced": "4.13",
   "minutes": "15 + 5",
@@ -1314,18 +1354,20 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-03-04",
+  "dueDay": "Thu 3/4"
  },
  {
   "n": 40,
   "title": "Load It",
-  "date": null,
-  "day": null,
+  "date": "2027-03-04",
+  "day": "Thu 3/4",
   "meeting": "Text files with File and Scanner",
   "ced": "4.6",
   "minutes": "20 + 5",
   "file": "src/mine/Level.java and my/level.txt",
-  "intro": "Until now the game has read `my/level.txt` for you. Now your `Level` reads it.",
+  "intro": "A level can come from a file. Now your `Level` reads `my/level.txt`.",
   "write": "| | what it does |\n|---|---|\n| `static Level load(String path) throws FileNotFoundException` | Reads the file with `new Scanner(new File(path))`, skips blank lines and lines that start with `//`, and returns a new `Level` of the rows that are left. |\n\nAt the top of `Level.java`, under `package mine;`:\n\n```\nimport java.io.File;\nimport java.io.FileNotFoundException;\nimport java.util.ArrayList;\nimport java.util.Scanner;\n```",
   "steps": [
    "Add the four imports.",
@@ -1348,7 +1390,7 @@ export const quests = [
   "stuck": "Breakpoint on the line that adds a row, F5 (Mac: Fn+F5), **Check one quest**, `Quest40`. Each stop is one line of the file.",
   "yours": {
    "title": "Your File Format",
-   "body": "Make `my/level.txt` explain itself.\n\n- A comment line names each tile your level uses, as in `// # wall   . floor   @ start   M a rat`.\n- `Level.load(\"my/level.txt\")` gives a level that passes the game's level check: one `@`, at least one `+`, at most one `B`, and only the nine tiles.\n- **In the game:** when your level starts, your `load` reads `my/level.txt` too, and the game says whether it read the same level.",
+   "body": "Make `my/level.txt` explain itself.\n\n- A comment line names each tile your level uses, as in `// # wall   . floor   @ start   M a rat`.\n- `Level.load(\"my/level.txt\")` gives a level that follows the rules: one `@`, at least one `+`, at most one `B`, and only the nine tiles.\n- **In the game:** when your level starts, your `load` reads `my/level.txt` too, and the game says whether it read the same level.",
    "rows": [
     "Yours: my/level.txt has a comment line that names each tile it uses",
     "Yours: Level.load(\"my/level.txt\") passes the game's level check"
@@ -1374,21 +1416,23 @@ export const quests = [
   "points": 6,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-03-08",
+  "dueDay": "Mon 3/8"
  },
  {
   "n": 41,
   "title": "The Play Log",
-  "date": null,
-  "day": null,
+  "date": "2027-03-08",
+  "day": "Mon 3/8",
   "meeting": "Data sets; ethical and social issues of data collection",
   "ced": "4.1, 4.2",
   "minutes": "15 + 10",
-  "file": "src/mine/PlayLog.java",
-  "intro": "Every game you play writes `my/playlog.txt`: one line a turn. Read it, and decide what it should and should not record.",
+  "file": "src/mine/PlayLog.java and my/playlog.txt",
+  "intro": "`my/playlog.txt` is the log of one game: one line a turn. Read it, and decide what a log should and should not record.",
   "write": "Each line of `my/playlog.txt` after the first is one turn, six values separated by spaces:\n\n```\nturn level row col health event\n12 2 3 5 17 hit\n```\n\n`event` is one word: `move`, `hit`, `hurt`, `loot`, `power`, `item`, `trap`, `level`, `won` or `lost`. The first line starts with `//`.\n\n| | what it does |\n|---|---|\n| a `private ArrayList<String>` | the lines, without the `//` line |\n| `new PlayLog(String path) throws FileNotFoundException` | Reads the file with `new Scanner(new File(path))`. |\n| `int turns()` | How many lines. |\n| `int count(String event)` | How many lines end with that event. |\n| `int deepestLevel()` | The biggest level number in the log. |",
   "steps": [
-   "Play a game: `bash scripts/play.sh --text`. Then open `my/playlog.txt` and read it.",
+   "Open `my/playlog.txt` and read it. It is given, and it is there to read.",
    "Open `src/mine/PlayLog.java`, delete the `NOT STARTED YET` line, and add the imports from Quest 40.",
    "Write the constructor, then `turns`.",
    "Write `count` and `deepestLevel`. `line.split(\" \")` gives the six values. `Integer.parseInt` makes one a number.",
@@ -1427,37 +1471,38 @@ export const quests = [
    ]
   },
   "log": [
-   "The log records where you were on every turn. Who could learn what from that, if the game sent it somewhere?",
+   "The log records where the player was on every turn. Who could learn what from that, if a game sent it somewhere?",
    "Name one thing the log does not record that a game company might want, and say whether it should.",
-   "What does your question ask, and what was the answer for the last game you played?"
+   "What does your question ask, and what is the answer for the log in `my/playlog.txt`?"
   ],
   "points": 6,
   "yoursPoints": 2,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-03-09",
+  "dueDay": "Tue 3/9"
  },
  {
   "n": 42,
   "title": "Trace It",
-  "date": null,
-  "day": null,
+  "date": "2027-03-15",
+  "day": "Mon 3/15",
   "meeting": "Recursion, tracing only",
   "ced": "4.16, 4.17",
   "minutes": "25",
   "file": "src/mine/Reach.java and my/trace42.txt",
-  "intro": "`src/mine/Reach.java` is given: a recursive method that asks whether the door can be reached, and two small recursive methods. You never write a recursive method. You trace these, on your own level, and write what you find in `my/trace42.txt`.",
-  "write": "`Reach.canReach(map, row, col)` marks each square it visits with `\"v\"` and tries up, right, down, then left. `||` stops at the first `true`.\n\n`my/trace42.txt` holds your answers, one after each colon:\n\n| line | your answer |\n|---|---|\n| `reachable:` | `yes` or `no`: can `canReach`, started at your `@`, reach a door on your level? |\n| `calls:` | How many times `canReach` was called in all, the first call included. |\n| `third:` | The third square it marked `\"v\"`, as `row,col`. |\n| `digits(40712):` | What `Reach.digits(40712)` returns. |\n| `fold(\"crawl\"):` | What `Reach.fold(\"crawl\")` returns. |",
+  "intro": "`Reach.java` is given: a recursive method that asks whether the door can be reached, and two small recursive methods. You never write a recursive method. You trace these on paper, and write what you find in `my/trace42.txt`.",
+  "write": "`Reach.canReach(map, row, col)` marks each square it visits with `\"v\"` and tries up, right, down, then left. `||` stops at the first `true`. Trace it on this level, from the `@`. Rows and columns count from 0, so the `@` is at 1,1.\n\n```\n######\n#@.#.#\n##..+#\n######\n```\n\n`my/trace42.txt` holds your answers, one after each colon:\n\n| line | your answer |\n|---|---|\n| `reachable:` | `yes` or `no`: can `canReach`, started at the `@`, reach the door, `+`? |\n| `calls:` | How many times `canReach` was called in all, the first call included. |\n| `third:` | The third square it marked `\"v\"`, as `row,col`. |\n| `digits(40712):` | What `Reach.digits(40712)` returns. |\n| `fold(\"crawl\"):` | What `Reach.fold(\"crawl\")` returns. |",
   "steps": [
    "Open `src/mine/Reach.java` and read all of it. Do not change it.",
    "Trace `digits(40712)` on paper: one line per call, down to the base case, then back up with the values.",
    "Trace `fold(\"crawl\")` the same way.",
-   "Breakpoint on the first line of `canReach`. Open `Reach.java`, F5 (Mac: Fn+F5), **Run this file**: its `main` reads your `my/level.txt` and starts `canReach` at your `@`. Step with F11 (Mac: Fn+F11). The Call Stack pane shows one frame a call.",
-   "Note the first three squares it marks. Put a breakpoint on the line after the `canReach` call in `main`, F5 (Mac: Fn+F5) to run to it, and read `calls` in the Variables pane.",
-   "Write your five answers in `my/trace42.txt`. Run `bash scripts/check.sh Quest42`.",
-   "**Pull request: Unit 4 is done.** Commit and push on `grids`. On GitHub: **Pull requests**, **New pull request**, base `main`, compare `grids`, **Create**, **Merge**, **Confirm**. Then `git checkout main` and `git pull`."
+   "Copy the level onto paper. Trace `canReach` from the `@`. Write one line for each call: the row, the column, and what it returns. Indent a line when it is called from the one above.",
+   "Mark each square with a v as you go. Note the third one.",
+   "Count the lines, and write your five answers in `my/trace42.txt`. Run `bash scripts/check.sh Quest42`."
   ],
   "rows": [
-   "reachable: Reach.canReach from your @ on your level",
+   "reachable: canReach from the @ on the level above",
    "calls: how many calls that one canReach made in all",
    "third: the third square it marked v, as row,col",
    "digits(40712)",
@@ -1466,14 +1511,14 @@ export const quests = [
   "start": [
    "Every call adds 1 to `calls`, even one that returns at once because it is off the edge or on a wall.",
    "`||` stops at the first `true`: once a call reaches the door, the directions after it are never tried.",
-   "A square is marked `\"v\"` before the four calls from it, so the first square marked is your `@`."
+   "A square is marked `\"v\"` before the four calls from it, so the first square marked is the `@`."
   ],
-  "stuck": "Breakpoint on the first line of `canReach`, F5 (Mac: Fn+F5), **Run this file** with `Reach.java` open. If `calls:` is off, step again and count the calls that return `false` at once: off the edge, a wall, or a square already marked.",
+  "stuck": "",
   "yours": null,
   "challenge": {
    "title": "The Middles",
    "file": "my/trace42.txt",
-   "body": "`Reach.search` is a recursive binary search. `main` runs it once. Trace `search` for 45 in `{2, 5, 8, 12, 16, 23, 38, 56, 72, 91}`, from `low` 0 and `high` 9, and write the middle values it checks, in order, after `search(45):`, separated by spaces.",
+   "body": "`Reach.search` is a recursive binary search. Trace `search` for 45 in `{2, 5, 8, 12, 16, 23, 38, 56, 72, 91}`, from `low` 0 and `high` 9, and write the middle values it checks, in order, after `search(45):`, separated by spaces.",
    "rows": [
     "search(45): the middle values search checks, in order"
    ],
@@ -1485,11 +1530,13 @@ export const quests = [
   "log": [
    "What is the base case of `digits`, and what would happen without it?",
    "Why does `canReach` mark a square before it makes the four calls, and not after?",
-   "On your level, which direction did `canReach` try first that led nowhere?"
+   "Which direction did `canReach` try first that led nowhere?"
   ],
   "points": 5,
   "yoursPoints": 0,
   "unit": 4,
-  "section": "4B"
+  "section": "4B",
+  "due": "2027-03-16",
+  "dueDay": "Tue 3/16"
  }
 ];

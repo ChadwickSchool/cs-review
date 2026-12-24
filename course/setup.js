@@ -1,12 +1,10 @@
-// The Setup page (AP CSA): GitHub, Java, Git, and VS Code, then the student's own copy of the crawler.
-// Part 1 is Wed 1/6 (35 minutes). Part 2 is the start of Thu 1/7. TEMPLATE is the public template repository.
-const ORG = "ChadwickSchool", TEMPLATE = "ap-csa-crawler", REPO = "csa-crawler", TEACHER = "jd12";
+// Setting up VS Code, for the optional projects. Everything with a due date is written on the site.
 const F = "```";
 
 export const SETUP = {
-  intro: "**Post AP I: do Part 1 only**, then open the [Projects](#projects) page. **AP CSA:** do both parts. By the end, your laptop can run Java, and you have your own copy of the dungeon crawler on GitHub. Do the steps in order. Do not go on until you see what each green box says.",
+  intro: "You need this only for the optional projects, 5 and 11 to 15. Everything else is written on this site. Do the steps in order. Do not go on until you see what each green box says.",
   parts: [
-    { title: "Part 1 · Wednesday 1/6 · everyone", note: "35 minutes. Start the downloads in Steps 2 and 3 early, and do the other steps while they run.", steps: [
+    { title: "Four things to install", note: "About 35 minutes. Start the downloads in Steps 2 and 3 early, and do the other steps while they run.", steps: [
       { title: "GitHub account",
         both: `Go to [github.com](https://github.com). If you have an account, sign in. If not, press **Sign up**.
 
@@ -34,41 +32,13 @@ Then come back to this site and press **Sign in with GitHub** on the first page.
         after: "In VS Code, click the Extensions icon on the left edge (four squares). Search for **Extension Pack for Java**, the one by Microsoft, and press **Install**.",
         see: "**Extension Pack for Java** in the list of installed extensions." },
     ] },
-    { title: "Part 2 · Thursday 1/7 · AP CSA", note: "About 20 minutes at the start of class. If Part 1 went quickly, go on to this today.", steps: [
-      { title: "Your own copy of the crawler",
-        both: `Open [this link](https://github.com/new?template_owner=${ORG}&template_name=${TEMPLATE}&name=${REPO}&visibility=private) while signed in to GitHub. It starts a new repository from the class template.
-
-- Owner: you.
-- Repository name: \`${REPO}\`
-- Choose **Private**, then press **Create repository**.
-
-On the new page, open **Settings**, then **Collaborators**, then **Add people**, and add \`${TEACHER}\`. That lets your work be read and graded.`,
-        see: `A page at \`github.com/your-username/${REPO}\` with folders named \`src\`, \`given\`, \`my\`, and \`scripts\`.` },
-      { title: "Clone it to your laptop",
-        both: `Make a folder for this class that is **not** inside iCloud, OneDrive, or Google Drive. Your home folder is fine. Those services move files while Git is using them.
-
-In VS Code:
-
-1. Open the Command Palette: Cmd+Shift+P on a Mac, Ctrl+Shift+P on Windows.
-2. Type **Git: Clone** and press Enter, then **Clone from GitHub**. Sign in when the browser asks.
-3. Pick \`${REPO}\`, then pick your class folder.
-4. Press **Open**, and then **Yes, I trust the authors**.`,
-        see: "The folder `src` in the left panel, with a folder named `mine` inside it." },
-      { title: "Run the game",
-        both: `In VS Code, open **Terminal**, **New Terminal**. Type:\n\n${F}\nbash scripts/play.sh --text\n${F}\n\nType \`d\` and Enter to walk right. Type \`quit\` and Enter to stop. For the version with pictures, leave off \`--text\`.`,
-        see: "A map made of letters and symbols, and it changes when you move." },
-      { title: "Your branch",
-        both: `Your work goes on a branch named \`classes\`. The branch \`main\` stays as it is until a pull request. In the same terminal, type these one at a time:\n\n${F}\ngit switch -c classes\ngit push -u origin classes\nbash scripts/check.sh Quest18\n${F}`,
-        see: "`not started` next to Quest 18. That is right: Quest 18 is what you write next, on the [Quests](#quests) page." },
-    ] },
   ],
   trouble: `| What you see | What to do |
 |---|---|
 | \`command not found: javac\` or \`javac is not recognized\` | Close the terminal and open a new one. If it still happens, run the Java installer again. |
 | \`javac\` gives a number lower than 21 | An older Java is in front. Install version 21, open a new terminal, and check again. |
 | \`bash\` is not recognized (Windows) | The terminal is not Git Bash. In VS Code, press the arrow beside the plus sign in the terminal and pick **Git Bash**. |
-| \`No such file or directory\` for \`scripts/play.sh\` | VS Code is open on the wrong folder. Use **File**, **Open Folder**, and pick \`${REPO}\`. |
 | \`Permission denied\` when you push | VS Code is signed in to a different GitHub account. Click the person icon at the bottom left and sign out, then push again. |
 | The laptop asks for an administrator's password | The laptop is managed by someone else. Raise your hand, and share a screen with a partner today. |`,
-  daily: `${F}\ngit status\n${F}\n\n*You should see* \`On branch classes\`. Work, run the checker, and at the end of class:\n\n${F}\ngit add .\ngit commit -m "Quest 18: constructor and getters"\ngit push\n${F}\n\nRefresh your repository's page on GitHub, pick the \`classes\` branch, and look for your commit. If it is not there, it was not pushed.`,
+  daily: "Then open the page of an optional project, and press **Get the project**.",
 };

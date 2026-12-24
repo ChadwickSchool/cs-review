@@ -10,20 +10,21 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 
 | Course | Review questions | Practice tests | Other |
 |---|---|---|---|
-| AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | Setup page, 24 crawler quests |
+| AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | 24 crawler quests, with due dates |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 26, and 12 projects, 4 to 15 |
 | Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
 | GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
-- **Setup** (`#setup`) opens without signing in, so students can use it before they have an account.
+- **Nothing to install.** Everything with a due date is written on the site. `#setup` has the steps for VS Code, for the optional projects (5 and 11 to 15).
+- **Due dates** are at the top of Quests and Projects.
 - **Quests** has one page for each quest, with a slot for a walkthrough video. A teacher pastes a YouTube link on the page.
 - **Class** (teachers) has the roster, each student's work, time on the site, assessments on the calendar, and official exams.
 - **Questions** (teachers) fixes a question's wording or answer, or hides it, for everyone at once.
 
 ## The editor
 
-Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues, Collinear Points, 8 Puzzle, and KD Trees) are written on the site. The code is in `workspace.js`. A server compiles and runs it: `server/` in the private `algs-grader` project, with its address in `site.js` (`runner`). Until that is filled in, students can write and save but not run.
+The quests, the labs, and Projects 4 and 6 to 10 (Binary Search Tree, Percolation, Deques and Randomized Queues, Collinear Points, 8 Puzzle, and KD Trees) are written on the site. The code is in `workspace.js`. A server compiles and runs it: `server/` in the private `algs-grader` project, with its address in `site.js` (`runner`). Until that is filled in, students can write and save but not run.
 
 - **Tests first.** In a project, only the test file is open. The server runs a student's tests on a correct version and on 14 broken ones, and opens the project when they catch 11. It refuses to run the project before that, whatever the page says. On the **Work** page a teacher can open it for one student.
 - **No pasting.** Text gets in by typing. Code can be moved around inside the editor, not pasted in or copied out. Students cannot select or print the quest and project pages.
@@ -35,7 +36,7 @@ Quests 18 to 40 and Projects 6 to 10 (Percolation, Deques and Randomized Queues,
 
 ## Labs
 
-Labs 1 to 5, on the analysis of algorithms, come after Project 5 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 19 to 22, on priority queues, come after Project 8 and before Project 9. Labs 23 to 26, on symbol tables and search trees, come after Project 9 and before Project 10. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+Labs 1 to 5, on the analysis of algorithms, come after Project 4 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 19 to 22, on priority queues, come after Project 8 and before Project 9. Labs 23 to 26, on symbol tables and search trees, come after Project 9 and before Project 10. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -147,13 +148,14 @@ A middle school course, 45 minutes on Tuesdays and Thursdays. Students learn the
 
 | To change | Edit |
 |---|---|
-| Test dates in the countdown, and when each Unit 4 topic opens | the top of `decks/csa.js` (`DATES`, `OPENS`) |
+| Test dates, and due dates for projects and labs | `course/schedule.js` |
+| When each Unit 4 topic opens, and the dates of practice tests | the top of `decks/csa.js` (`OPENS`, `GROUPS`) |
 | When a project's review opens | `OPENS` in `decks/dsa.js` |
-| Project pages: words, dates, Classroom links | `course/dsa-projects.js` (add `date` and `day`, or `accept`) |
+| Project pages: words, Classroom links | `course/dsa-projects.js` |
 | The account the project repositories are in | `OWNER` in `course/dsa-projects.js` |
-| Quest dates | `DAYS` in `tools/make-quests.mjs`, or `date` and `day` in `course/csa-quests/index.js` |
+| Quests: words, and dates (`date` and `day` for the class, `due` and `dueDay`) | `course/csa-quests/index.js` |
 | GameShell's missions, hints, classes, and dates | `course/gameshell/missions.js` |
-| The setup steps | `course/setup.js` |
+| The steps for VS Code | `course/setup.js` |
 | The school name and the first password | `site.js` |
 | Sections and course names | `courses.js`, and `deckCourses` in `firestore.rules` |
 | Review questions | `decks/csa-u1` to `decks/csa-u4`, `decks/dsa` |
@@ -175,7 +177,7 @@ A teacher can also add a test on the **Class** tab, with no change to any file.
 
 ## Known limits
 
-- The Unit 4 opening dates are estimates from the 2025-26 pace. Quests 20 and later have no dates.
+- Students cannot play the crawler itself on the site. The quests leave out the lines about the game.
 - Quest 24 is left out: it cuts up a project this class has not written.
-- The Post AP I block and the project dates are not set. Review for every project is open.
+- Review for every project is open from the start.
 - Practice tests from the first site have no difficulty labels.

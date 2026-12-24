@@ -1,19 +1,19 @@
 // The Post AP I projects, in order. Everything here is written for this site; the full assignment for Projects 6 to 15 is
 // Princeton's (algs4, by Robert Sedgewick, Kevin Wayne, and others), linked on each page, and is not copied here.
-// To give a project a date, add date: "YYYY-MM-DD" and day: "Tue 1/19". For a Classroom link, add accept: "https://...".
+// Due dates are in course/schedule.js. For a Classroom link, add accept: "https://...".
 export const OWNER = "jd12";   // the GitHub account the project repositories are in
 const P = "https://coursera.cs.princeton.edu/algs4/assignments/";
 const spec = (x) => ({ spec: P + x + "/specification.php", faq: P + x + "/faq.php" });
 
 export const projects = [
   { n: 4, title: "Binary Search Tree", repo: "binary-search-tree", topic: "Trees, recursion, iterators, generics",
-    intro: "Build a binary search tree from its nodes up: the node, a set of tools that work on any binary tree, and then the tree itself.",
-    files: ["a class for each interface in `support/structures`: `BinaryTreeNode`, `BinaryTreeUtility`, and `BinarySearchTree`", "`Configuration.java`, which tells the tests which classes are yours"],
+    intro: "First write tools that work on any binary tree: its depth, its balance, and three ways to go through it. Then build a search tree with them.",
+    files: ["`Trees.java`", "`SearchTree.java`", "your own tests in `TreesTest.java` and `SearchTreeTest.java`, which come first"],
     know: ["Recursion on a tree: a base case for an empty tree, then the left and right subtrees", "Preorder, inorder, and postorder traversals, and using a stack in place of recursion", "`Comparable` and generic classes"],
-    steps: ["Read the three interfaces in `support/structures`. The comments say what each method returns and when it throws.", "Write your node class and return it from `createBinaryTreeNode` in `Configuration.java`. Run `BinaryTreeNodeTest`.", "Write depth, balance, and the search tree check. Then write the inorder and postorder iterators, with `PreOrderIterator` as a model. Run `BinaryTreeUtilityTest`.", "Write `add`, `contains`, and `size`, then the minimum and maximum, then the iterator. Leave `remove` for last. Run `BinarySearchTreeTest`."],
-    goals: ["Each iterator is ready at once, even for a tree of a million nodes. It works out the next value only when asked.", "`isBalanced` visits each node once."],
-    hints: ["Every test fails until `Configuration.java` returns your class in place of `null`. Do that first for each part.", "Draw a tree with two equal values. Decide which side equal values go on, and check that `add`, `contains`, and `remove` agree.", "For `remove`, draw the three cases before you write code: no children, one child, two children."],
-    test: "BinaryTreeNodeTest" },
+    steps: ["Write tests for `Trees`. Draw a tree on paper first, and write down its three orders.", "Write `depth`, `isBalanced`, and `isBST`.", "Write the three iterators. Each one keeps a stack.", "Write tests for `SearchTree`.", "Write `SearchTree`. Do `add`, `contains`, `size`, and the iterator before `remove`. Then do `remove`, one case at a time."],
+    goals: ["Each iterator is ready at once, even for a big tree. It works out the next value only when asked.", "`isBalanced` visits each node once."],
+    hints: ["Draw a tree with two equal values. Equal values go on the left. Check that `add`, `contains`, and `remove` agree.", "For `remove`, draw the three cases before writing code: no children, one child, two children.", "For `isBST`, comparing each node with its two children is not enough. Find a tree that shows why."],
+    test: "TreesTest" },
   { n: 5, title: "Priority Queue", repo: "priority-queue-student", topic: "Heaps, comparators, abstract classes",
     intro: "Build a heap in an array, with the order decided by a comparator. Then use one heap class to make both a min queue and a max queue.",
     files: ["a class that extends `AbstractArrayHeap`", "a min queue and a max queue that implement `PriorityQueue`", "a `Comparator<Integer>`", "`Configuration.java`"],

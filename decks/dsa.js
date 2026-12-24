@@ -4,6 +4,7 @@
 import review from "./dsa/review.js";
 import more from "./dsa/projects.js";
 import { projects } from "../course/dsa-projects.js";
+import { DSA_TESTS, PROJECT_DUE } from "../course/schedule.js";
 
 const OPENS = { /* p13: "2027-04-01" */ };
 // The project each question in review.js belongs to. Questions in projects.js name their own.
@@ -25,7 +26,7 @@ export default {
   id: "dsa",
   course: "Post AP I",
   title: "Data Structures and Algorithms",
-  dates: projects.filter((p) => p.date).map((p) => ({ name: `Project ${p.n}: ${p.title}`, date: p.date })),
+  dates: [...DSA_TESTS.map(({ name, date, note }) => ({ name: name + (note ? ` (${note.toLowerCase()})` : ""), date })), ...projects.filter((p) => PROJECT_DUE[p.n]).map((p) => ({ name: `Project ${p.n}: ${p.title}`, date: PROJECT_DUE[p.n] }))],
   lang: "java",
   typeNames: { mcq: "Multiple choice", output: "Type the output", code: "Free response" },
   focus: [

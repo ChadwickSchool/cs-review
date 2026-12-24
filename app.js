@@ -286,7 +286,7 @@ function coursePickers(mine) {
 }
 function renderBar() {
   const r = location.hash.slice(1) || "home";
-  const links = [["home", "Home"], ...(course.quests ? [["setup", "Setup"], ["quests", "Quests"]] : []), ...(course.projects ? [["setup", "Setup"], ["projects", "Projects"]] : []), ...(course.lessons ? [["lessons", "Assignments"]] : []), ...(course.shell ? [["missions", "Missions"], ["play", "Play"]] : []), ...(hasReview() ? [["review", "Review"], ["misses", "My misses"]] : []), ...(deck.mock ? [["mock", deck.mock.name]] : [])];
+  const links = [["home", "Home"], ...(course.quests ? [["quests", "Quests"]] : []), ...(course.projects ? [["projects", "Projects"]] : []), ...(course.lessons ? [["lessons", "Assignments"]] : []), ...(course.shell ? [["missions", "Missions"], ["play", "Play"]] : []), ...(hasReview() ? [["review", "Review"], ["misses", "My misses"]] : []), ...(deck.mock ? [["mock", deck.mock.name]] : [])];
   if (isTeacher()) links.push(["teacher", "Class"]);
   if (isTeacher() && (course.quests || course.projects || course.lessons || course.shell)) links.push(["work-list", "Work"]);
   if (canEdit() && hasReview()) links.push(["questions", "Questions"]);
@@ -331,7 +331,6 @@ function renderSignIn() {
         : `<button class="btn primary big" id="signin">${ghIcon} Sign in with GitHub</button>
         <p class="small muted">Use the GitHub account you made or gave in class. No GitHub account? Use your school email below.</p>`}
     </div>
-    <p class="small">First time here? Start with <a href="#setup">Setup day</a>.</p>
     <form class="stack" id="pwform" autocomplete="on">
       <b>Or sign in with your school email</b>
       <label class="small muted" for="pwemail">School email</label>
@@ -367,7 +366,7 @@ function renderNotOnList() {
   view.className = "";
   view.innerHTML = user.provider === "github" ? `<section class="panel signin enter">
     <h1>You are not on a class list yet</h1>
-    <p>You signed in as <b>@${esc(user.login || "")}</b>. A request to add this account has been sent. Until it is accepted, you can go on with <a href="#setup">Setup day</a>.</p>
+    <p>You signed in as <b>@${esc(user.login || "")}</b>. A request to add this account has been sent. Check again in a minute.</p>
     <p class="muted">If this is not the GitHub account you use for class, sign out and sign in with that one.</p>
     <div class="row"><button class="btn" id="again">Check again</button><button class="btn ghost" id="so2">Sign out</button></div>
   </section>` : `<section class="panel signin enter">
@@ -490,8 +489,8 @@ function renderHome() {
     </div>` : ""}
     ${course.quests ? `<div class="panel mode">
       <span class="eyebrow">Quests</span>
-      <p class="small muted">Write the classes that run the dungeon crawler, one quest at a time, in VS Code on your own computer.</p>
-      <div class="row"><a class="btn big" href="#quests">Open the quests</a><a class="btn ghost" href="#setup">Setup day</a></div>
+      <p class="small muted">Write the classes that run the dungeon crawler, one quest at a time, in the site's editor.</p>
+      <div class="row"><a class="btn big" href="#quests">Open the quests</a></div>
     </div>` : ""}
     ${deck.mock ? `<div class="panel mode">
       <span class="eyebrow">${esc(deck.mock.name)}</span>

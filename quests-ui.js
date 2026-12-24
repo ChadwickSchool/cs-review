@@ -1,4 +1,4 @@
-// The Quests tab (AP CSA, spring): the crawler quests students do in VS Code on their own computers. Each quest page has
+// The Quests tab (AP CSA, spring): the crawler quests, which students write in the site's editor. Each quest page has
 // a slot for the walkthrough video, the steps, the rows the checker runs, hints that open one at a time, Yours, the
 // challenge, and the log questions. A teacher pastes a YouTube link into the slot (stored in Firestore, videos/<id>).
 // The words come from the crawler project (course/csa-quests/index.js is generated: see the comment at its top).
@@ -7,17 +7,18 @@ import { md } from "./md.js";
 import { SETUP } from "./course/setup.js";
 import { site } from "./site.js";
 import { esc } from "./editor.js";
-import { inEditor, steps } from "./workspace.js";
+import { steps, yoursText } from "./workspace.js";
+import { datesPanel, isoToday as today } from "./dates-ui.js";
+import { CSA_TESTS } from "./course/schedule.js";
 
 export { quests };
 const $ = (sel, root = document) => root.querySelector(sel);
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
 const videoKey = (courseId, n) => `${courseId}-q${n}`;
 const SECTIONS = [
-  { id: "3", title: "Unit 3 · Your own classes", branch: "classes" },
-  { id: "4A", title: "Unit 4A · Arrays, ArrayList, searching and sorting", branch: "arrays" },
-  { id: "4B", title: "Unit 4B · 2D arrays, files, data, recursion", branch: "grids" },
+  { id: "3", title: "Unit 3 · Your own classes" },
+  { id: "4A", title: "Unit 4A · Arrays, ArrayList, searching and sorting" },
+  { id: "4B", title: "Unit 4B · 2D arrays, files, data, recursion" },
 ];
 
 // A YouTube link in any of its usual shapes, or the 11-character id alone. null when it is not one.
@@ -31,16 +32,16 @@ export function youtubeId(text) {
 /** The list: every quest by date, the next one marked. */
 export async function renderQuestList(view, api) {
   const videos = await api.videos();
-  const t = today(), next = quests.find((q) => q.date && q.date >= t);
+  const t = today(), next = quests.filter((q) => q.due && q.due >= t).sort((a, b) => a.due.localeCompare(b.due) || a.n - b.n)[0];
   view.innerHTML = `<section class="hero">
       <h1>Quests</h1>
-      <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You write them here, in the site's editor. For the last two you also need <a href="#setup">Setup</a>.</p>
+      <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You write them here, in the site's editor. There is nothing to install.</p>
     </section>
+    ${datesPanel([...quests.filter((q) => q.due).map((q) => ({ date: q.due, name: `Quest ${q.n}, ${q.title}`, href: "#quest-" + q.n })), ...CSA_TESTS.map((x) => ({ ...x, test: true }))])}
     ${SECTIONS.map((sec) => { const list = quests.filter((q) => q.section === sec.id); return list.length ? `<section class="panel">
       <h2>${esc(sec.title)}</h2>
-      <p class="small muted">Branch <code>${esc(sec.branch)}</code> · pull request after Quest ${list[list.length - 1].n}</p>
-      <ol class="questlist">${list.map((q) => `<li class="${q === next ? "next" : q.date && q.date < t ? "past" : ""}">
-          <a href="#quest-${q.n}"><span class="qdate">${esc(q.day || "Date to come")}</span><span class="qname">Quest ${q.n} · ${esc(q.title)}</span><span class="qmeta">${q.points} points${videos[videoKey(api.courseId, q.n)] ? ' · <span class="badge">video</span>' : ""}${q === next ? ' · <span class="badge now">next</span>' : ""}</span></a>
+      <ol class="questlist">${list.map((q) => `<li class="${q === next ? "next" : q.due && q.due < t ? "past" : ""}">
+          <a href="#quest-${q.n}"><span class="qdate">${q.due ? "Due " + esc(q.dueDay) : "Optional"}</span><span class="qname">Quest ${q.n} · ${esc(q.title)}</span><span class="qmeta">${q.points} points${videos[videoKey(api.courseId, q.n)] ? ' · <span class="badge">video</span>' : ""}${q === next ? ' · <span class="badge now">next</span>' : ""}</span></a>
         </li>`).join("")}</ol>
     </section>` : ""; }).join("")}
     <section class="panel small muted"><p>Your files carry over from one quest to the next. The numbers skip 24, so nothing is missing.</p></section>`;
@@ -67,21 +68,20 @@ export async function renderQuest(view, n, api) {
     <section class="panel">
       <p class="small muted">Unit ${q.section || q.unit} · ${esc(q.meeting)} · CED ${esc(q.ced)}</p>
       <h1>Quest ${q.n} · ${esc(q.title)}</h1>
-      <p><b>${q.day ? esc(q.day) + ", in class. " : ""}About ${esc(q.minutes)} minutes. ${q.points} points${yp ? `, ${yp} in Yours` : ""}.</b><br>File: ${q.file.split(" and ").map((f) => f.split(", ").map((g) => `<code>${esc(g)}</code>`).join(", ")).join(" and ")}</p>
+      <p><b>${q.due ? `Started in class ${esc(q.day)}. Due ${esc(q.dueDay)}. ` : "Optional. "}About ${esc(q.minutes)} minutes. ${q.points} points${yp ? `, ${yp} in Yours` : ""}.</b><br>File: ${q.file.split(" and ").map((f) => f.split(", ").map((g) => `<code>${esc(g)}</code>`).join(", ")).join(" and ")}</p>
       <div class="noprint" id="qvideo">${videoHTML(vid, q)}</div>
       ${api.isTeacher() ? `<form class="row small noprint" id="vidform"><label>YouTube link <input name="yt" size="40" value="${vid ? `https://youtu.be/${esc(vid)}` : ""}" placeholder="https://youtu.be/..."></label><button class="btn small">Save</button>${vid ? '<button type="button" class="btn small ghost" id="vidrm">Remove</button>' : ""}<span id="vidmsg" class="muted" role="status"></span></form>` : ""}
       <p>${inline(q.intro)}</p>
-      <div class="row noprint">${inEditor(q) ? `<a class="btn primary" href="#work-q${q.n}">Open the editor</a>` : ""}${api.isTeacher() ? '<button class="btn ghost small" id="qprint">Print this quest</button>' : ""}</div>
+      <div class="row noprint"><a class="btn primary" href="#work-q${q.n}">Open the editor</a>${api.isTeacher() ? '<button class="btn ghost small" id="qprint">Print this quest</button>' : ""}</div>
     </section>
     <section class="panel"><h2>What you write</h2>${md(q.write)}</section>
-    <section class="panel"><h2>Steps</h2><ol class="qsteps">${(inEditor(q) ? steps(q) : q.steps).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
-      ${inEditor(q) ? "" : `<p class="small"><b>Stuck on a row?</b> ${inline(q.stuck)}</p>`}</section>
+    <section class="panel"><h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol></section>
     <section class="panel"><h2>The rows the checker runs</h2>
-      <p class="small muted">One point a row. ${inEditor(q) ? "<b>Check</b>, in the editor," : `<code>bash scripts/check.sh Quest${q.n}</code>`} runs them all and shows each FAIL with the call it made, what came back, and what should have.</p>
+      <p class="small muted">One point a row. <b>Check</b>, in the editor, runs them all and shows each FAIL with the call it made, what came back, and what should have.</p>
       ${rowsTable(q.rows, 1, 1)}
       <h3>Getting started</h3><p class="small muted">Open one hint. Try again. Open the next only if you are still stuck.</p>${hints(q.start, "Hint")}
     </section>
-    ${q.yours ? `<section class="panel"><h2>Yours · ${esc(q.yours.title)}</h2>${md(q.yours.body)}${rowsTable(q.yours.rows, main + 1, 1)}</section>` : ""}
+    ${q.yours ? `<section class="panel"><h2>Yours · ${esc(q.yours.title)}</h2>${md(yoursText(q))}${rowsTable(q.yours.rows, main + 1, 1)}</section>` : ""}
     <section class="panel"><h2>Challenge · ${esc(q.challenge.title)}</h2>
       <p><b>Extra. Not graded. The checker marks it <code>extra</code>.</b> File: <code>${esc(q.challenge.file)}</code></p>
       ${md(q.challenge.body)}${rowsTable(q.challenge.rows, 1, "extra", "")}
@@ -141,10 +141,10 @@ export function renderSetup(view) {
   let n = 0;
   view.innerHTML = `<article class="quest">
     <nav class="questnav noprint"><a href="#home">Home</a><button class="btn ghost small" id="setupprint">Print</button></nav>
-    <section class="hero"><span class="eyebrow">${esc(site.school)}</span><h1>Setup day</h1><p>${inline(SETUP.intro)}</p></section>
+    <section class="hero"><span class="eyebrow">${esc(site.school)}</span><h1>Setting up VS Code</h1><p>${inline(SETUP.intro)}</p></section>
     ${SETUP.parts.map((part) => `<h2 class="setuppart">${esc(part.title)}</h2><p class="small muted">${inline(part.note)}</p>${part.steps.map((st) => step(st, ++n)).join("")}`).join("")}
     <section class="panel"><h2>If something breaks</h2>${md(SETUP.trouble)}</section>
-    <section class="panel"><h2>Every day after this</h2>${md(SETUP.daily)}</section>
+    <section class="panel"><h2>After this</h2>${md(SETUP.daily)}</section>
   </article>`;
   $("#setupprint", view).onclick = () => window.print();
 }
