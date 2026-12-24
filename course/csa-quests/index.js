@@ -10,7 +10,7 @@ export const quests = [
   "ced": "3.3",
   "minutes": "15 + 5",
   "file": "src/mine/Monster.java",
-  "intro": "A dungeon needs monsters. Write the class that every one of them is made from.",
+  "intro": "A dungeon needs monsters. Write the class that every one of them is made from. When it works, every monster in the crawler is made from yours.",
   "write": "| | what it does |\n|---|---|\n| six `private` instance variables | a name, a health, the most health, an attack, a row and a column |\n| `new Monster(String monsterName, int startHealth, int attackPower, int startRow, int startCol)` | Health starts full: the health and the most health are both `startHealth`. The row comes before the column. |\n| `String getName()` | Returns the name. |\n| `int getHealth()` | Returns the health. |\n| `int getMaxHealth()` | Returns the health it started with. |\n| `int getAttack()` | Returns the attack. |\n| `int getRow()` | Returns the row. |\n| `int getCol()` | Returns the column. |",
   "steps": [
    "Open `src/mine/Monster.java`. Delete the `NOT STARTED YET` line. Leave `package mine;` at the top: it keeps your classes apart from the game's.",
@@ -140,7 +140,7 @@ export const quests = [
   "ced": "3.5",
   "minutes": "15 + 5",
   "file": "src/mine/Monster.java",
-  "intro": "Getters read an object. Now write the methods that change one, and one that describes it.",
+  "intro": "Getters read an object. Now write the methods that change one, and one that describes it. From here on, every hit in the game goes through your `takeDamage`.",
   "write": "| | what it does |\n|---|---|\n| `void takeDamage(int amount)` | Lowers the health by `amount`. Health never goes below 0. |\n| `boolean isAlive()` | True while the health is above 0. |\n| `String describe()` | One line about this monster, in your format (Yours). |\n\nOther classes call `describe()`. A `toString()` of your own also works in Java, and the AP subset scan flags it, because the exam never asks for one.",
   "steps": [
    "In `src/mine/Monster.java`, write `takeDamage`.",
@@ -164,7 +164,7 @@ export const quests = [
   "stuck": "Breakpoint inside `takeDamage`, F5 (Mac: Fn+F5), **Check one quest**, `Quest20`. Each stop is one hit: read `amount` and `health` before the line runs.",
   "yours": {
    "title": "Your Description",
-   "body": "`describe()` returns one line in your format, such as `Grub 3/4, attack 2` or `Grub (hurt: 3 of 4)`.\n\n- It has the monster's name and its health right now, so it changes after a hit.\n- It is one line of at most 50 characters, and two monsters with different names get different lines.\n- **In the game:** `monsters` lists every monster with your `describe()`. Every hit goes through your `takeDamage`, and a monster falls when your `isAlive` says so.",
+   "body": "`describe()` returns one line in your format, such as `Grub 3/4, attack 2` or `Grub (hurt: 3 of 4)`.\n\n- It has the monster's name and its health right now, so it changes after a hit.\n- It is one line of at most 50 characters, and two monsters with different names get different lines.\n- **In the game:** press `M` and the game lists every monster with your `describe()`. Every hit goes through your `takeDamage`, and a monster falls when your `isAlive` says so.",
    "rows": [
     "Yours: describe() has the name and the health, and changes after a hit",
     "Yours: describe() is one line of at most 50 characters, different for different monsters"
@@ -300,7 +300,7 @@ export const quests = [
   "stuck": "Breakpoint on the `takeDamage` line inside `attack`, F5 (Mac: Fn+F5), **Check one quest**, `Quest22`. In the Variables pane, `m` has the same id as the monster the check made.",
   "yours": {
    "title": "Special Move",
-   "body": "In `Combat`, a special move with this header exactly:\n\n```\npublic static int special(Hero h, Monster m)\n```\n\nThe rule is yours: double damage on a monster above half health, a finishing blow on a weak one, more from a stronger hero. The monster loses its health through its own `takeDamage`, and `special` returns what it really lost.\n\n- It never takes more than twice the hero's attack, and it returns exactly what the monster lost.\n- Two different situations give different damage: your rule depends on the hero, the monster, or both.\n- **In the game:** `special d` (or `w`, `a`, `s`) uses it on the monster next to the leader, once per level.",
+   "body": "In `Combat`, a special move with this header exactly:\n\n```\npublic static int special(Hero h, Monster m)\n```\n\nThe rule is yours: double damage on a monster above half health, a finishing blow on a weak one, more from a stronger hero. The monster loses its health through its own `takeDamage`, and `special` returns what it really lost.\n\n- It never takes more than twice the hero's attack, and it returns exactly what the monster lost.\n- Two different situations give different damage: your rule depends on the hero, the monster, or both.\n- **In the game:** face a monster next to the leader and press `X` to use it, once per level.",
    "rows": [
     "Yours: special(hero, monster) returns what the monster lost, never more than twice the attack",
     "Yours: special does different damage in two different situations"
@@ -340,7 +340,7 @@ export const quests = [
   "ced": "3.7",
   "minutes": "15 + 5",
   "file": "src/mine/Combat.java and src/mine/Monster.java",
-  "intro": "Your `Combat` does the arithmetic of a fight, and `Monster` keeps one count shared by every monster.",
+  "intro": "Your `Combat` takes over the game's arithmetic, and `Monster` keeps one count shared by every monster.",
   "write": "In `Combat`:\n\n| | what it does |\n|---|---|\n| `static int damage(int attackPower, int defense)` | The attack minus the defense, and always at least 1. |\n| `static int clamp(int value, int low, int high)` | `value`, kept from `low` to `high`, both ends included. |\n| `static int distance(int row1, int col1, int row2, int col2)` | How many squares apart two places are, across plus down. Never negative. |\n\nIn `Monster`:\n\n| | what it does |\n|---|---|\n| a `private static int` | how many monsters have been made, by either constructor |\n| `static int getMade()` | Returns that count. |",
   "steps": [
    "In `src/mine/Combat.java`, write `damage`, `clamp` and `distance`. They promise the same as the given `Combat` in `given/API.md`.",
@@ -758,7 +758,7 @@ export const quests = [
   "stuck": "Breakpoint on the first line of `rotate`, F5 (Mac: Fn+F5), **Check one quest**, `Quest30`. Open the array in the Variables pane and step through the shift.",
   "yours": {
    "title": "Who Goes First",
-   "body": "A static method with this header exactly:\n\n```\npublic static int firstMover(int[] speeds)\n```\n\nIt returns the index of the fastest. When two or more tie for fastest, your rule picks: the first, the last, the one furthest back.\n\n- It always returns an index with the highest speed.\n- A comment right above it says how a tie is broken.\n- **In the game:** when a game starts, your `firstMover` on the heroes' attacks picks the leader, and Tab rotates your `TurnOrder` to the next one standing.",
+   "body": "A static method with this header exactly:\n\n```\npublic static int firstMover(int[] speeds)\n```\n\nIt returns the index of the fastest. When two or more tie for fastest, your rule picks: the first, the last, the one furthest back.\n\n- It always returns an index with the highest speed.\n- A comment right above it says how a tie is broken.\n- **In the game:** when a game starts, your `firstMover` on the heroes' attacks picks the leader, and `L` rotates your `TurnOrder` to the next one standing.",
    "rows": [
     "Yours: firstMover(speeds) is always an index with the highest speed",
     "Yours: a comment right above firstMover says how a tie is broken"
@@ -798,7 +798,7 @@ export const quests = [
   "ced": "4.7, 4.8",
   "minutes": "15 + 15",
   "file": "src/mine/Inventory.java",
-  "intro": "What the party carries, as an `ArrayList<String>` that grows and shrinks.",
+  "intro": "What the party carries, as an `ArrayList<String>` that grows and shrinks. When yours works, the game keeps the party's things in it.",
   "write": "| | what it does |\n|---|---|\n| a `private ArrayList<String>` | one String for each item |\n| `new Inventory()` | An empty inventory. |\n| `void add(String item)` | One more of that item. |\n| `void addMany(String item, int count)` | `count` more of it. |\n| `int count(String item)` | How many of that item. |\n| `boolean remove(String item)` | Takes out ONE copy and returns true, or returns false when there is none. |\n| `int size()` | How many items in all. |",
   "steps": [
    "Open `src/mine/Inventory.java` and delete the `NOT STARTED YET` line. Under `package mine;`, add `import java.util.ArrayList;`.",
@@ -822,7 +822,7 @@ export const quests = [
   "stuck": "Breakpoint inside the loop of `remove`, F5 (Mac: Fn+F5), **Check one quest**, `Quest31`. Watch `size()` drop by one.",
   "yours": {
    "title": "An Item of Your Own",
-   "body": "Two static methods with these headers exactly:\n\n```\npublic static String yourItem()\npublic static int yourItemHeals()\n```\n\n`yourItem` is the name of something the party can eat or drink, and `yourItemHeals` is how much health it gives back.\n\n- The name is one lowercase word of 3 to 12 letters and none of these: potion, gold, shield, arrow, stone, key.\n- It heals from 1 to 4.\n- **In the game:** the first loot on every level also gives your item. Type `use` and the leader has it.",
+   "body": "Two static methods with these headers exactly:\n\n```\npublic static String yourItem()\npublic static int yourItemHeals()\n```\n\n`yourItem` is the name of something the party can eat or drink, and `yourItemHeals` is how much health it gives back.\n\n- The name is one lowercase word of 3 to 12 letters and none of these: potion, gold, shield, arrow, stone, key.\n- It heals from 1 to 4.\n- **In the game:** the first loot on every level also gives your item. Press `U` and the leader has it.",
    "rows": [
     "Yours: yourItem() is one new lowercase word",
     "Yours: yourItemHeals() is from 1 to 4"
@@ -1074,7 +1074,7 @@ export const quests = [
   "stuck": "Breakpoint on the swap in `selectionSort`, F5 (Mac: Fn+F5), **Check one quest**, `Quest35`. Each stop is one pass: expand `scores` and compare it with your trace.",
   "yours": {
    "title": "What Your Score Counts",
-   "body": "How a game is scored is yours:\n\n```\npublic static int score(int gold, int steps, int monsters, int health)\n```\n\n`gold` collected, `steps` taken, `monsters` beaten, and the party's `health` left at the end.\n\n- It is never negative, and one more gold never lowers it.\n- It depends on at least two of the four.\n- **In the game:** when a game ends, the game shows your score and the high-score table from `my/scores.txt`, sorted by your `selectionSort`.",
+   "body": "How a game is scored is yours:\n\n```\npublic static int score(int gold, int steps, int monsters, int health)\n```\n\n`gold` collected, `steps` taken, `monsters` beaten, and the party's `health` left at the end.\n\n- It is never negative, and one more gold never lowers it.\n- It depends on at least two of the four.\n- **In the game:** when a game ends, the game shows your score and your high-score table, sorted by your `selectionSort`.",
    "rows": [
     "Yours: score(gold, steps, monsters, health) is never negative, and more gold never lowers it",
     "Yours: the score depends on at least two of the four"
@@ -1205,7 +1205,7 @@ export const quests = [
   "stuck": "Breakpoint on the `return` inside `findRow`, F5 (Mac: Fn+F5), **Check one quest**, `Quest37`. Read `r` and `c` when it stops.",
   "yours": {
    "title": "Your Minimap",
-   "body": "A drawing of the level in symbols of your own:\n\n```\npublic String minimapRow(int row)\n```\n\nIt returns one row, one character for each square.\n\n- Walls and floor are drawn with characters other than `#` and `.`.\n- Each kind of tile gets its own character, the same one everywhere.\n- **In the game:** type `minimap` and the level is drawn row by row with your `minimapRow`, with the party where it stands.",
+   "body": "A drawing of the level in symbols of your own:\n\n```\npublic String minimapRow(int row)\n```\n\nIt returns one row, one character for each square.\n\n- Walls and floor are drawn with characters other than `#` and `.`.\n- Each kind of tile gets its own character, the same one everywhere.\n- **In the game:** press `V` and the level is drawn row by row with your `minimapRow`, with the party where it stands.",
    "rows": [
     "Yours: minimapRow(row) is one character a square, with walls and floor redrawn",
     "Yours: each kind of tile gets its own character, the same one everywhere"
@@ -1390,7 +1390,7 @@ export const quests = [
   "stuck": "Breakpoint on the line that adds a row, F5 (Mac: Fn+F5), **Check one quest**, `Quest40`. Each stop is one line of the file.",
   "yours": {
    "title": "Your File Format",
-   "body": "Make `my/level.txt` explain itself.\n\n- A comment line names each tile your level uses, as in `// # wall   . floor   @ start   M a rat`.\n- `Level.load(\"my/level.txt\")` gives a level that follows the rules: one `@`, at least one `+`, at most one `B`, and only the nine tiles.\n- **In the game:** when your level starts, your `load` reads `my/level.txt` too, and the game says whether it read the same level.",
+   "body": "Make `my/level.txt` explain itself.\n\n- A comment line names each tile your level uses, as in `// # wall   . floor   @ start   M a rat`.\n- `Level.load(\"my/level.txt\")` gives a level that follows the rules: one `@`, at least one `+`, at most one `B`, and only the nine tiles.\n- **In the game:** when your level starts, your `load` reads `level.txt` too, and the game says whether it read the same level.",
    "rows": [
     "Yours: my/level.txt has a comment line that names each tile it uses",
     "Yours: Level.load(\"my/level.txt\") passes the game's level check"

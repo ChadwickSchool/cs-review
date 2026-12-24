@@ -132,6 +132,12 @@ A01 to A28 are typed and run on the site, except A16. A16 (packages with uv) and
 - **Small differences** from Python on a laptop: whole-number arrays are `int32` and not `int64`, ties can sort in another order (Ex 31, and drill 5 of Ex 35 scores 68 and not 67), and version numbers are a little older.
 - Answers to the drills and questions are only in the answer keys. Never put them here.
 
+## The crawler
+
+Students play the dungeon crawler on the site, on the classes they have written so far. **Play the crawler** is on the Quests page, and **Play** is in the editor of every quest. **Make the game yours** opens the files for their character, spell, level, and dialogue. From a student's page in **Work**, a teacher can play on that student's classes.
+
+The server runs the game (`algs-grader/server/Dungeon.java` and `crawler/host/GameHost.java`) and `game-ui.js` draws it. The pictures and sounds are in `game/`.
+
 ## GameShell
 
 A middle school course, 45 minutes on Tuesdays and Thursdays. Students learn the command line by playing [GameShell](https://github.com/phyver/GameShell).
@@ -173,11 +179,12 @@ A teacher can also add a test on the **Class** tab, with no change to any file.
 | `node tools/e2e-python.mjs`, `node tools/e2e-python-pairs.mjs` | types and runs every Python program in a browser. The top of each file says what to serve |
 | `node tools/verify-python.mjs` | compares the site's Python with ordinary Python, on every program, drill, and break |
 | `node tools/e2e-gameshell.mjs` | GameShell in a browser: opening, typing, saving, two tabs, starting over, and the teacher's pages |
+| `node tools/e2e-game.mjs` | the crawler in a browser: playing, the editor's Play button, a student's own files, and a teacher playing on a student's classes. It needs the server too |
 | `node tools/e2e.mjs` | the whole site in a browser (needs Playwright; build and serve on port 8765 first) |
 
 ## Known limits
 
-- Students cannot play the crawler itself on the site. The quests leave out the lines about the game.
+- In the crawler, a student's `new Random()` is not tied to the game's seed. If the server has to open a long game again, that game can turn out a little differently. `Math.random()` is fine.
 - Quest 24 is left out: it cuts up a project this class has not written.
 - Review for every project is open from the start.
 - Practice tests from the first site have no difficulty labels.

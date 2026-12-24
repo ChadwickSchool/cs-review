@@ -1,4 +1,4 @@
-import { renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield, zip, download } from "./workspace.js";
+import { renderGame, leaveCrawler, renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield, zip, download } from "./workspace.js";
 import { firebaseConfig, teacherGithubIds, teacherName, firebaseSdk } from "./firebase-config.js";
 import { firebaseBackend, demoBackend, studentId } from "./backend.js";
 import { openItems, blankCard, grade, skillMastery, buildSession, counts, buildMock, partBPoints, partBMax, rowsMax, normOut, normCell, DAY } from "./srs.js";
@@ -1828,7 +1828,7 @@ function routeNow() {
   // Students cannot copy out of, or print, the pages they work from.
   shield(!!me && !isTeacher() && /^#(quest|project|work|lesson-(?!1$|16$|29$))/.test(location.hash), toast);
   if (!location.hash.startsWith("#work-") || location.hash.startsWith("#work-list") || location.hash.startsWith("#work-of-")) leaveWork();
-  if (location.hash !== "#play") leaveGame();
+  if (location.hash !== "#play") leaveGame(); leaveCrawler();
   // Setup is open to everyone, before sign-in and before a student is on a roster.
   if (location.hash === "#setup" && (!user || !onRosterOrTeacher())) return renderSetup(view);
   if (!user) return renderSignIn();
@@ -1844,7 +1844,7 @@ function routeNow() {
   if (r === "work-list" && isTeacher()) return course.shell ? renderShellWork(view, workApi) : renderWorkList(view, workApi);
   if (r.startsWith("work-of-") && isTeacher()) return (course.shell ? renderShellWorkOf : renderWorkOf)(view, decodeURIComponent(r.slice(8)), workApi);
   if (r.startsWith("work-") && !r.startsWith("work-of-") && r !== "work-list") {
-    const need = /^work-q\d+$/.test(r) ? "quests" : /^work-a\d\dt?$/.test(r) ? "lessons" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
+    const need = /^work-(q\d+|game)$/.test(r) ? "quests" : /^work-a\d\dt?$/.test(r) ? "lessons" : "projects", c = course[need] ? course : myCourses().find((x) => x[need]);
     if (!c) { location.hash = "home"; return; }
     if (c !== course) { setCourse(c.id); renderBar(); }
     document.documentElement.style.setProperty("--wk-top", $("#bar").offsetHeight + ($("#demoband").hidden ? 0 : $("#demoband").offsetHeight) + "px");
@@ -1866,7 +1866,7 @@ function routeNow() {
     setCourse(other.id); renderBar();
     if (deck.lazy) return route();
   }
-  if ((r === "quests" || (r === "setup" && !course.projects) || r.startsWith("quest-")) && !course.quests) {
+  if ((r === "quests" || r === "game" || (r === "setup" && !course.projects) || r.startsWith("quest-")) && !course.quests) {
     const withQuests = myCourses().find((c) => c.quests);
     if (!withQuests) { location.hash = "home"; return; }
     setCourse(withQuests.id); renderBar();
@@ -1884,6 +1884,8 @@ function routeNow() {
   }
   if (course.projects && r === "projects") return renderProjectList(view, projectApi);
   if (course.projects && /^project-\d+$/.test(r)) return renderProject(view, +r.slice(8), projectApi);
+  if (r === "game") return renderGame(view, workApi);
+  if (r.startsWith("game-of-") && isTeacher()) return renderGame(view, workApi, decodeURIComponent(r.slice(8)));
   if (r === "quests") { videoCache = null; return renderQuestList(view, questApi); }
   if (/^quest-\d+$/.test(r)) return renderQuest(view, +r.slice(6), questApi);
   if (r === "setup") return renderSetup(view);

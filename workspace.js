@@ -30,6 +30,7 @@ import { withFigures, mountFigures } from "./figures.js";
 import { bytes, ITEMS, objectOf } from "./course/bytes-work.js";
 import { reportGuide } from "./course/report-guide.js";
 import { lessons, lessonOf, lessonHTML, stepsOf, isDone, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
+import { openGame } from "./game-ui.js";
 import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -44,8 +45,30 @@ const openGates = (proj, work) => proj.gates.filter((g) => work?.passes?.[g.test
 // Which project the teacher's pages show, for each course.
 const picked = (course) => { const l = Object.keys(TASKS).filter((t) => TASKS[t].course === course); let t = ""; try { t = sessionStorage.getItem("work-task-" + course); } catch (e) {} return l.includes(t) ? t : l[0]; };
 const pick = (course, t) => { try { sessionStorage.setItem("work-task-" + course, t); } catch (e) {} };
-/** What a student makes theirs, without the lines about the game: it runs only on a computer that has the crawler. */
-export const yoursText = (q) => q.yours.body.split("\n").filter((l) => !l.startsWith("- **In the game:**")).join("\n").trim();
+/** The files that make the crawler a student's own and belong to no quest. They open in the editor like a quest, as #work-game. */
+const GAME = { n: 0, game: true, title: "Make the game yours", file: "my/character.txt my/spell.txt my/level.txt my/dialogue.txt" };
+/** Asks the server for the game. files: what a student changed. scores: their table of high scores, kept apart from what they type. */
+const gameFiles = (work) => ({ ...Object.fromEntries(Object.entries(work?.files || {}).filter(([f, v]) => v !== starters[f])), ...(work?.scores ? { "my/scores.txt": work.scores } : {}) });
+async function askGame(ctx, files, body) {
+  const url = ctx.runner(); if (!url) return { error: "Running code is not turned on yet." }; const token = await ctx.backend.token();
+  return (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task: "crawler", action: "play", sid: ctx.sid(), files, ...body }) })).json();
+}
+let closeGame = null;
+export function leaveCrawler() { closeGame?.(); closeGame = null; }
+/** The game on a page of its own. sid: the student whose classes it runs on, for a teacher. */
+export async function renderGame(view, ctx, sid = "") {
+  leaveCrawler(); view.innerHTML = '<p class="muted">Opening the crawler...</p>'; const at = location.hash, id = ctx.backend.workId(sid || ctx.sid(), "crawler");
+  let work; try { work = await ctx.backend.loadWork(id); } catch (e) { view.innerHTML = '<section class="panel"><h1>Your work did not load</h1><p>Check the connection, then reload the page.</p></section>'; return; } if (location.hash !== at) return;
+  const s = sid ? await ctx.backend.findStudent({ email: sid }).then((x) => x || (sid.startsWith("gh-") ? ctx.backend.findStudent({ ghId: sid.slice(3) }) : null)).catch(() => null) : null; if (location.hash !== at) return;
+  view.innerHTML = `<section class="hero"><h1>${sid ? `The crawler, on ${esc(s?.name || s?.login || sid)}'s classes` : "The crawler"}</h1><p class="muted">${sid ? "Their classes, as they are saved now. Their scores do not change." : "The dungeon runs on the classes you have written so far. Every quest you finish puts one more of them in the game."}</p>
+      ${sid ? `<div class="row"><a class="btn" href="#work-of-${encodeURIComponent(sid)}">Back to their work</a></div>` : '<div class="row"><a class="btn" href="#work-game">Change your character, spell, and level</a><a class="btn ghost" href="#quests">All quests</a></div>'}</section>
+    <section class="gm-page" id="gmpage"></section>`;
+  const files = gameFiles(work);
+  closeGame = openGame($("#gmpage"), { who: sid ? "Their" : "Your", send: (b) => askGame(ctx, files, b), ended: async (scores) => { if (sid || !work) return; files["my/scores.txt"] = scores; try { const { id: _, ...now } = await ctx.backend.loadWork(id); await ctx.backend.saveWork(id, { ...now, scores }); } catch (e) { console.error(e); } } });
+}
+/** The line in Yours that says what the class does in the game, for the step that says to play. */
+const inGame = (q) => q.yours?.body.includes("- **In the game:**");
+export const yoursText = (q) => q.yours.body;
 const clock = (ms) => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min${m < 5 && s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`; };
 const when = (t) => (t ? new Date(t).toLocaleString("en-US", { weekday: "short", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 const base = (f) => f.split("/").pop();
@@ -66,6 +89,7 @@ export function steps(q) {
     if (s && !/^\W*$/.test(s)) out.push(s);
   }
   if (!out.some((s) => s.includes("**Check**"))) out.push("Press **Check**.");
+  if (inGame(q)) out.push(q.n === 39 || q.n === 40 ? "Press **Play**, then **Play your own level**." : "Press **Play** and find it in the game.");
   return out;
 }
 export function questFiles(q) {
@@ -101,7 +125,7 @@ export async function leave() { if (!live) return; const l = live; live = null; 
 /** id: "q18" for a quest, "percolation" for the project, "a05" for an assignment, "a17t" for the Python Test. */
 export async function renderWork(view, id, ctx) {
   await leave();
-  const q = /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
+  const q = id === "game" ? GAME : /^q\d+$/.test(id) ? quests.find((x) => x.n === +id.slice(1)) : null, proj = q ? null : projectOf(id);
   let les = lessonOf(id);
   if (id === TEST_ID) { const t = await ctx.getTest().catch(() => null); if (!t || (!t.open && !ctx.isTeacher())) { ctx.toast("The Python Test is not open."); location.hash = "lesson-17"; return; } les = testLesson(t); }
   if (!q && !proj && !les) { location.hash = "home"; return; }
@@ -125,7 +149,7 @@ export async function renderWork(view, id, ctx) {
   const gateOf = (f) => proj?.gates.find((g) => g.test + ".java" === f), isOpen = (g) => !!work.passes[g.test], allOpen = () => proj.gates.every(isOpen);
   const shut = (f) => !!proj && !lab && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
   const watching = role === "navigator" || role === "wait", other = pair ? pair.names[partner(pair, sid)] || "your partner" : "";
-  let follow = true, seq = 0, pushing = null, ran = 0, stops = [];
+  let closePlay = null, follow = true, seq = 0, pushing = null, ran = 0, stops = [];
   let file = names()[0], ed = null, events = [], dirty = false, last = Date.now(), typing = 0, toldAway = 0, awayAt = 0, running = false;
 
   document.body.classList.add("working");
@@ -145,7 +169,10 @@ export async function renderWork(view, id, ctx) {
     const el = $("#wkread");
     if (les) return readLesson(el);
     if (lab) return readLab(el);
-    if (q) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#quest-${q.n}">Quest page</a></p><h1>Quest ${q.n} · ${esc(q.title)}</h1><p>${inline(q.intro)}</p>
+    if (q?.game) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#game">The crawler</a></p><h1>${esc(q.title)}</h1><p>These files are not graded. The lines that start with <code>//</code> in each one say what goes in it.</p>
+      <ul><li><code>character.txt</code> is your character, who joins Rook and Mote.</li><li><code>spell.txt</code> is your spell. It is number 4 in the spell book.</li><li><code>level.txt</code> is your own level. It comes after level 3, and you can start on it. Quests 36 to 40 use it too.</li><li><code>dialogue.txt</code> is what the person on your level says. Put an <code>N</code> on the level first.</li></ul>
+      <p>Press <b>Play</b> to see a change. If a file has a mistake, the game says so in its messages.</p>`;
+    else if (q) el.innerHTML = `<p class="small"><a href="#quests">All quests</a> · <a href="#quest-${q.n}">Quest page</a></p><h1>Quest ${q.n} · ${esc(q.title)}</h1><p>${inline(q.intro)}</p>
       <h2>What you write</h2>${md(q.write)}<h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol>
       ${q.yours ? `<h2>Yours · ${esc(q.yours.title)}</h2>${md(yoursText(q))}` : ""}
       <h2>Hints</h2>${q.start.map((h, k) => `<details${k ? " hidden" : ""}><summary>Hint ${k + 1}</summary><div>${md(h)}</div></details>`).join("")}
@@ -337,9 +364,9 @@ export async function renderWork(view, id, ctx) {
   const onHide = () => { if (document.visibilityState === "hidden") { if (!awayAt) awayAt = Date.now(); flush(); } };
   const onFocus = () => {
     if (!awayAt || live !== me) return; const ms = Date.now() - awayAt; if (ms < 3000) { awayAt = 0; return; }
-    $("#wkawaytext").textContent = `You were away for ${clock(ms)}. That is kept with your work. The assignment and the results stay on this page, so you can finish without leaving it.`; $("#wkaway").hidden = false; $("#wkback").focus();
+    $("#wkawaytext").textContent = `You were away for ${clock(ms)}. That is kept with your work. The assignment and the results stay on this page, so you can finish without leaving it.`; $("#wkaway").hidden = false; $$(".wk-code", view).forEach((x) => (x.inert = false)); $("#wkback").focus();
   };
-  const back = () => { const ms = Date.now() - awayAt; work.away.push({ at: awayAt, s: Math.round(ms / 1000) }); if (work.away.length > 300) work.away.shift(); events.push([awayAt, "", "away", Math.round(ms / 1000), ""]); awayAt = 0; dirty = true; here(); $("#wkaway").hidden = true; ed.textarea.focus(); };
+  const back = () => { const ms = Date.now() - awayAt; work.away.push({ at: awayAt, s: Math.round(ms / 1000) }); if (work.away.length > 300) work.away.shift(); events.push([awayAt, "", "away", Math.round(ms / 1000), ""]); awayAt = 0; dirty = true; here(); $("#wkaway").hidden = true; if (closePlay) { $$(".wk-code", view).forEach((x) => (x.inert = true)); $("#gmstage")?.focus(); } else ed.textarea.focus(); };
   if (!ctx.isTeacher()) { addEventListener("blur", onBlur); addEventListener("focus", onFocus); document.addEventListener("visibilitychange", onHide); document.addEventListener("visibilitychange", onFocus); }
   $("#wkback").onclick = back;
   const tick = setInterval(() => { ed?.checkOutside(); if (dirty && Date.now() - last > 15000) { last = Date.now(); flush(); } }, 2000);
@@ -425,6 +452,13 @@ export async function renderWork(view, id, ctx) {
     const r = JSON.parse(d.r); if (r.opened) { ctx.backend.loadWork(wid).then((w) => { work.passes = { ...work.passes, [r.test]: "on", ...w?.passes }; read(); tabs(); bar(); }); }
     if (r.score !== undefined) work.best = Math.max(work.best || 0, r.score); out.innerHTML = result(r, false); out.scrollTop = 0; out.classList.toggle("bad", !r.ok); jumps(out);
   }
+  // The game, over the editor, on the code as it is now. It closes to the same place.
+  function playNow() {
+    if (closePlay || running) return; flush(); const files = gameFiles(work), el = document.createElement("div"); el.className = "wk-play"; $(".wk", view).append(el); $$(".wk-read, .wk-code", view).forEach((x) => (x.inert = true));
+    const close = openGame(el, { level: q.game || q.n >= 36 && q.n <= 40 ? 4 : 1, send: (b) => askGame(ctx, files, b), stop: { label: "Back to the editor", go: () => closePlay() }, ended: (scores) => { work.scores = files["my/scores.txt"] = scores; if (mate) mate.scores = scores; dirty = true; },
+      broken: (r) => { closePlay(); const out = $("#wkout"); out.innerHTML = result(r); out.scrollTop = 0; out.classList.add("bad"); jumps(out); } });
+    closePlay = () => { closePlay = null; close(); el.remove(); $$(".wk-read, .wk-code", view).forEach((x) => (x.inert = false)); ed?.textarea.focus(); };
+  }
   function bar() {
     const el = $("#wkbar"), d = running ? "disabled" : "", g = gateOf(file), gate = g && !isOpen(g) ? g : null;
     if (watching) { el.innerHTML = `<span class="small muted">${role === "wait" ? "" : `${esc(other)} runs the code. Results show below for both of you.`}</span>`; return; }
@@ -443,14 +477,15 @@ export async function renderWork(view, id, ctx) {
       const f = $("#wkmain"); f.onsubmit = (e) => { e.preventDefault(); mainArgs = f.args.value; run("main", m ? `Running main on ${proj.main.label.toLowerCase()} ${mainArgs}` : `Running main with n = ${mainArgs}`, { args: mainArgs }); }; f.args.oninput = () => { mainArgs = f.args.value; };
       $("#b2").onclick = () => run("check", m ? (proj === sorts ? "Checking your arrays, then eight sorts" : "Running your program on seven new machines") : "Testing your formulas"); return;
     }
-    el.innerHTML = q ? `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`
+    el.innerHTML = q ? `${q.game ? "" : `<button class="btn primary" id="b1" ${d}>Check</button><button class="btn" id="b2" ${d}>Check every quest</button>`}<button class="btn${q.game ? " primary" : ""}" id="bplay" ${d}>Play</button>`
       : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
       : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) || proj.main.all && !allOpen() ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button>${proj.main.choices ? `<select name="args" aria-label="${esc(proj.main.label)}">${proj.main.choices.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">`}${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
+    if (q) $("#bplay").onclick = playNow; if (q?.game) return;
     $("#b1").onclick = () => (q ? run(String(q.n), "Checking Quest " + q.n) : gate ? run("tests", "Checking your tests", { test: gate.test }) : run("run", "Running your tests"));
     const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This can take half a minute"));
     const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); const v = new FormData(m); mainArgs = v.get("args"); mainInput = v.get("input") || ""; run("main", "Running main", { args: mainArgs, input: mainInput }); };
   }
-  const me = { flush, blocked, stop() { me.pair(); if (les) stopPython(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
+  const me = { flush, blocked, stop() { closePlay?.(); me.pair(); if (les) stopPython(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };
   me.pair = () => { clearTimeout(pushing); stops.forEach((s) => s()); };
   live = me; read(); tabs(); show(); bar(); banner.on = false; banner();
   if (!ctx.isTeacher()) {
@@ -527,7 +562,7 @@ export async function renderWorkOf(view, sid, ctx) {
   const added = own.reduce((t, e) => t + e[4].length, 0), removed = own.reduce((t, e) => t + e[3], 0);
   view.innerHTML = `<section class="panel"><p class="small"><a href="#work-list">All students</a></p><h1>${esc(name)}</h1>
       ${proj ? `<p class="small muted">${esc(TASKS[task].title)}</p>` : ""}<p>${esc(score(w, task)) || "Started"} · ${clock(w.ms || 0)} writing · ${added} characters typed, ${removed} taken out · ${w.runs?.length || 0} run${w.runs?.length === 1 ? "" : "s"} · away ${w.away?.length || 0} time${w.away?.length === 1 ? "" : "s"} · ${w.blocked?.n || 0} paste${w.blocked?.n === 1 ? "" : "s"} stopped</p>
-      ${proj && openGates(proj, w).length < proj.gates.length ? '<button class="btn small" id="wkgrant">Open all of the project without tests</button>' : ""}</section>
+      ${task === "crawler" ? `<div class="row"><a class="btn small" href="#game-of-${encodeURIComponent(sid)}">Play the crawler on their classes</a></div>` : ""}${proj && openGates(proj, w).length < proj.gates.length ? '<button class="btn small" id="wkgrant">Open all of the project without tests</button>' : ""}</section>
     ${w.kept?.length ? `<section class="panel"><h2>Before the pair</h2><p>${esc(name)} had different code in ${w.kept[w.kept.length - 1].files ? Object.keys(w.kept[w.kept.length - 1].files).map((f) => `<code>${esc(base(f))}</code>`).join(", ") : ""} before a pair began on ${when(w.kept[w.kept.length - 1].at)}. It is kept here.</p><details><summary>Read it</summary>${Object.entries(w.kept[w.kept.length - 1].files).map(([f, v]) => `<h3>${esc(base(f))}</h3><pre class="wk-show">${hl(v, langOf(f))}</pre>`).join("")}</details><div class="row" style="margin-top:10px"><button class="btn small" id="wkrestore">Put it back</button><span class="small muted" id="wkrestoremsg"></span></div></section>` : ""}
     ${task === "python" ? `<section class="panel"><h2>Answers</h2><label>Assignment <select id="ansof">${lessons.filter((l) => l.exercises).map((l) => { const p = progress(w, l); return `<option value="${l.n}">A${String(l.n).padStart(2, "0")} · ${p.got} of ${p.of}</option>`; }).join("")}</select></label>${w.test ? `<p>Python Test: <b>${w.test.got} of ${w.test.of}</b> tests pass, last run ${when(w.test.t)}.</p>` : ""}<div id="answers"></div></section>` : ""}
     <section class="panel"><h2>Playback</h2><div class="row"><button class="btn primary" id="pbplay">Play</button><label class="small">Speed <select id="pbspeed"><option value="20">20 times</option><option value="60" selected>60 times</option><option value="300">300 times</option></select></label><span class="small" id="pbat"></span></div>

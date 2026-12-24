@@ -41,7 +41,7 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
   await p.screenshot({ path: `${out}/04-quests.png` });
   await go(p, "quest-18", "h1:has-text('Quest 18')"); ok((await text(p)).includes("Open the Monster.java tab"), "Quest 18 is written for the editor");
   await p.screenshot({ path: `${out}/05-quest18.png` });
-  await go(p, "quest-23", "h1:has-text('Quest 23')"); ok(!(await text(p)).includes("null"), "an optional quest"); ok((await text(p)).includes("Optional."), "and it says so"); await go(p, "quest-42", "h1:has-text('Quest 42')"); ok(await p.$("a[href='#work-q42']") && !/VS Code|bash |debugger|In the game/i.test(await text(p)), "Quest 42 is on the site"); await go(p, "quest-29", "h1:has-text('Quest 29')"); ok(/Started in class Mon 1\/25\. Due Tue 1\/26\./.test(await text(p)) && !/In the game/.test(await text(p)), "when a quest is due");
+  await go(p, "quest-23", "h1:has-text('Quest 23')"); ok(!(await text(p)).includes("null"), "an optional quest"); ok((await text(p)).includes("Optional."), "and it says so"); await go(p, "quest-42", "h1:has-text('Quest 42')"); ok(await p.$("a[href='#work-q42']") && !/VS Code|bash |debugger|In the game/i.test(await text(p)), "Quest 42 is on the site"); await go(p, "quest-29", "h1:has-text('Quest 29')"); ok(/Started in class Mon 1\/25\. Due Tue 1\/26\./.test(await text(p)) && /In the game/.test(await text(p)), "when a quest is due");
   await go(p, "home", ".choices-home"); await p.click("[data-focus=unit3]"); await p.waitForSelector("#card");
   await p.screenshot({ path: `${out}/06-review.png` });
   await go(p, "mock", ".formrow"); const t = await text(p);

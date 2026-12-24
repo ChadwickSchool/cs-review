@@ -36,6 +36,7 @@ export async function renderQuestList(view, api) {
   view.innerHTML = `<section class="hero">
       <h1>Quests</h1>
       <p class="muted">The crawler quests, one page each: the walkthrough video, the steps, the rows the checker runs, Yours, and the challenge. You write them here, in the site's editor. There is nothing to install.</p>
+      <div class="row"><a class="btn primary" href="#game">Play the crawler</a><a class="btn" href="#work-game">Make the game yours</a></div>
     </section>
     ${datesPanel([...quests.filter((q) => q.due).map((q) => ({ date: q.due, name: `Quest ${q.n}, ${q.title}`, href: "#quest-" + q.n })), ...CSA_TESTS.map((x) => ({ ...x, test: true }))])}
     ${SECTIONS.map((sec) => { const list = quests.filter((q) => q.section === sec.id); return list.length ? `<section class="panel">
@@ -72,7 +73,7 @@ export async function renderQuest(view, n, api) {
       <div class="noprint" id="qvideo">${videoHTML(vid, q)}</div>
       ${api.isTeacher() ? `<form class="row small noprint" id="vidform"><label>YouTube link <input name="yt" size="40" value="${vid ? `https://youtu.be/${esc(vid)}` : ""}" placeholder="https://youtu.be/..."></label><button class="btn small">Save</button>${vid ? '<button type="button" class="btn small ghost" id="vidrm">Remove</button>' : ""}<span id="vidmsg" class="muted" role="status"></span></form>` : ""}
       <p>${inline(q.intro)}</p>
-      <div class="row noprint"><a class="btn primary" href="#work-q${q.n}">Open the editor</a>${api.isTeacher() ? '<button class="btn ghost small" id="qprint">Print this quest</button>' : ""}</div>
+      <div class="row noprint"><a class="btn primary" href="#work-q${q.n}">Open the editor</a><a class="btn" href="#game">Play the crawler</a>${api.isTeacher() ? '<button class="btn ghost small" id="qprint">Print this quest</button>' : ""}</div>
     </section>
     <section class="panel"><h2>What you write</h2>${md(q.write)}</section>
     <section class="panel"><h2>Steps</h2><ol class="qsteps">${steps(q).map((s) => `<li>${md(s)}</li>`).join("")}</ol></section>
