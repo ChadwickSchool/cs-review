@@ -2,7 +2,7 @@
 // page. Figures are in figures.js: [[fig name]] and [[ask Question || Answer]].
 import { speedGuide } from "./faster-work.js";
 const unit = "quick", start = (cls, body) => `import static org.junit.Assert.*;\n\nimport org.junit.Test;\n\npublic class ${cls}Test {\n\n${body}\n    // A test for an exception looks like this:\n    //     @Test(expected = IllegalArgumentException.class)\n    //     public void nameOfTheTest() { ... one line that should throw ... }\n\n}\n`;
-const ROW = (how) => `| | what it does |
+export const ROW = (how) => `| | what it does |
 |---|---|
 | \`new Row(3, 1, 2)\` | A row. For your tests. An array works too: \`new Row(numbers)\`. |
 | \`int length()\` | How many items there are. |
@@ -10,7 +10,7 @@ ${how}
 | \`void swap(int i, int j)\` | Swaps two items. |
 | \`long compares()\`, \`boolean isSorted()\` | For your tests. |
 | \`String toString()\` | The items, such as \`[1, 2, 3]\`. Only for your tests. |`;
-const LESS = "| `boolean less(int i, int j)` | Is the item at i smaller than the item at j? |";
+export const LESS = "| `boolean less(int i, int j)` | Is the item at i smaller than the item at j? |";
 const LUCK = "For luck, use `Math.random()`, `java.util.Random`, or `StdRandom`.";
 
 export const quick = {
