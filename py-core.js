@@ -146,6 +146,14 @@ def _go(command, typed, send):
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 
+/** The modules a program imports: every name on an import line, wherever the line is. "import sys, numpy as np" gives sys and numpy. */
+export function importsOf(src) {
+  const out = new Set();
+  for (const m of src.matchAll(/(?:^|[;:])[ \t]*(?:from[ \t]+(\w+)[\w.]*[ \t]+import\b|import[ \t]+([^\n;#]+))/gm))
+    for (const n of m[1] ? [m[1]] : m[2].split(",").map((x) => x.trim().match(/^\w+/)?.[0])) if (n) out.add(n);
+  return out;
+}
+
 /** Starts Python. load is Pyodide's loadPyodide. */
 export async function startPython(load, options) {
   const py = await load(options), FS = py.FS;
@@ -163,9 +171,9 @@ export async function startPython(load, options) {
     async run({ command, files = {}, typed = [] }, send, note = () => {}) {
       this.put(files);
       const target = command.match(/([\w/.-]+\.py)\b/)?.[1], seen = new Set(), look = [target];
-      let need = /\bpytest\b/.test(command) ? "import pytest\n" : "";
-      while (look.length) { const f = look.pop(); if (!f || seen.has(f) || files[f] === undefined) continue; seen.add(f); need += files[f].split("\n").filter((l) => /^\s*(import|from)\s/.test(l)).map((l) => l.trim()).join("\n") + "\n"; for (const m of files[f].matchAll(/^\s*(?:import|from)\s+(\w+)/gm)) look.push(m[1] + ".py"); }
-      for (const p of ["numpy", "pandas", "matplotlib", "pytest"]) if (new RegExp(`^(import|from)\\s+${p}\\b`, "m").test(need) && !py.loadedPackages[p]) { note(p); await py.loadPackage(p, { messageCallback() {}, errorCallback() {} }); }
+      const need = new Set(/\bpytest\b/.test(command) ? ["pytest"] : []);
+      while (look.length) { const f = look.pop(); if (!f || seen.has(f) || files[f] === undefined) continue; seen.add(f); for (const m of importsOf(files[f])) { need.add(m); look.push(m + ".py"); } }
+      for (const p of ["numpy", "pandas", "matplotlib", "pytest"]) if (need.has(p) && !py.loadedPackages[p]) { note(p); await py.loadPackage(p, { messageCallback() {}, errorCallback() {} }); }
       const had = new Map(list(ROOT).map((p) => { FS.utime(p, 1000, 1000); return [p, stamp(p)]; }));
       const status = go(command, py.toPy(typed), send), wrote = [];
       for (const p of list(ROOT)) { if (had.get(p) === stamp(p)) continue; const b = FS.readFile(p), name = p.slice(ROOT.length + 1); if (/\.png$/.test(name)) wrote.push({ name, png: b }); else if (!/\.py$/.test(name)) wrote.push({ name, size: b.length, text: dec.decode(b.slice(0, 4000)) }); }

@@ -10,7 +10,7 @@
     "e2e:gameshell": "node tools/e2e-gameshell.mjs",
     "build:firebase": "node tools/build-firebase.mjs",
     "first-passwords": "node tools/set-first-passwords.mjs",
-    "test": "node tools/test-sync.mjs && node tools/test-safety.mjs",
+    "test": "node tools/test-imports.mjs && node tools/test-sync.mjs && node tools/test-safety.mjs",
     "test:devices": "node tools/test-devices.mjs",
     "test:safari": "node tools/test-safety.mjs --browser webkit && node tools/test-devices.mjs --browser webkit",
     "test:firefox": "node tools/test-safety.mjs --browser firefox && node tools/test-devices.mjs --browser firefox",
