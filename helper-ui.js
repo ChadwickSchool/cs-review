@@ -16,24 +16,26 @@ export function mountTutor(host, first, ask) {
   box.firstChild.addEventListener("click", () => {
     if (pausedUntil > Date.now()) { let p = box.querySelector("p"); if (!p) { p = document.createElement("p"); p.setAttribute("role", "status"); box.append(p); } p.textContent = pauseNote(); return; }
     let chat = null, busy = false; const id = "help-" + first.item;
-    box.innerHTML = `<h3>Study helper</h3><p class="small muted">This is an AI, not a person, and it can be wrong. Do not type your name or anything private.</p><div class="help-log" role="log" aria-live="polite"></div>
+    box.innerHTML = `<h3>Study helper</h3><p class="small muted">This is an AI, not a person, and it can be wrong. Do not type your name or anything private.</p><div class="help-log" role="log" aria-live="polite" tabindex="-1"></div>
       <div class="row help-start">${START.map((t) => `<button class="btn small" type="button">${t}</button>`).join("")}</div>
       <form><label class="small muted" for="${id}">Your question</label><textarea id="${id}" rows="2" maxlength="${MAX_CHARS}"></textarea><div class="row"><button class="btn primary" type="submit">Send</button><span class="small muted" data-left>${PER_QUESTION} messages for this question</span></div></form><p class="help-err" role="alert"></p>`;
     const q = (s) => box.querySelector(s), log = q(".help-log"), ta = q("textarea"), err = q(".help-err"), form = q("form");
+    // Takes the message box away, says why, and keeps the keyboard in the helper.
+    const close = (note) => { const had = form.contains(document.activeElement); form.remove(); if (note) { const p = document.createElement("p"); p.className = "small muted"; p.setAttribute("role", "status"); err.before(p); p.textContent = note; } if (had) log.focus({ preventScroll: true }); };
     const send = async (message, typed) => {
       if (busy || !message) return; busy = true; err.textContent = "";
       const you = document.createElement("div"); you.className = "help-you"; you.textContent = message; const wait = document.createElement("p"); wait.className = "muted"; wait.textContent = "Thinking...";
-      log.append(you, wait); q(".help-start").hidden = true; form.querySelector("button").disabled = true; if (typed) ta.value = "";
+      log.append(you, wait); if (document.activeElement !== ta) log.focus({ preventScroll: true }); q(".help-start").hidden = true; form.querySelector("button").disabled = true; if (typed) ta.value = "";
       try {
         const r = await ask(chat ? { chat, message } : { ...first, message }), a = document.createElement("div"); a.className = "help-a" + (r.care ? " care" : ""); a.innerHTML = replyHTML(r.reply); wait.replaceWith(a);
-        if (r.care) { form.remove(); return; }
+        if (r.care) { close(); return; }
         chat = r.chat; q("[data-left]").textContent = r.left === 1 ? "1 message left" : `${r.left} messages left`;
         const rep = document.createElement("button"); rep.type = "button"; rep.className = "help-rep"; rep.textContent = "Report this answer"; a.append(rep);
         rep.addEventListener("click", async () => { rep.disabled = true; try { await ask({ chat, report: r.k }); rep.textContent = "Reported. Thank you."; } catch (e) { rep.disabled = false; rep.textContent = "That did not send. Report this answer"; } });
-        if (r.pausedUntil) { pausedUntil = r.pausedUntil; err.textContent = pauseNote(); form.remove(); }
+        if (r.pausedUntil) { pausedUntil = r.pausedUntil; err.textContent = pauseNote(); close(); }
         else if (r.off) err.textContent = `That was off topic (${r.off} of ${OFF_LIMIT} today). After ${OFF_LIMIT}, the helper pauses for ${PAUSE_MINUTES} minutes.`;
-        if (!r.left) form.remove();
-      } catch (e) { you.remove(); wait.remove(); if (e.pausedUntil) { pausedUntil = e.pausedUntil; err.textContent = pauseNote(); form.remove(); return; } err.textContent = e.message; if (typed && !ta.value) ta.value = message; if (!log.children.length) q(".help-start").hidden = false; }
+        if (!r.left && !r.pausedUntil) close("That was the last message for this question. The written explanation is still here.");
+      } catch (e) { you.remove(); wait.remove(); if (e.pausedUntil) { pausedUntil = e.pausedUntil; err.textContent = pauseNote(); close(); return; } err.textContent = e.message; if (typed && !ta.value) ta.value = message; if (!log.children.length) q(".help-start").hidden = false; }
       finally { busy = false; const b = form.querySelector("button"); if (b) b.disabled = false; }
     };
     box.querySelectorAll(".help-start button").forEach((b) => b.addEventListener("click", () => send(b.textContent)));
