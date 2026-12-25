@@ -28,5 +28,15 @@ rmSync("bundle", { recursive: true, force: true });
 renameSync(`${TMP}/bundle`, "bundle");
 renameSync(`${TMP}/app.bundle.js`, "app.bundle.js");
 rmSync(TMP, { recursive: true, force: true });
+// The study helper's questions: helper/<deck>.json. Its server reads them from the published site (rubber-duck-review/functions/schools.js),
+// so a changed question reaches the helper with the next push. Only the fields a student sees after answering.
+{
+  const { courses } = await import("../courses.js"), { HELPER_COURSES } = await import("../helper-settings.js"), { mkdirSync, writeFileSync } = await import("node:fs");
+  const FIELDS = ["stem", "log", "classes", "methods", "code", "question", "choices", "answer", "why"]; mkdirSync("helper", { recursive: true });
+  for (const id of new Set(HELPER_COURSES.map((c) => courses.find((x) => x.id === c).decks[0].id))) {
+    const { default: d } = await import(`../decks/${id}.js`), items = d.items.filter((it) => ["mcq", "vocab", "output"].includes(it.type));
+    writeFileSync(`helper/${id}.json`, JSON.stringify(Object.fromEntries(items.map((it) => [it.id, Object.fromEntries(FIELDS.filter((k) => it[k] !== undefined).map((k) => [k, it[k]]))]))));
+  }
+}
 const files = readdirSync("bundle"), size = (f) => statSync(f).size / 1e6;
 console.log(`app.bundle.js ${size("app.bundle.js").toFixed(2)} MB; bundle/: ${files.length} files, largest ${Math.max(...files.map((f) => size("bundle/" + f))).toFixed(2)} MB`);

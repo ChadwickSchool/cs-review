@@ -1,3 +1,5 @@
+import { mountTutor, renderHelper } from "./helper-ui.js";
+import { TUTOR_OPEN, HELPER_COURSES } from "./helper-settings.js";
 import { renderGame, leaveCrawler, renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield, zip, download } from "./workspace.js";
 import { firebaseConfig, teacherGithubIds, teacherName, firebaseSdk } from "./firebase-config.js";
 import { firebaseBackend, demoBackend, studentId } from "./backend.js";
@@ -304,6 +306,7 @@ function renderBar() {
   const r = location.hash.slice(1) || "home";
   const links = [["home", "Home"], ...(course.quests ? [["quests", "Quests"]] : []), ...(course.projects ? [["projects", "Projects"]] : []), ...(course.lessons ? [["lessons", "Assignments"]] : []), ...(course.shell ? [["missions", "Missions"], ["play", "Play"]] : []), ...(hasReview() ? [["review", "Review"], ["misses", "My misses"]] : []), ...(deck.mock ? [["mock", deck.mock.name]] : [])];
   if (isTeacher()) links.push(["teacher", "Class"]);
+  if (isAdmin() && HELPER_COURSES.includes(course.id)) links.push(["helper", "Helper"]);
   if (isTeacher() && (course.quests || course.projects || course.lessons || course.shell)) links.push(["work-list", "Work"]);
   if (canEdit() && hasReview()) links.push(["questions", "Questions"]);
   const mine = user && onRosterOrTeacher() ? myCourses() : [];
@@ -1037,6 +1040,8 @@ function renderReview() {
       // Missed: it comes back three items later, once.
       if (result === 0 && !s.requeued[it.id]) { s.requeued[it.id] = 1; s.queue.splice(Math.min(s.i + 4, s.queue.length), 0, { it, again: true }); }
       $("#nextrow").hidden = false;
+      // The study helper (helper-ui.js): on a missed question with one right answer. The admin can always use it.
+      if (result === 0 && HELPER_COURSES.includes(course.id) && (isChoice(it) || it.type === "output") && (isAdmin() || (TUTOR_OPEN && me))) mountTutor($("#card"), { course: course.id, item: it.id, ...(isChoice(it) ? { choice: extra.choice } : { typed: extra.typed }) }, (b) => backend.askTutor(b));
       $("#next").focus({ preventScroll: true });
       await record(it, result, extra);
     },
@@ -1882,6 +1887,7 @@ function routeNow() {
   if (r === "mock" && !deck.mock) { location.hash = "home"; return; }
   if (r === "mock") { if (app.mock && app.mock.phase === "done") app.mock = null; if (app.startForm) { const id = app.startForm; app.startForm = null; return startMock(id); } return renderMock(); }
   if (r === "teacher" && isTeacher()) return renderTeacher();
+  if (r === "helper" && isAdmin()) return renderHelper(view, backend, (c, id) => { const it = courses.find((x) => x.id === c)?.decks.flatMap((d) => d.items || []).find((x) => x.id === id); return it ? [it.stem, it.question].filter(Boolean).join(" ") : ""; });
   if (r.startsWith("student-") && isTeacher()) return renderStudent(decodeURIComponent(r.slice(8)));
   if (r === "questions" && canEdit()) return renderQuestions();
   if ((r === "projects" || r.startsWith("project-")) && !course.projects) {

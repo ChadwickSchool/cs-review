@@ -760,3 +760,37 @@ input, select, textarea { max-width: 100%; }
 :not(pre) > code { overflow-wrap: anywhere; }
 @media (hover: none) and (pointer: coarse) { input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; vertical-align: -6px; } }
 :where(select) { background-color: var(--surface); }
+/* Study helper */
+.helper { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 10px; min-width: 0; } .helper > .btn { justify-self: start; } .helper h3, .helper p { margin: 0; } .helper form { display: grid; gap: 8px; } .helper textarea { width: 100%; min-height: 0; } .help-err:empty, .help-log:empty { display: none; } .help-err { color: var(--bad); }
+.help-log { display: grid; gap: 10px; min-width: 0; } .help-you { justify-self: end; max-width: 85%; background: var(--accent-soft); padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; } .help-a { background: var(--surface-2); padding: 12px 14px; border-radius: 10px; display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; } .help-a p, .help-a ul, .help-a ol { margin: 0; } .help-a pre { margin: 0; overflow-x: auto; } .help-a.care { border: 2px solid var(--accent); }
+.help-rep { justify-self: start; background: none; border: 0; padding: 4px 0; font-size: .85rem; color: var(--muted); text-decoration: underline; cursor: pointer; } details.panel summary { cursor: pointer; }
+
+/* ---- Devices (tools/test-devices.mjs checks these) */
+/* "Not saved yet": stays until the work is saved (app.js, showWaiting) */
+.notsaved { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 21; width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 9px; font-weight: 700; background: var(--warn-soft); color: var(--fg); border: 2px solid var(--warn); }
+/* A phone on its side, or a laptop zoomed in: the header scrolls away, or it would cover half of the page. */
+@media (max-height: 480px) { .bar { position: static; } }
+.who a, a.mark, .row.spread > a { display: inline-flex; align-items: center; min-height: 24px; }
+.ed-gutter { -webkit-user-select: none; }
+input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; vertical-align: -3px; }
+@media (hover: none) and (pointer: coarse) {
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]), select { min-height: 28px; }
+}
+/* Safari on an iPhone zooms the whole page in when a box with text under 16px gets the keyboard. */
+@media (hover: none) and (pointer: coarse) and (max-width: 960px) {
+  input, select, textarea, select#coursepick, select#sectionpick, textarea.out, textarea.code-in, .stdin textarea { font-size: 16px !important; }
+  .ed .ed-ta, .ed .ed-hl, .ed .ed-gutter { font-size: 16px !important; }
+}
+/* Nothing is wider than a small phone. */
+input, select, textarea { max-width: 100%; }
+.row > label, .wk > *, .wk-ed, .wk-cmd > * { min-width: 0; max-width: 100%; }
+.wk-cmd { flex-wrap: wrap; }
+.logincard .mono { overflow-wrap: anywhere; }
+@media (max-width: 420px) { .brow { flex-wrap: wrap; } .brow > * { min-width: 0; max-width: 100%; } .pz-b { white-space: pre-wrap; overflow-wrap: anywhere; } }
+.sitefoot nav a { display: inline-block; min-height: 24px; }
+:where(.panel) { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 420px) { .cards, .bfilters { grid-template-columns: minmax(0, 1fr); } .pz-b code { white-space: pre-wrap; } }
+:not(pre) > code { overflow-wrap: anywhere; }
+@media (hover: none) and (pointer: coarse) { input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; vertical-align: -6px; } }
+:where(select) { background-color: var(--surface); }
+.help-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .help-tiles .panel { gap: 4px; padding: 16px; } .help-tiles b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }

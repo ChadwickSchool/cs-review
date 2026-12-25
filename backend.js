@@ -19,6 +19,8 @@
 
 // Pieces of a log sort by the time they were saved.
 const logId = () => String(Date.now()).padStart(15, "0") + "-" + Math.random().toString(36).slice(2, 7);
+import { askHelper, demoHelper } from "./helper-settings.js";
+
 const lower = (s) => String(s || "").trim().toLowerCase();
 export const studentId = (e) => (e.email ? lower(e.email) : e.ghId ? "gh-" + e.ghId : "");
 
@@ -81,6 +83,9 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
       } catch (e) { student = orNull(e); }
       return { teacher, student };
     },
+    // The study helper (helper-settings.js). Its server checks the sign-in.
+    askTutor: (body) => askHelper(() => auth.currentUser.getIdToken(), body),
+    listTutor: () => askHelper(() => auth.currentUser.getIdToken(), { list: true }),
     async loadProgress(id) { const p = await get("progress", id); return p ? (delete p.id, p) : null; },
     async saveProgress(id, data) { await fb.setDoc(fb.doc(db, "progress", id), data); },
     async loadOldUser(uid) { return get("users", uid).catch(orNull); },
@@ -252,6 +257,8 @@ export function demoBackend({ adminGithubIds, seed }) {
       const t = !admin && u.email ? s.teachers[u.email] : null;
       return { teacher: admin ? { admin: true, courses: null } : t ? { ...copy(t), admin: false } : null, student: copy(studentOf(u)) };
     },
+    askTutor: demoHelper,
+    listTutor: () => demoHelper({ list: true }),
     async loadProgress(id) { return copy(s.progress[id]) || null; },
     async saveProgress(id, data) { s.progress[id] = copy(data); persist(); },
     async loadOldUser() { return null; },
