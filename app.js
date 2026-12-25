@@ -1,6 +1,7 @@
 import { renderGame, leaveCrawler, renderWork, renderWorkList, renderWorkOf, leave as leaveWork, shield, zip, download } from "./workspace.js";
 import { firebaseConfig, teacherGithubIds, teacherName, firebaseSdk } from "./firebase-config.js";
 import { firebaseBackend, demoBackend, studentId } from "./backend.js";
+import { progressSaver } from "./progress-sync.js";
 import { openItems, blankCard, grade, skillMastery, buildSession, counts, buildMock, partBPoints, partBMax, rowsMax, normOut, normCell, DAY } from "./srs.js";
 import { courses, courseById, coursesOf, loadDeck } from "./courses.js";
 import { snapshot, applyEdits, everyItem, editableFields, editId, originalOf, diffOf, pointsOf } from "./edits.js";
@@ -165,13 +166,28 @@ function deckState() {
   profile.decks ||= {};
   return (profile.decks[deck.id] ||= { cards: {}, mocks: [] });
 }
+// Every save of the student's record goes through here (progress-sync.js), so work from another tab or computer is merged in,
+// never replaced, and work with no connection is saved when it comes back.
+let saver = null;
+const progressSaves = () => (saver ||= progressSaver({ load: (id) => backend.loadProgress(id), store: (id, d) => backend.saveProgress(id, d),
+  current: () => (user && profile ? { id: progressId(), data: profile } : null), waiting: showWaiting }));
+function putProgress() { if (!profile) return Promise.resolve(); profile.lastActive = Date.now(); return progressSaves().save(); }
+function showWaiting(on) {
+  $("#notsaved")?.remove();
+  if (on) document.body.insertAdjacentHTML("beforeend", `<div class="notsaved" id="notsaved" role="status">Not saved yet. Keep this page open, and it will save when the connection is back.</div>`); else toast("Saved.");
+}
 async function save() {
-  profile.lastActive = Date.now();
-  try { await backend.saveProgress(progressId(), profile); }
-  catch (e) { toast("Not saved. Check your connection, then answer the next one."); console.error(e); }
+  try { await putProgress(); }
+  catch (e) { if (e.code === "waiting") return; toast("Not saved. Reload the page, and try again."); console.error(e); }
 }
 let saveTimer = null;
-function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 1500); }
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; save(); }, 1500); }
+// Signing out waits for the last answer, or the last few words typed.
+async function signOutSafely() {
+  clearTimeout(saveTimer); saveTimer = null; if (profile) await save();
+  if ($("#notsaved") && !confirm("Your last answers are not saved yet, because there is no connection. Sign out anyway?")) return;
+  await backend.signOut(); location.hash = "";
+}
 
 // Time on the site. A student's active time is counted while the page is visible and they have clicked, typed, or
 // scrolled in the last 2 minutes; time away or idle is not. It goes in their progress document as profile.time:
@@ -297,7 +313,7 @@ function renderBar() {
     ${user && onRosterOrTeacher() ? `<nav aria-label="Sections">${links.map(([h, t]) => `<a href="#${h}" ${r === h || (h === "quests" && (r.startsWith("quest-") || r.startsWith("work-q"))) || (h === "lessons" && (r.startsWith("lesson-") || /^work-a\d/.test(r))) || (h === "projects" && (r.startsWith("project-") || (r.startsWith("work-") && !/^work-(q\d|a\d|list|of-)/.test(r)))) || (h === "work-list" && r.startsWith("work-of-")) ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     ${user ? `<div class="who">${user.photo ? `<img src="${esc(user.photo)}" alt="">` : ""}<a href="#account" title="Your account">${esc(displayName())}</a><button class="btn ghost small" id="signout">Sign out</button></div>` : ""}
   </div>`;
-  $("#signout")?.addEventListener("click", async () => { await backend.signOut(); location.hash = ""; });
+  $("#signout")?.addEventListener("click", signOutSafely);
   $$("#coursepick, #sectionpick").forEach((el) => el.addEventListener("change", (e) => {
     setCourse(e.target.value); app.session = null; app.mock = null; app.focus = null;
     const r = location.hash.slice(1) || "home";
@@ -315,6 +331,7 @@ function signInError(e) {
   if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-email") return "That email and password do not match. Check both, or use Forgot password.";
   if (c === "auth/too-many-requests") return "Too many tries. Wait a few minutes, or use Forgot password.";
   if (c === "auth/account-exists-with-different-credential") return "GitHub sign-in is not turned on yet for an email that also has a password. For now, sign in with your school email and password, and tell your teacher.";
+  if (c === "auth/network-request-failed") return "There is no connection right now. Check it, then try again.";
   return "Sign-in did not finish: " + (c || e?.message || "unknown error");
 }
 function renderSignIn() {
@@ -1009,7 +1026,7 @@ function renderReview() {
   if (s.i >= s.queue.length) return renderReviewDone();
   const { it, again } = s.queue[s.i];
   view.innerHTML = `
-    <div class="progress" aria-label="Item ${s.i + 1} of ${s.queue.length}">${s.queue.map((q, k) => `<span class="${k < s.i ? (s.marks[k] === 1 ? "ok" : s.marks[k] === 0 ? "no" : "done") : ""}"></span>`).join("")}</div>
+    <div class="progress" role="img" aria-label="Item ${s.i + 1} of ${s.queue.length}">${s.queue.map((q, k) => `<span class="${k < s.i ? (s.marks[k] === 1 ? "ok" : s.marks[k] === 0 ? "no" : "done") : ""}"></span>`).join("")}</div>
     <div class="row spread small muted"><span>${s.focus ? esc(s.focus) + " · " : ""}${s.i + 1} of ${s.queue.length}${again ? " · back again" : ""}${s.extra ? " · extra practice" : ""}</span><a href="#home">Stop</a></div>
     <section class="panel enter" id="card"></section>
     <div class="row" id="nextrow" hidden><button class="btn primary big" id="next">Next</button></div>`;
@@ -1819,8 +1836,15 @@ async function ready(d) {
   snapshot([d]);
   applyEdits([d], edits);
 }
+// A page for when something the site needs did not arrive. Nothing is saved from here.
+function didNotLoad(title) {
+  view.className = "";
+  view.innerHTML = `<section class="panel signin enter"><h1>${title}</h1><p>Nothing is lost. Check your connection, and reload this page.</p><div class="row"><button class="btn primary" id="reload">Reload</button></div></section>`;
+  $("#reload").addEventListener("click", () => location.reload());
+}
 async function route() {
-  if (user && deck.lazy) { view.innerHTML = `<p class="muted">Loading ${esc(course.short)}...</p>`; await ready(deck); }
+  if (user && deck.lazy) { view.innerHTML = `<p class="muted">Loading ${esc(course.short)}...</p>`;
+    const d = deck; try { await ready(d); } catch (e) { console.error(e); if (d === deck) didNotLoad("The questions did not load"); return; } }
   routeNow();
 }
 function routeNow() {
@@ -1896,18 +1920,20 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); route(); })
 let handling = null;
 async function handleUser(u) {
   user = u;
-  if (!u) { profile = null; me = null; teacher = null; return route(); }
+  if (!u) { profile = null; me = null; teacher = null; progressSaves().stop(); return route(); }
   const run = (async () => {
     if (!u.login && u.ghId) {
       try { const r = await fetch(`https://api.github.com/user/${u.ghId}`); if (r.ok) u.login = (await r.json()).login; } catch (e) { /* offline */ }
     }
-    ({ teacher, student: me } = await backend.whoIs(u).catch(() => ({ teacher: null, student: null })));
+    ({ teacher, student: me } = await backend.whoIs(u));
     if (!me && !teacher) { if (u.provider === "github") await backend.requestAccess(u); return route(); }
     edits = await backend.listEdits().catch(() => []);
     assessments = await backend.listAssessments().catch(() => []);
     await exams.load();
     applyEdits(allDecks, edits);
-    profile = await backend.loadProgress(progressId()).catch(() => null);
+    // Progress that did not load is not the same as none: this throws, and the page stops, or a new, empty record would replace it.
+    profile = await backend.loadProgress(progressId());
+    progressSaves().start(progressId(), profile);
     // Progress saved before 11/1 sits under the GitHub account (users/<uid>): bring it over once.
     if (!profile && me && u.provider === "github") {
       const old = await backend.loadOldUser(u.uid);
@@ -1917,14 +1943,15 @@ async function handleUser(u) {
     profile ||= { firstSeen: now, decks: {} };
     profile.lastActive = now;
     if (me && u.ghId && !me.login && u.login) me.login = u.login;
-    await backend.saveProgress(progressId(), profile).catch((e) => console.error(e));
+    await putProgress().catch((e) => console.error(e));
     if (me && !teacher) startUsage();
     let saved = null; try { saved = localStorage.getItem("cs-review-course"); } catch (e) { /* storage blocked */ }
     setCourse(params.get("course") || saved || myCourses()[0]?.id, false);
     route();
   })();
   handling = run;
-  await run;
+  // Something did not load. Stop here, with nothing saved, and let them try again.
+  try { await run; } catch (e) { console.error(e); if (user === u) { user = null; profile = null; me = null; teacher = null; renderBar(); didNotLoad("Your work did not load"); } }
 }
 
 // Example students for the demo's class view, so it opens with something to read. Each course gets its own.

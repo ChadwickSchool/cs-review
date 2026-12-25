@@ -16,6 +16,9 @@
 <main id="view"><p class="muted">Loading...</p></main>
 <!-- app.bundle.js is app.js with every course bundled into one file (npm run build): GitHub Pages limits requests per
      IP address, and a whole school shares one. Add ?dev to the address to load the unbundled modules instead. -->
-<script type="module">import(new URLSearchParams(location.search).has("dev") ? "./app.js" : "./app.bundle.js");</script>
+<script type="module">import(new URLSearchParams(location.search).has("dev") ? "./app.js" : "./app.bundle.js").catch((e) => {
+  console.error(e);
+  document.getElementById("view").innerHTML = `<section class="panel signin"><h1>This page did not load</h1><p>Check your connection, and reload. If it happens again, update your browser: the site needs one from the last three years.</p><p><button class="btn primary" onclick="location.reload()">Reload</button></p></section>`;
+});</script>
 </body>
 </html>

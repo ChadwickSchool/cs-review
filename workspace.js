@@ -81,7 +81,7 @@ export function steps(q) {
   const out = [];
   for (let s of q.steps) {
     s = s.replace(/\n[\s\S]*$/, "").replace(/`(?:src\/mine|my)\/(\w+\.(?:java|txt))`/g, "`$1`");
-    const keep = s.split(/(?<=[.:])\s+(?=[A-Z`*])/).filter((x) => !/\bgit\b|push|\bcommit|pull request|On GitHub|\*\*Create\*\*|Setup page|play\.sh|^Play\b|Then play|^Then:|special d|Every monster on the level is|They promise the same as the given|Start the branch|walk next to/i.test(x));
+    const keep = s.replace(/([.:])\s+(?=[A-Z`*])/g, "$1\0").split("\0").filter((x) => !/\bgit\b|push|\bcommit|pull request|On GitHub|\*\*Create\*\*|Setup page|play\.sh|^Play\b|Then play|^Then:|special d|Every monster on the level is|They promise the same as the given|Start the branch|walk next to/i.test(x));
     s = keep.join(" ").trim();
     s = s.replace(/^Open `(\w+\.\w+)`(?=[ .,])/, "Open the `$1` tab").replace(/Run `bash scripts\/check\.sh (Quest\d+)`( before you change anything else)?/g, (_, n, b) => (n === "Quest" + q.n ? "Press **Check**" : "Press **Check every quest**") + (b || ""))
       .replace(/run `bash scripts\/check\.sh (Quest\d+)` too/g, "press **Check every quest**").replace(/, then `Quest\d+`(?: (?:to|and) `Quest\d+`)?/g, ", then **Check every quest**")
@@ -315,7 +315,7 @@ export async function renderWork(view, id, ctx) {
     ${r.docs.length ? `<h3>Files it wrote</h3>${r.docs.map((d) => `<details><summary>${esc(d.name)} <span class="small muted">${d.size.toLocaleString("en-US")} bytes</span></summary><pre>${esc(d.text)}${d.size > 4000 ? "\n..." : ""}</pre></details>`).join("")}` : ""}`;
 
   function tabs() {
-    $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (ownClass() && !watching ? '<button id="wknew">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
+    $("#wktabs").innerHTML = names().map((f) => `<button role="tab" aria-selected="${f === file}" class="${f === file ? "on" : ""}" data-f="${esc(f)}" ${shut(f) ? "disabled" : ""} title="${shut(f) ? "Opens when your tests are accepted" : esc(f)}">${shut(f) ? "🔒 " : ""}${esc(base(f))}</button>`).join("") + (ownClass() && !watching ? '<button id="wknew" role="tab" aria-selected="false">+ your class</button>' : "") + '<span class="wk-saved small" id="wksaved"></span>';
     $$("[data-f]", $("#wktabs")).forEach((b) => (b.onclick = () => { file = b.dataset.f; if (les) cmd = mainCmd(file); follow = false; tabs(); show(); bar(); ed.textarea.focus(); push(); if (watching) banner(); }));
     const on = $("#wktabs .on"); if (on) $("#wktabs").scrollLeft = Math.max(0, on.offsetLeft - $("#wktabs").offsetLeft - 40);
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };

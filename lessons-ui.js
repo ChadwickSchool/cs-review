@@ -108,7 +108,7 @@ export const testHTML = (l, w) => `<h1>Python Test</h1><p><b>40 minutes. Closed 
 
 // ---------------------------------------------------------------- beside the code
 const box = (w, k, label, rows = 1, off = false) => `<textarea class="ans" data-ans="${k}" rows="${rows}" aria-label="${esc(label)}" ${off ? "readonly" : ""} spellcheck="true">${esc(w.answers?.[k] || "")}</textarea>`;
-const tick = (on) => `<span class="tick ${on ? "on" : ""}" aria-label="${on ? "Done" : "Not done"}">${on ? "✓" : ""}</span>`;
+const tick = (on) => `<span class="tick ${on ? "on" : ""}" role="img" aria-label="${on ? "Done" : "Not done"}">${on ? "✓" : ""}</span>`;
 export function lessonHTML(l, w, { watching = false } = {}) {
   const all = stepsOf(l), done = (k) => isDone(w, all.find((s) => s.key === k)), did = (k) => w.did?.[k], p = progress(w, l);
   const variants = (x, list, c) => `<ol class="variants">${list.map((d, i) => { const k = `${x.n}-${c}${i + 1}`, r = did(k); return `<li>${tick(done(k))}<div>${item(d.text)}

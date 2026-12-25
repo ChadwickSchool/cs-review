@@ -19,7 +19,7 @@ export const coursesOf = (rosterEntry) => (rosterEntry?.courses || []).filter((i
 export async function loadDeck(d) {
   if (!d.lazy) return d;
   const load = d.lazy;
-  d.loading ||= load().then((m) => { Object.assign(d, m.default); delete d.lazy; delete d.loading; });
+  d.loading ||= load().then((m) => { Object.assign(d, m.default); delete d.lazy; delete d.loading; }).catch((e) => { delete d.loading; throw e; });
   await d.loading;
   return d;
 }

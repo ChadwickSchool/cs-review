@@ -45,8 +45,12 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
       login, name: u.displayName || gh?.displayName || "", photo: u.photoURL || gh?.photoURL || "",
     };
   };
-  const one = async (q) => { const s = await fb.getDocs(q); return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() }; };
-  const all = async (q) => (await fb.getDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
+  // With no connection, Firestore answers a query with an empty list from its cache. That is not the same as finding nothing.
+  const ask = async (q) => { const s = await fb.getDocs(q); if (s.empty && s.metadata?.fromCache) throw Object.assign(new Error("No connection"), { code: "unavailable" }); return s; };
+  // For a read that may be refused: null when it is, but a lost connection is still an error.
+  const orNull = (e) => { if (e?.code === "permission-denied") return null; throw e; };
+  const one = async (q) => { const s = await ask(q); return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() }; };
+  const all = async (q) => (await ask(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
   const get = async (col, id) => { const s = await fb.getDoc(fb.doc(db, col, id)); return s.exists() ? { id: s.id, ...s.data() } : null; };
 
   return {
@@ -69,17 +73,17 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
     async whoIs(user) {
       const admin = !!user.ghId && adminGithubIds.includes(String(user.ghId));
       let teacher = admin ? { admin: true, courses: null } : null;
-      if (!teacher && user.email) { const t = await get("teachers", user.email).catch(() => null); if (t) teacher = { ...t, admin: false }; }
+      if (!teacher && user.email) { const t = await get("teachers", user.email).catch(orNull); if (t) teacher = { ...t, admin: false }; }
       let student = null;
       try {
         if (user.ghId) student = await one(fb.query(fb.collection(db, "students"), fb.where("ghId", "==", String(user.ghId)), fb.limit(1)));
         if (!student && user.email) student = await one(fb.query(fb.collection(db, "students"), fb.where("email", "==", user.email), fb.limit(1)));
-      } catch (e) { student = null; }
+      } catch (e) { student = orNull(e); }
       return { teacher, student };
     },
     async loadProgress(id) { const p = await get("progress", id); return p ? (delete p.id, p) : null; },
     async saveProgress(id, data) { await fb.setDoc(fb.doc(db, "progress", id), data); },
-    async loadOldUser(uid) { return get("users", uid).catch(() => null); },
+    async loadOldUser(uid) { return get("users", uid).catch(orNull); },
     async requestAccess(user) {
       try { await fb.setDoc(fb.doc(db, "requests", String(user.ghId)), { login: user.login || "", name: user.name || "", ts: Date.now() }); } catch (e) { /* already asked */ }
     },

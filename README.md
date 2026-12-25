@@ -190,3 +190,16 @@ A teacher can also add a test on the **Class** tab, with no change to any file.
 - Quest 24 is left out: it cuts up a project this class has not written.
 - Review for every project is open from the start.
 - Practice tests from the first site have no difficulty labels.
+
+## Testing in every browser and size
+
+Once: `npm install`, then `npx playwright install chromium firefox webkit`. After a change: `npm run build`, then
+
+| Command | What it does |
+|---|---|
+| `npm test` | Signing in and saving, when things go wrong: a record that does not load, no connection, two tabs, another computer, blocked storage |
+| `npm run test:devices` | Every kind of page, as a student and as the teacher, at the sizes of phones, tablets, Chromebooks, and laptops |
+| `npm run test:safari`, `npm run test:firefox` | The same, in Safari's engine and in Firefox |
+| `npm run test:access` | WCAG 2.2 A and AA on each kind of page, light and dark, and the keyboard |
+
+`tools/test-safety.mjs` runs the real sign-in and saving code on a stand-in for Firebase (`tools/fake-firebase.js`), so it never touches a student's record. Saving is in `progress-sync.js`: it merges work from another tab or computer, and keeps trying when there is no connection.
