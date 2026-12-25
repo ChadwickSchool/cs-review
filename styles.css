@@ -300,6 +300,8 @@ main.book { max-width: 900px; gap: 18px; }
 .ed-gutter span.bad { color: var(--bad); font-weight: 700; }
 .ed-main { position: relative; min-width: 0; overflow: hidden; }
 .ed-hl, .ed-ta { margin: 0; padding: 12px 14px 12px 6px; font: 14px/1.55 var(--font-mono); white-space: pre; tab-size: 4; letter-spacing: 0; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+/* The colored copy must be the size of the text box over it, or the cursor is not where the letters are. */
+.ed-hl code { font: inherit; }
 .ed-hl { position: absolute; inset: 0; overflow: hidden; color: var(--code-fg); pointer-events: none; }
 .ed-hl .kw { color: var(--code-kw); } .ed-hl .ty { color: var(--code-type); } .ed-hl .st { color: var(--code-str); } .ed-hl .nu { color: var(--code-num); } .ed-hl .co { color: var(--code-com); font-style: italic; }
 .ed-hl .ln.bad { background: rgb(255 80 80 / 22%); }
