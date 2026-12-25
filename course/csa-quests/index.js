@@ -13,12 +13,13 @@ export const quests = [
   "intro": "A dungeon needs monsters. Write the class that every one of them is made from. When it works, every monster in the crawler is made from yours.",
   "write": "| | what it does |\n|---|---|\n| six `private` instance variables | a name, a health, the most health, an attack, a row and a column |\n| `new Monster(String monsterName, int startHealth, int attackPower, int startRow, int startCol)` | Health starts full: the health and the most health are both `startHealth`. The row comes before the column. |\n| `String getName()` | Returns the name. |\n| `int getHealth()` | Returns the health. |\n| `int getMaxHealth()` | Returns the health it started with. |\n| `int getAttack()` | Returns the attack. |\n| `int getRow()` | Returns the row. |\n| `int getCol()` | Returns the column. |",
   "steps": [
-   "Open `src/mine/Monster.java`. Delete the `NOT STARTED YET` line. Leave `package mine;` at the top: it keeps your classes apart from the game's.",
-   "Inside the braces, declare the six instance variables, each one `private`.",
-   "Write the constructor. Copy its header from the table exactly. Give every instance variable a value.",
-   "Write the six getters. Each one is a single `return` line.",
-   "Run `bash scripts/check.sh Quest18`. Fix the first `FAIL` before the others.",
-   "Do Yours, below. Then commit on `classes` and push."
+   "Open the `Monster.java` tab. Leave `package mine;` at the top: it keeps your classes apart from the game's.",
+   "Inside the braces, declare the six instance variables, each one `private`. Press **Check**. The first row passes. The other rows say `FAIL` until you write the code they test.",
+   "Write the constructor. Copy its header from the table exactly, and give every instance variable a value. Then write `getName` and `getAttack`. Press **Check**. The second row passes.",
+   "Write `getHealth` and `getMaxHealth`. Press **Check**. The third row passes.",
+   "Write `getRow` and `getCol`. Press **Check**. The last two rows above Yours pass.",
+   "Do Yours, below. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "every instance variable is private",
@@ -79,11 +80,11 @@ export const quests = [
   "intro": "A level says how strong its monsters are, and not how much health they have. A second constructor takes the level and works out the rest.",
   "write": "| | what it does |\n|---|---|\n| `new Monster(String monsterName, int level)` | The monster stands at row 0, column 0. Its attack is `1 + level / 2`. Its health is your formula (Yours) and starts full. Its first statement calls the five-value constructor with `this(...)`. |",
   "steps": [
-   "In `src/mine/Monster.java`, under your first constructor, write the header `public Monster(String monsterName, int level)`.",
-   "Make its first statement `this(...)` with five values: the name, a health, the attack, 0 and 0.",
-   "Choose your health formula (Yours, below) and put it in the health's place.",
-   "Run `bash scripts/check.sh Quest19`. Then run `bash scripts/check.sh Quest18` too, to see that your first constructor still works.",
-   "Commit on `classes` and push."
+   "In `Monster.java`, under your first constructor, write the header `public Monster(String monsterName, int level)`.",
+   "Make its first statement `this(...)` with five values: the name, 5 for the health, 1 for the attack, 0 and 0. Press **Check**. Three rows pass, and the row about the attack does not.",
+   "Replace the 1 with the attack from the table. Press **Check**. The attack row passes.",
+   "Replace the 5 with your own health formula (Yours, below). Press **Check**. Both rows of Yours pass.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "new Monster(\"Bat\", 4): the name, row 0 and column 0",
@@ -143,12 +144,11 @@ export const quests = [
   "intro": "Getters read an object. Now write the methods that change one, and one that describes it. From here on, every hit in the game goes through your `takeDamage`.",
   "write": "| | what it does |\n|---|---|\n| `void takeDamage(int amount)` | Lowers the health by `amount`. Health never goes below 0. |\n| `boolean isAlive()` | True while the health is above 0. |\n| `String describe()` | One line about this monster, in your format (Yours). |\n\nOther classes call `describe()`. A `toString()` of your own also works in Java, and the AP subset scan flags it, because the exam never asks for one.",
   "steps": [
-   "In `src/mine/Monster.java`, write `takeDamage`.",
-   "Write `isAlive`.",
-   "Write `describe` in your own format (Yours, below).",
-   "Run `bash scripts/check.sh Quest20`, then `Quest18` and `Quest19`.",
-   "Play: `bash scripts/play.sh --text`, then type `monsters`. Every monster on the level is listed with your `describe()`.",
-   "Commit on `classes` and push."
+   "In `Monster.java`, write `takeDamage` so it takes the amount away from the health. Press **Check**. The first row passes.",
+   "Stop the health at 0. Press **Check**. The row about two hits passes.",
+   "Write `isAlive`. Press **Check**. The next two rows pass.",
+   "Write `describe` in your own format (Yours, below). Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "takeDamage(3) on 10 health leaves 7, and the maximum stays 10",
@@ -208,13 +208,14 @@ export const quests = [
   "intro": "This is the shape of free response question 2 on the AP exam: a description in words, and the whole class to write from it. Write `Hero` from the description below, start to finish.",
   "write": "A `Hero` is one member of the party. It has a name, a health, the most health it can have, and an attack.\n\nThe constructor `Hero(String heroName, int startHealth, int attackPower)` makes a hero at full health: the health and the most health both start at `startHealth`. `getName()`, `getHealth()`, `getMaxHealth()` and `getAttack()` return those values.\n\n`isAlive()` is true while the health is above 0. `takeDamage(int amount)` lowers the health by `amount`, never below 0. `heal(int amount)` raises the health by `amount`, never above the most health, and returns how much the health really went up. `setMaxHealth(int newMax)` changes the most health. If the health is then above it, the health is cut down to it.",
   "steps": [
-   "Open `src/mine/Hero.java` and delete the `NOT STARTED YET` line.",
-   "Read the description once and list the instance variables it needs. Declare them, `private`.",
-   "Write the constructor, then the four getters.",
-   "Write `isAlive` and `takeDamage`.",
-   "Write `heal`, then `setMaxHealth`.",
-   "Run `bash scripts/check.sh Quest21`.",
-   "Do Yours. Commit on `classes` and push."
+   "Open the `Hero.java` tab. Read the description once and list the instance variables it needs. Declare them, `private`.",
+   "Write the constructor, then the four getters. Press **Check**. The first row passes.",
+   "Write `takeDamage`. Press **Check**. Its row passes.",
+   "Write `heal`. Press **Check**. Its row passes.",
+   "Write `isAlive`. Press **Check**. Its row passes.",
+   "Write `setMaxHealth`. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "private fields, and new Hero(\"Rook\", 10, 4) gives back what it was given",
@@ -278,12 +279,11 @@ export const quests = [
   "intro": "A method can take objects as parameters, change them, and hand one of them back. Your `Combat` now works on your `Hero` and your `Monster`.",
   "write": "| | what it does |\n|---|---|\n| `static int attack(Hero h, Monster m)` | The monster takes damage equal to the hero's attack. Returns how much health the monster really lost. The hero does not change. |\n| `static Monster strongerOf(Monster a, Monster b)` | Returns the one with more health right now. A tie returns `a`. It returns `a` or `b` itself, never a new `Monster`. |\n\nBoth are `static`, so they are called on the class: `Combat.attack(rook, grub)`.",
   "steps": [
-   "Open `src/mine/Combat.java` and delete the `NOT STARTED YET` line.",
-   "Write `attack`: keep the monster's health before, call its `takeDamage`, and return how much it went down.",
-   "Write `strongerOf`.",
-   "Run `bash scripts/check.sh Quest22`.",
-   "Do Yours. Then play, `bash scripts/play.sh --text`, walk next to a monster and type `special` with the direction, such as `special d`.",
-   "Commit on `classes` and push."
+   "Open the `Combat.java` tab.",
+   "Write `attack`: keep the monster's health before, call its `takeDamage`, and return how much it went down. Press **Check**. The three `attack` rows pass.",
+   "Write `strongerOf`. Press **Check**. Its two rows pass.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "attack(rook, ogre): the Ogre goes from 10 to 6, it returns 4, and rook is unchanged",
@@ -343,12 +343,13 @@ export const quests = [
   "intro": "Your `Combat` takes over the game's arithmetic, and `Monster` keeps one count shared by every monster.",
   "write": "In `Combat`:\n\n| | what it does |\n|---|---|\n| `static int damage(int attackPower, int defense)` | The attack minus the defense, and always at least 1. |\n| `static int clamp(int value, int low, int high)` | `value`, kept from `low` to `high`, both ends included. |\n| `static int distance(int row1, int col1, int row2, int col2)` | How many squares apart two places are, across plus down. Never negative. |\n\nIn `Monster`:\n\n| | what it does |\n|---|---|\n| a `private static int` | how many monsters have been made, by either constructor |\n| `static int getMade()` | Returns that count. |",
   "steps": [
-   "In `src/mine/Combat.java`, write `damage`, `clamp` and `distance`. They promise the same as the given `Combat` in `given/API.md`.",
-   "In `src/mine/Monster.java`, declare the static count and add 1 to it when a monster is made.",
-   "Write `getMade`.",
-   "Run `bash scripts/check.sh Quest23`, then `Quest18` to `Quest22`.",
-   "Do Yours. Play: the game now works out damage, clamp and distance with yours.",
-   "Commit on `classes` and push."
+   "In `Combat.java`, write `damage`. Press **Check**. Its row passes.",
+   "Write `clamp`. Press **Check**. Its row passes.",
+   "Write `distance`. Press **Check**. Its row passes.",
+   "In `Monster.java`, declare the static count and add 1 to it when a monster is made. Press **Check**. The row about the static field passes.",
+   "Write `getMade`. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "damage: 4 against 1 is 3, 1 against 4 is 1, 3 against 3 is 1",
@@ -412,11 +413,10 @@ export const quests = [
   "write": "| | what it does |\n|---|---|\n| `new Monster(String name, int health, int attack, int row, int col)` | The same five-value constructor, with each parameter named after its instance variable. |\n| `boolean isStrongerThan(Monster other)` | True when this monster is stronger than `other`, by your rule (Yours). It changes neither monster. |",
   "steps": [
    "Rename the five-value constructor's parameters to `name`, `health`, `attack`, `row` and `col`, in the header and in the body.",
-   "Run `bash scripts/check.sh Quest18` before you change anything else, and read what fails.",
-   "Fix the constructor with `this.`, as in `this.health = health;`.",
-   "Write `isStrongerThan` with your rule (Yours, below).",
-   "Run `bash scripts/check.sh Quest25`, then `Quest18` to `Quest23`.",
-   "Commit on `classes` and push."
+   "Press **Check**. The first row passes and the second does not. Read what the second one says before you change anything else.",
+   "Fix the constructor with `this.`, as in `this.health = health;`. Press **Check**. The second row passes.",
+   "Write `isStrongerThan` with your rule (Yours, below). Press **Check**. The rest of the rows test it.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "the five-value constructor's parameters are name, health, attack, row and col",
@@ -478,13 +478,14 @@ export const quests = [
   "intro": "Design a class of your own for a dungeon: a trap, a companion, a merchant, the weather, a lantern. Describe it first, the way an AP free response question would, then write it. `Hook26` uses it, turn by turn. A partner can answer your description as a free response.",
   "write": "| | |\n|---|---|\n| `my/design26.txt` | What your class is and keeps track of, then one line for each constructor and method: what it takes, what it returns, what it does. |\n| `src/mine/YourClass.java` | Your class, under a name of your own. At least two `private` instance variables, a constructor with a parameter, a method that returns a value, and a `void` method that changes an instance variable. |\n| `src/mine/Hook26.java` | Keeps one object of your class and uses it in `onTurn`, which is called at the end of every turn. |",
   "steps": [
-   "Write `my/design26.txt` before any code.",
-   "Make `src/mine/YourClass.java` with your class's name, capitalized, and `package mine;` as its first line.",
-   "Write the instance variables, the constructor and the methods your description lists.",
-   "Open `src/mine/Hook26.java` and delete the `NOT STARTED YET` line. Above `onTurn`, keep one object of your class in a `private static` variable, made with `new`.",
-   "In `onTurn`, call your `void` method and return a line built from your other method. Return `\"\"` on turns with nothing to say.",
-   "Run `bash scripts/check.sh Quest26`, then play: `bash scripts/play.sh --text`.",
-   "**Pull request: Unit 3 is done.** Commit and push on `classes`. On GitHub: **Pull requests**, **New pull request**, base `main`, compare `classes`, **Create**, **Merge**, **Confirm**. Then:\n\n```\ngit checkout main\ngit pull\ngit switch -c arrays\ngit push -u origin arrays\n```"
+   "Write `design26.txt` before any code.",
+   "Press **+ your class**, above the editor, and give your class a name.",
+   "Write its instance variables and its constructor.",
+   "Open the `Hook26.java` tab. Above `onTurn`, keep one object of your class in a `private static` variable, made with `new`. Press **Check**. The first two rows pass.",
+   "In your class, write the methods your description lists. Press **Check**. The third row passes.",
+   "In `onTurn`, call your `void` method and return a line built from your other method. Return `\"\"` on turns with nothing to say. Press **Check**. The fourth row passes.",
+   "Read the two rows of Yours. Fix `design26.txt` or `onTurn` if one of them fails.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "your class has at least two private instance variables, and no public ones",
@@ -542,13 +543,11 @@ export const quests = [
   "intro": "A bestiary is a book of monsters. Yours keeps its names, health and attack in three arrays of one fixed size, where index 2 in each array is the same monster.",
   "write": "| | what it does |\n|---|---|\n| three `private` arrays | a `String[]` of names, an `int[]` of health, an `int[]` of attack |\n| `new Bestiary(int size)` | Makes the three arrays, each `size` long. Nothing is in them yet. |\n| `int size()` | Returns how many slots there are. |\n| `void set(int index, String name, int hp, int atk)` | Puts one monster into slot `index` of all three arrays. |\n| `String getName(int index)`, `int getHealth(int index)`, `int getAttack(int index)` | Return what is in slot `index`. |",
   "steps": [
-   "**Start the branch for Unit 4A, once,** if Quest 26's pull request did not already: `git checkout main`, `git pull`, `git switch -c arrays`, `git push -u origin arrays`.",
-   "Open `src/mine/Bestiary.java` and delete the `NOT STARTED YET` line.",
-   "Declare the three arrays, `private`. Do not give them a size here.",
-   "In the constructor, make each one with `new` and the size.",
-   "Write `size`, `set` and the three getters. `size` uses `.length`, with no parentheses.",
-   "Run `bash scripts/check.sh Quest27`.",
-   "Do Yours. Commit on `arrays` and push."
+   "Open the `Bestiary.java` tab. Declare the three arrays, `private`. Do not give them a size here. Press **Check**. The first row passes.",
+   "In the constructor, make each one with `new` and the size. Then write `size`. It uses `.length`, with no parentheses. Press **Check**. The second row passes.",
+   "Write `set` and the three getters. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "three private arrays: a String[] and two int[]",
@@ -608,12 +607,12 @@ export const quests = [
   "intro": "The leader's swings on one level arrive in an array, so a method can go through them as often as it likes.",
   "write": "| | what it does |\n|---|---|\n| `static int hits(int[] swings)` | How many swings did more than 0. |\n| `static int total(int[] swings)` | All the damage added up. |\n| `static int biggest(int[] swings)` | The largest swing. No `Math.max`. |\n| `static double average(int[] swings)` | The total over the number of swings, misses included, as a `double`. |\n\nUse an indexed `for` in at least one of them and an enhanced `for` in at least one.",
   "steps": [
-   "Open `src/mine/Report.java` and delete the `NOT STARTED YET` line.",
-   "Write `hits` with an enhanced `for`: `for (int s : swings)`.",
-   "Write `total` with an indexed `for`: `for (int i = 0; i < swings.length; i++)`.",
-   "Write `biggest`, then `average`.",
-   "Run `bash scripts/check.sh Quest28`.",
-   "Do Yours. Commit on `arrays` and push."
+   "Open the `Report.java` tab. Write `hits` with an enhanced `for`: `for (int s : swings)`. Press **Check**. Its row passes.",
+   "Write `total` with an indexed `for`: `for (int i = 0; i < swings.length; i++)`. Press **Check**. Its row passes, and so does the row about the two kinds of loop.",
+   "Write `biggest`. Press **Check**. Its row passes.",
+   "Write `average`. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "hits counts the swings above 0",
@@ -674,11 +673,12 @@ export const quests = [
   "intro": "Four of the standard array algorithms, on your bestiary: the biggest, the smallest, a count, and a search.",
   "write": "| | what it does |\n|---|---|\n| `int strongestIndex()` | The index of the monster with the most health. A tie goes to the first. |\n| `int weakestIndex()` | The index of the monster with the least health. A tie goes to the first. |\n| `int countAbove(int hp)` | How many monsters have health above `hp`. |\n| `boolean contains(String name)` | True when a monster has that name. |",
   "steps": [
-   "In `src/mine/Bestiary.java`, write `strongestIndex`. Keep the index of the best so far, not its health.",
-   "Write `weakestIndex`, then `countAbove`.",
-   "Write `contains` with `.equals`.",
-   "Run `bash scripts/check.sh Quest29`, then `Quest27`.",
-   "Do Yours. Commit on `arrays` and push."
+   "In `Bestiary.java`, write `strongestIndex`. Keep the index of the best so far, not its health. Press **Check**. Its row passes.",
+   "Write `weakestIndex`. Press **Check**. Its row passes.",
+   "Write `countAbove`. Press **Check**. Its row passes.",
+   "Write `contains` with `.equals`. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "strongestIndex: the most health, a tie to the first",
@@ -736,12 +736,12 @@ export const quests = [
   "intro": "The party's marching order, in an array of names. Move it around without losing anyone.",
   "write": "| | what it does |\n|---|---|\n| a `private String[]` | the names, in order |\n| `new TurnOrder(String[] names)` | Keeps its own copy of the names, so the caller changing its array changes nothing here. |\n| `int size()`, `String get(int index)` | How many, and the name at an index. |\n| `void rotate()` | The first moves to the end. Everyone else moves up one. |\n| `void reverse()` | The order, back to front. |\n| `void swap(int i, int j)` | The names at `i` and `j` change places. |",
   "steps": [
-   "Open `src/mine/TurnOrder.java` and delete the `NOT STARTED YET` line.",
-   "In the constructor, make a new array and copy each name into it.",
-   "Write `size`, `get` and `swap`.",
-   "Write `rotate`: keep the first, shift the rest up, put the first at the end.",
-   "Write `reverse`. `swap` can do the work.",
-   "Run `bash scripts/check.sh Quest30`. Do Yours. Commit on `arrays` and push."
+   "Open the `TurnOrder.java` tab. Declare the array. In the constructor, make a new array and copy each name into it. Then write `size` and `get`. Press **Check**. The first row passes.",
+   "Write `swap`. Press **Check**. Its row passes.",
+   "Write `rotate`: keep the first, shift the rest up, put the first at the end. Press **Check**. Its two rows pass.",
+   "Write `reverse`. `swap` can do the work. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "new TurnOrder({\"Rook\", \"Mote\", \"Ash\"}) keeps its own copy",
@@ -801,11 +801,13 @@ export const quests = [
   "intro": "What the party carries, as an `ArrayList<String>` that grows and shrinks. When yours works, the game keeps the party's things in it.",
   "write": "| | what it does |\n|---|---|\n| a `private ArrayList<String>` | one String for each item |\n| `new Inventory()` | An empty inventory. |\n| `void add(String item)` | One more of that item. |\n| `void addMany(String item, int count)` | `count` more of it. |\n| `int count(String item)` | How many of that item. |\n| `boolean remove(String item)` | Takes out ONE copy and returns true, or returns false when there is none. |\n| `int size()` | How many items in all. |",
   "steps": [
-   "Open `src/mine/Inventory.java` and delete the `NOT STARTED YET` line. Under `package mine;`, add `import java.util.ArrayList;`.",
-   "**Tue 2/9:** declare the list, make it in the constructor, and write `add`, `addMany` and `size`.",
-   "**Wed 2/10:** write `count` and `remove`. `remove` stops after the first copy.",
-   "Run `bash scripts/check.sh Quest31`.",
-   "Do Yours. Play: the game's inventory is yours now. Commit on `arrays` and push."
+   "Open the `Inventory.java` tab. Under `package mine;`, add `import java.util.ArrayList;`.",
+   "Declare the list and make it in the constructor. Press **Check**. The first row passes.",
+   "Write `add`, `addMany` and `size`. Press **Check**. It compiles, and no new row passes yet: the next two rows need `count`, which you write next.",
+   "Write `count`. Press **Check**. The rows about `add` and `addMany` pass.",
+   "Write `remove`. It stops after the first copy. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "one private ArrayList<String>",
@@ -864,11 +866,13 @@ export const quests = [
   "intro": "Your heroes, in an `ArrayList<Hero>` of the `Hero` you wrote in Quest 21.",
   "write": "| | what it does |\n|---|---|\n| a `private ArrayList<Hero>` | the heroes, in order |\n| `new Party()` | An empty party. |\n| `void add(Hero hero)`, `int size()`, `Hero get(int index)` | Add one, count them, get one. |\n| `int totalHealth()` | Everyone's health right now, added up. |\n| `int strongestIndex()` | The index of the biggest attack. A tie goes to the first. |\n| `boolean anyAlive()` | True when at least one hero is still standing. |\n| `int find(String name)` | The index of the hero with that name, or -1. |",
   "steps": [
-   "Open `src/mine/Party.java`, delete the `NOT STARTED YET` line, and import `ArrayList`.",
-   "Declare the list, make it, and write `add`, `size` and `get`.",
-   "Write `totalHealth` and `anyAlive` with enhanced `for` loops.",
-   "Write `strongestIndex` and `find` with indexed loops.",
-   "Run `bash scripts/check.sh Quest32`. Do Yours. Commit on `arrays` and push."
+   "Open the `Party.java` tab and import `ArrayList`. Declare the list, make it in the constructor, and write `add`, `size` and `get`. Press **Check**. The first row passes.",
+   "Write `totalHealth` with an enhanced `for` loop. Press **Check**. Its row passes.",
+   "Write `anyAlive` with an enhanced `for` loop. Press **Check**. Its row passes.",
+   "Write `strongestIndex` with an indexed loop. Press **Check**. Its row passes.",
+   "Write `find` with an indexed loop. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "add, size and get(index) return the same heroes, in order",
@@ -928,11 +932,13 @@ export const quests = [
   "intro": "Each turn, every powerup loses a turn, and the ones at 0 come out of the list. Removing from a list while walking it is the trap of the day.",
   "write": "| | what it does |\n|---|---|\n| two `private` lists | an `ArrayList<String>` of names and an `ArrayList<Integer>` of turns left, lined up by index |\n| `new Powerups()` | None on. |\n| `void add(String name, int howLong)` | Switches one on. One you already have gets its turns set to `howLong`, with no second copy. |\n| `int size()`, `String getName(int index)`, `int getTurns(int index)` | How many are on, and each one's name and turns. |\n| `int bonus(String name, int amount)` | `amount` when that one is on, 0 when it is not. |\n| `String tick()` | One turn passes: each loses a turn, and every one at 0 is removed. Returns the names that wore off, separated by spaces. |",
   "steps": [
-   "Open `src/mine/Powerups.java`, delete the `NOT STARTED YET` line, and import `ArrayList`.",
-   "Declare and make both lists. Write `size`, `getName` and `getTurns`.",
-   "Write `add`, then `bonus`.",
-   "Write `tick`. When you remove index `i` from both lists, the next one moves into `i`.",
-   "Run `bash scripts/check.sh Quest33`. Do Yours. Commit on `arrays` and push."
+   "Open the `Powerups.java` tab and import `ArrayList`. Declare both lists and make them in the constructor. Write `size`, `getName` and `getTurns`.",
+   "Write `add` so it puts a new name and its turns at the end of the lists. Press **Check**. The first row passes.",
+   "Change `add` so a name you already have gets more turns, not a second copy. Press **Check**. The second row passes.",
+   "Write `bonus`. Press **Check**. Its row passes.",
+   "Write `tick`. When you remove index `i` from both lists, the next one moves into `i`. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "add, then size, getName and getTurns",
@@ -991,12 +997,10 @@ export const quests = [
   "intro": "Two ways to find a name. Linear search checks every slot. Binary search halves a sorted array each time it looks.",
   "write": "| | what it does |\n|---|---|\n| `int linearSearch(String name)` | The index of the first monster with that name, or -1. |\n| `static int binarySearch(String[] sorted, String target)` | The index of `target` in an array sorted A to Z, or -1. Compares with `compareTo`. |\n| a `private static int` and `static int getProbes()`, `static void resetProbes()` | `binarySearch` adds 1 each time it looks at a middle. `getProbes` returns the count, and `resetProbes` sets it back to 0. |",
   "steps": [
-   "In `src/mine/Bestiary.java`, write `linearSearch`. Skip slots with a `null` name.",
+   "In `Bestiary.java`, write `linearSearch`. Skip slots with a `null` name. Press **Check**. The first row passes.",
    "Declare the static probe count, and write `getProbes` and `resetProbes`.",
-   "Write `binarySearch` with `low`, `high` and `mid`. Add 1 to the count each time it looks at `sorted[mid]`.",
-   "Run `bash scripts/check.sh Quest34`.",
-   "Trace one search by hand first: 16 names, looking for the last one. Write down each `mid`. Then check it in the debugger.",
-   "Commit on `arrays` and push."
+   "Trace one binary search by hand before you write it: 16 names, looking for the last one. Write down each `mid`.",
+   "Write `binarySearch` with `low`, `high` and `mid`. Add 1 to the count each time it looks at `sorted[mid]`. Press **Check**. The last four rows pass."
   ],
   "rows": [
    "linearSearch(name): the index, or -1",
@@ -1052,12 +1056,11 @@ export const quests = [
   "intro": "A high-score table, highest first, sorted two ways. Trace each one on paper before you trust it.",
   "write": "| | what it does |\n|---|---|\n| `static void selectionSort(int[] scores)` | Sorts the array in place, highest first: for each place, find the best of the rest and swap it there. |\n| `static void insertionSort(int[] scores)` | The same order, by taking each score in turn and shifting the lower ones along until it fits. |\n\nNo `Arrays.sort`, and no second array.",
   "steps": [
-   "Open `src/mine/Scores.java` and delete the `NOT STARTED YET` line.",
-   "Write `selectionSort`: an outer loop for each place, an inner loop for the best of the rest, then a swap.",
-   "Trace `{40, 120, 75}` in the debugger, and write the array after each pass of the outer loop.",
-   "Write `insertionSort`: take `scores[i]`, and while the one before it is lower, shift that one along.",
-   "Run `bash scripts/check.sh Quest35`. Do Yours.",
-   "**Pull request: Unit 4A is done.** Commit and push on `arrays`. On GitHub: **Pull requests**, **New pull request**, base `main`, compare `arrays`, **Create**, **Merge**, **Confirm**. Then:\n\n```\ngit checkout main\ngit pull\ngit switch -c grids\ngit push -u origin grids\n```"
+   "Open the `Scores.java` tab. Write `selectionSort`: an outer loop for each place, an inner loop for the best of the rest, then a swap. Press **Check**. Its two rows pass.",
+   "Trace `{40, 120, 75}` on paper, and write the array after each pass of the outer loop.",
+   "Write `insertionSort`: take `scores[i]`, and while the one before it is lower, shift that one along. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "selectionSort puts the highest first",
@@ -1120,12 +1123,12 @@ export const quests = [
   "intro": "A level is rows of tiles. Your `Level` keeps them in a `String[][]`, row first.",
   "write": "| | what it does |\n|---|---|\n| a `private String[][]` | the tiles: `tiles[row][col]`, each a one-character String |\n| `new Level(String[] rows)` | One row of text per row, every row the same length. Each character becomes one tile. |\n| `int getRows()`, `int getCols()` | How many rows, and how many columns. |\n| `String tileAt(int row, int col)` | The tile there. Off the edge of the level is `\"#\"`, a wall. |\n| `void setTile(int row, int col, String tile)` | Changes one tile. Off the edge does nothing. |",
   "steps": [
-   "**Start the branch for Unit 4B, once,** if Quest 35's pull request did not already: `git checkout main`, `git pull`, `git switch -c grids`, `git push -u origin grids`.",
-   "Open `src/mine/Level.java` and delete the `NOT STARTED YET` line.",
-   "In the constructor, make the 2D array: as many rows as `rows.length`, as many columns as the first row's length.",
-   "Fill it with a loop inside a loop: `rows[r].substring(c, c + 1)` is the tile at row `r`, column `c`.",
-   "Write `getRows`, `getCols`, `tileAt` and `setTile`.",
-   "Run `bash scripts/check.sh Quest36`. Commit on `grids` and push."
+   "Open the `Level.java` tab. Declare the 2D array, `private`. In the constructor, make it: as many rows as `rows.length`, as many columns as the first row's length.",
+   "Fill it with a loop inside a loop: `rows[r].substring(c, c + 1)` is the tile at row `r`, column `c`. Press **Check**. The first row passes.",
+   "Write `getRows` and `getCols`. Press **Check**. Their row passes.",
+   "Write `tileAt`. Press **Check**. The two rows about reading a tile pass. If the first of them fails, look at the loops in your constructor.",
+   "Write `setTile`. Press **Check**. Every row passes.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "one private String[][]",
@@ -1184,12 +1187,11 @@ export const quests = [
   "intro": "Row by row is row-major. Column by column is column-major. You count and find tiles the first way, and your minimap draws the level your way.",
   "write": "| | what it does |\n|---|---|\n| `int countTiles(String tile)` | How many squares hold that tile. |\n| `int findRow(String tile)`, `int findCol(String tile)` | The row and the column of the first copy, row by row. -1 when there is none. |\n| `String column(int col)` | That column's tiles, top to bottom, as one String. |",
   "steps": [
-   "In `src/mine/Level.java`, write `countTiles` with a loop inside a loop.",
-   "Write `findRow` and `findCol`. Both search row by row and stop at the first copy.",
-   "Write `column`: one loop, down the rows.",
-   "Run `bash scripts/check.sh Quest37`. Do Yours.",
-   "Play, then type `minimap`.",
-   "Commit on `grids` and push."
+   "In `Level.java`, write `countTiles` with a loop inside a loop. Press **Check**. Its row passes.",
+   "Write `findRow` and `findCol`. Both search row by row and stop at the first copy. Press **Check**. Their two rows pass.",
+   "Write `column`: one loop, down the rows. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "countTiles(tile) counts every copy",
@@ -1247,10 +1249,10 @@ export const quests = [
   "intro": "The eight squares around a square, without falling off the edge of the level.",
   "write": "| | what it does |\n|---|---|\n| `int monstersAround(int row, int col)` | How many of the eight squares around (not counting the square itself) hold a monster, `M` or `B`. Squares off the edge count as nothing. |",
   "steps": [
-   "In `src/mine/Level.java`, write `monstersAround` with a loop from `row - 1` to `row + 1` inside a loop from `col - 1` to `col + 1`.",
-   "Skip the square itself.",
-   "Use `tileAt` for each neighbor, so the edge is safe.",
-   "Run `bash scripts/check.sh Quest38`. Do Yours. Commit on `grids` and push."
+   "In `Level.java`, write `monstersAround` with a loop from `row - 1` to `row + 1` and, inside it, a loop from `col - 1` to `col + 1`. Use `tileAt` for each square, so the edge is safe, and count the monsters. Press **Check**. The row about a level with no monsters passes.",
+   "Skip the square itself. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "monstersAround in the middle counts all eight sides, M and B",
@@ -1308,11 +1310,10 @@ export const quests = [
   "intro": "An answer for every row, and the best column. Free response question 4 asks for exactly this kind of method.",
   "write": "| | what it does |\n|---|---|\n| `int[] goldPerRow()` | A new array, one count for each row: how many `$` that row holds. |\n| `int busiestColumn()` | The column with the most `M`. A tie goes to the leftmost. |",
   "steps": [
-   "In `src/mine/Level.java`, write `goldPerRow`. Make the array as long as the number of rows.",
-   "Write `busiestColumn`: for each column, count its `M`, and keep the best column so far.",
-   "Run `bash scripts/check.sh Quest39`. Do Yours.",
-   "Play your own level: `bash scripts/play.sh --text 4`.",
-   "Commit on `grids` and push."
+   "In `Level.java`, write `goldPerRow`. Make the array as long as the number of rows. Press **Check**. Its two rows pass.",
+   "Write `busiestColumn`: for each column, count its `M`, and keep the best column so far. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play**, then **Play your own level**."
   ],
   "rows": [
    "goldPerRow() has one count for each row",
@@ -1372,9 +1373,11 @@ export const quests = [
   "steps": [
    "Add the four imports.",
    "Write the header of `load` exactly, `throws` and all.",
-   "Read the file a line at a time while `hasNext()` is true. Keep the lines that are rows in an `ArrayList<String>`.",
-   "Copy the list into a `String[]` and return `new Level(...)` of it.",
-   "Run `bash scripts/check.sh Quest40`. Do Yours. Commit on `grids` and push."
+   "Read the file a line at a time while `hasNext()` is true. Keep every line in an `ArrayList<String>`.",
+   "Copy the list into a `String[]` and return `new Level(...)` of it. Press **Check**. Three rows pass, and the row about comment lines does not.",
+   "Keep only the lines that are rows: skip blank lines and lines that start with `//`. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play**, then **Play your own level**."
   ],
   "rows": [
    "Level.load(path) reads a level file, row by row",
@@ -1432,11 +1435,13 @@ export const quests = [
   "intro": "`my/playlog.txt` is the log of one game: one line a turn. Read it, and decide what a log should and should not record.",
   "write": "Each line of `my/playlog.txt` after the first is one turn, six values separated by spaces:\n\n```\nturn level row col health event\n12 2 3 5 17 hit\n```\n\n`event` is one word: `move`, `hit`, `hurt`, `loot`, `power`, `item`, `trap`, `level`, `won` or `lost`. The first line starts with `//`.\n\n| | what it does |\n|---|---|\n| a `private ArrayList<String>` | the lines, without the `//` line |\n| `new PlayLog(String path) throws FileNotFoundException` | Reads the file with `new Scanner(new File(path))`. |\n| `int turns()` | How many lines. |\n| `int count(String event)` | How many lines end with that event. |\n| `int deepestLevel()` | The biggest level number in the log. |",
   "steps": [
-   "Open `my/playlog.txt` and read it. It is given, and it is there to read.",
-   "Open `src/mine/PlayLog.java`, delete the `NOT STARTED YET` line, and add the imports from Quest 40.",
-   "Write the constructor, then `turns`.",
-   "Write `count` and `deepestLevel`. `line.split(\" \")` gives the six values. `Integer.parseInt` makes one a number.",
-   "Run `bash scripts/check.sh Quest41`. Do Yours. Commit on `grids` and push."
+   "Open the `playlog.txt` tab and read it. It is given, and it is there to read.",
+   "Open the `PlayLog.java` tab and add the imports from Quest 40. Declare the list and write the constructor. Press **Check**. The row about the list passes.",
+   "Write `turns`. Press **Check**. The first row passes.",
+   "Write `count`. `line.split(\" \")` gives the six values. Press **Check**. Its row passes.",
+   "Write `deepestLevel`. `Integer.parseInt` makes one of the values a number. Press **Check**. Every row above Yours passes.",
+   "Do Yours. Press **Check**.",
+   "Press **Play** and find it in the game."
   ],
   "rows": [
    "new PlayLog(path) reads every line but the comment: turns()",
@@ -1494,12 +1499,12 @@ export const quests = [
   "intro": "`Reach.java` is given: a recursive method that asks whether the door can be reached, and two small recursive methods. You never write a recursive method. You trace these on paper, and write what you find in `my/trace42.txt`.",
   "write": "`Reach.canReach(map, row, col)` marks each square it visits with `\"v\"` and tries up, right, down, then left. `||` stops at the first `true`. Trace it on this level, from the `@`. Rows and columns count from 0, so the `@` is at 1,1.\n\n```\n######\n#@.#.#\n##..+#\n######\n```\n\n`my/trace42.txt` holds your answers, one after each colon:\n\n| line | your answer |\n|---|---|\n| `reachable:` | `yes` or `no`: can `canReach`, started at the `@`, reach the door, `+`? |\n| `calls:` | How many times `canReach` was called in all, the first call included. |\n| `third:` | The third square it marked `\"v\"`, as `row,col`. |\n| `digits(40712):` | What `Reach.digits(40712)` returns. |\n| `fold(\"crawl\"):` | What `Reach.fold(\"crawl\")` returns. |",
   "steps": [
-   "Open `src/mine/Reach.java` and read all of it. Do not change it.",
-   "Trace `digits(40712)` on paper: one line per call, down to the base case, then back up with the values.",
-   "Trace `fold(\"crawl\")` the same way.",
+   "Open the `Reach.java` tab and read all of it. Do not change it.",
+   "Trace `digits(40712)` on paper: one line per call, down to the base case, then back up with the values. Write your answer in `trace42.txt`. Press **Check**. Its row passes.",
+   "Trace `fold(\"crawl\")` the same way, and write your answer. Press **Check**. Its row passes.",
    "Copy the level onto paper. Trace `canReach` from the `@`. Write one line for each call: the row, the column, and what it returns. Indent a line when it is called from the one above.",
-   "Mark each square with a v as you go. Note the third one.",
-   "Count the lines, and write your five answers in `my/trace42.txt`. Run `bash scripts/check.sh Quest42`."
+   "Mark each square with a v as you go. Note the third one, and count the lines.",
+   "Write your last three answers in `trace42.txt`. Press **Check**. Every row passes."
   ],
   "rows": [
    "reachable: canReach from the @ on the level above",

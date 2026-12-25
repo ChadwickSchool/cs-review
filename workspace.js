@@ -49,7 +49,12 @@ const pick = (course, t) => { try { sessionStorage.setItem("work-task-" + course
 /** The files that make the crawler a student's own and belong to no quest. They open in the editor like a quest, as #work-game. */
 const GAME = { n: 0, game: true, title: "Make the game yours", file: "my/character.txt my/spell.txt my/level.txt my/dialogue.txt" };
 /** Asks the server for the game. files: what a student changed. scores: their table of high scores, kept apart from what they type. */
-const gameFiles = (work) => ({ ...Object.fromEntries(Object.entries(work?.files || {}).filter(([f, v]) => v !== starters[f])), ...(work?.scores ? { "my/scores.txt": work.scores } : {}) });
+const edited = (work) => Object.fromEntries(Object.entries(work?.files || {}).map(([f, v]) => [f, started(v)]).filter(([f, v]) => v !== starters[f]));
+// The checker skips a file that says NOT STARTED YET. The files no longer say it, and work saved before 12/25 may.
+const started = (text) => String(text).replace("NOT STARTED YET", "");
+/** A check on one quest always sends that quest's own files, so a student sees its rows from the first press. */
+const forQuest = (work, q) => ({ ...(q.n > 0 ? Object.fromEntries((q.file.match(/(?:src\/mine|my)\/\w+\.(?:java|txt)/g) || []).filter((f) => starters[f] !== undefined).map((f) => [f, started(work.files[f] ?? starters[f])])) : {}), ...edited(work) });
+const gameFiles = (work) => ({ ...edited(work), ...(work?.scores ? { "my/scores.txt": work.scores } : {}) });
 async function askGame(ctx, files, body) {
   const url = ctx.runner(); if (!url) return { error: "Running code is not turned on yet." }; const token = await ctx.backend.token();
   return (await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task: "crawler", action: "play", sid: ctx.sid(), files, ...body }) })).json();
@@ -67,32 +72,14 @@ export async function renderGame(view, ctx, sid = "") {
   const files = gameFiles(work);
   closeGame = openGame($("#gmpage"), { who: sid ? "Their" : "Your", send: (b) => askGame(ctx, files, b), ended: async (scores) => { if (sid || !work) return; files["my/scores.txt"] = scores; try { const { id: _, ...now } = await ctx.backend.loadWork(id); await ctx.backend.saveWork(id, { ...now, scores }); } catch (e) { console.error(e); } } });
 }
-/** The line in Yours that says what the class does in the game, for the step that says to play. */
-const inGame = (q) => q.yours?.body.includes("- **In the game:**");
 export const yoursText = (q) => q.yours.body;
 const clock = (ms) => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : m ? `${m} min${m < 5 && s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`; };
 const when = (t) => (t ? new Date(t).toLocaleString("en-US", { weekday: "short", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 const base = (f) => f.split("/").pop();
 
-// ---------------------------------------------------------------- the quest's words, for someone working in the editor
-// The quests were written for VS Code and the terminal. These rules turn each step into what to do here.
-export function steps(q) {
-  const names = q.file.match(/[\w/]+\.(java|txt)/g) || [];
-  const out = [];
-  for (let s of q.steps) {
-    s = s.replace(/\n[\s\S]*$/, "").replace(/`(?:src\/mine|my)\/(\w+\.(?:java|txt))`/g, "`$1`");
-    const keep = s.replace(/([.:])\s+(?=[A-Z`*])/g, "$1\0").split("\0").filter((x) => !/\bgit\b|push|\bcommit|pull request|On GitHub|\*\*Create\*\*|Setup page|play\.sh|^Play\b|Then play|^Then:|special d|Every monster on the level is|They promise the same as the given|Start the branch|walk next to/i.test(x));
-    s = keep.join(" ").trim();
-    s = s.replace(/^Open `(\w+\.\w+)`(?=[ .,])/, "Open the `$1` tab").replace(/Run `bash scripts\/check\.sh (Quest\d+)`( before you change anything else)?/g, (_, n, b) => (n === "Quest" + q.n ? "Press **Check**" : "Press **Check every quest**") + (b || ""))
-      .replace(/run `bash scripts\/check\.sh (Quest\d+)` too/g, "press **Check every quest**").replace(/, then `Quest\d+`(?: (?:to|and) `Quest\d+`)?/g, ", then **Check every quest**")
-      .replace(/ in the debugger/g, " on paper").replace(/ Then check it on paper\./, "").replace(/`given\/API\.md`/g, "the crawler's `API.md`");
-    if (q.n === 26 && s.startsWith("Make `YourClass.java`")) s = "Press **+ your class**, above the editor, and give your class a name.";
-    if (s && !/^\W*$/.test(s)) out.push(s);
-  }
-  if (!out.some((s) => s.includes("**Check**"))) out.push("Press **Check**.");
-  if (inGame(q)) out.push(q.n === 39 || q.n === 40 ? "Press **Play**, then **Play your own level**." : "Press **Play** and find it in the game.");
-  return out;
-}
+// ---------------------------------------------------------------- the quest's words
+/** Each step ends with Check and the rows that pass by then. They were run on the checker one step at a time, so change a step and its rows together. */
+export const steps = (q) => q.steps;
 export function questFiles(q) {
   const f = [...(q.file.match(/(?:src\/mine|my)\/\w+\.(?:java|txt)/g) || []), ...(q.challenge?.file?.match(/(?:src\/mine|my)\/\w+\.(?:java|txt)/g) || [])];
   return [...new Set(f)].filter((x) => starters[x] !== undefined);
@@ -380,7 +367,7 @@ export async function renderWork(view, id, ctx) {
   const here = () => { if (role === "driver" || role === "navigator") ctx.backend.saveLive(pair.id, sid, { seen: Date.now(), away: work.away.slice(-100) }).catch(() => {}); };
   async function call(action, extra = {}) {
     const url = ctx.runner(); if (!url) return { error: "Running code is not turned on yet. Your work is saved." };
-    const files = Object.fromEntries(q ? Object.entries(work.files).filter(([f, v]) => v !== start[f]) : names().filter((f) => !shut(f)).map((f) => [f, text(f)]));
+    const files = q ? forQuest(work, q) : Object.fromEntries(names().filter((f) => !shut(f)).map((f) => [f, text(f)]));
     const token = await ctx.backend.token();
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ task, action, sid, ...(proj ? { passes: work.passes } : {}), ...(lab ? { set: labNow().set, rounds: labNow().round } : {}), files, ...(mate ? { partner: partner(pair, sid) } : {}), ...extra }) });
     return r.json();
@@ -428,6 +415,8 @@ export async function renderWork(view, id, ctx) {
       ${r.fair ? `<h3>Broken versions, by what is broken</h3><ul class="wk-list two">${r.bugs.map((b) => `<li class="${b.caught ? "ok" : "no"}"><b>${b.caught ? "CAUGHT" : "MISSED"}</b> ${esc(b.area)}</li>`).join("")}</ul>` : ""}`;
     if (r.tests) return `<p><b>${r.ok ? "Every test you wrote passes." : "Some of your tests fail."}</b></p><ul class="wk-list">${rows}</ul>${r.text ? `<h3>Printed</h3><pre>${esc(r.text)}</pre>` : ""}`;
     if (r.score !== undefined) return `<p class="${r.ok ? "big-ok" : ""}"><b>Hidden tests: ${r.score.toFixed(2)} of 100.</b>${work.best > r.score ? ` Your best is ${work.best.toFixed(2)}.` : ""}</p><details class="wk-guide"><summary>How to read this report</summary>${md(proj.guide || reportGuide)}</details><pre>${linked(r.text)}</pre>`;
+    // Quest 42 is traced by hand: a wrong or missing answer does not show the right one.
+    if (q?.n === 42) r = { ...r, text: (r.text || "").replace(/gave null, expected "[^"]*"/g, "no answer yet").replace(/, expected "[^"]*"/g, ", and that is not it") };
     return `<pre>${linked(r.text || "It printed nothing.").replace(/^( *)(PASS)/gm, '$1<b class="t-ok">$2</b>').replace(/^( *)(FAIL)/gm, '$1<b class="t-no">$2</b>')}</pre>`;
   }
   let mainArgs = proj?.main.args || "", mainInput = proj?.main.inputs?.[0] || "";
@@ -480,12 +469,12 @@ export async function renderWork(view, id, ctx) {
       const f = $("#wkmain"); f.onsubmit = (e) => { e.preventDefault(); mainArgs = f.args.value; run("main", m ? `Running main on ${proj.main.label.toLowerCase()} ${mainArgs}` : `Running main with n = ${mainArgs}`, { args: mainArgs }); }; f.args.oninput = () => { mainArgs = f.args.value; };
       $("#b2").onclick = () => run("check", m ? (proj === sorts ? "Checking your arrays, then eight sorts" : "Running your program on seven new machines") : "Testing your formulas"); return;
     }
-    el.innerHTML = q ? `${q.game ? "" : `<button class="btn primary" id="b1" ${d}>Check</button>${q.final ? "" : `<button class="btn" id="b2" ${d}>Check every quest</button>`}`}<button class="btn${q.game ? " primary" : ""}" id="bplay" ${d}>Play</button>`
+    el.innerHTML = q ? `${q.game ? "" : `<button class="btn primary" id="b1" ${d}>Check</button>`}<button class="btn${q.game ? " primary" : ""}" id="bplay" ${d}>Play</button>`
       : gate ? `<button class="btn primary" id="b1" ${d}>Check my tests</button>`
       : `<button class="btn primary" id="b1" ${d}>Run my tests</button>${allOpen() ? `<button class="btn" id="b2" ${d}>Submit</button>` : ""}${shut(proj.main.file) || proj.main.all && !allOpen() ? "" : `<form id="wkmain" class="row"><button class="btn ghost" ${d}>Run main</button>${proj.main.choices ? `<select name="args" aria-label="${esc(proj.main.label)}">${proj.main.choices.map((x) => `<option ${x === mainArgs ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : `<input name="args" size="${Math.max(4, proj.main.args.length + 1)}" value="${esc(mainArgs)}" aria-label="${esc(proj.main.label)}">`}${proj.main.inputs ? `<label class="small">reading <select name="input">${proj.main.inputs.map((x) => `<option ${x === mainInput ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>` : ""}</form>`}`;
     if (q) $("#bplay").onclick = playNow; if (q?.game) return;
     $("#b1").onclick = () => (q?.final ? run("final", "Checking your project and playing the game with it") : q ? run(String(q.n), "Checking Quest " + q.n) : gate ? run("tests", "Checking your tests", { test: gate.test }) : run("run", "Running your tests"));
-    const b2 = $("#b2"); if (b2) b2.onclick = () => (q ? run("0", "Checking every quest") : run("submit", "Running the hidden tests. This can take half a minute"));
+    const b2 = $("#b2"); if (b2) b2.onclick = () => run("submit", "Running the hidden tests. This can take half a minute");
     const m = $("#wkmain"); if (m) m.onsubmit = (e) => { e.preventDefault(); const v = new FormData(m); mainArgs = v.get("args"); mainInput = v.get("input") || ""; run("main", "Running main", { args: mainArgs, input: mainInput }); };
   }
   const me = { flush, blocked, stop() { closePlay?.(); me.pair(); if (les) stopPython(); if (awayAt) { work.away.push({ at: awayAt, s: Math.round((Date.now() - awayAt) / 1000) }); dirty = true; } clearInterval(tick); removeEventListener("blur", onBlur); removeEventListener("focus", onFocus); removeEventListener("pagehide", onUnload); document.removeEventListener("visibilitychange", onHide); document.removeEventListener("visibilitychange", onFocus); } };

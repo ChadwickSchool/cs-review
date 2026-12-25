@@ -14,9 +14,9 @@ const type = async (text) => { await p.click(ta); await p.keyboard.press("Contro
 await p.goto(B); await signIn("student");
 await go("quest-18", "h1:has-text('Quest 18')"); ok(await p.$("a[href='#work-q18']"), "the quest page opens the editor"); ok(!(await p.$("#qprint")), "no print button for a student");
 ok(await p.evaluate(() => getComputedStyle(document.querySelector("article p")).userSelect) === "none", "the quest's words cannot be selected");
-await p.click("a[href='#work-q18']"); await p.waitForSelector(ta); ok((await val()).includes("NOT STARTED YET"), "starts from the template");
+await p.click("a[href='#work-q18']"); await p.waitForSelector(ta); ok(/^public class Monster/m.test(await val()) && !/NOT STARTED/.test(await val()), "starts from the template, with no line to delete"); ok(!(await p.$("#b2")), "one Check button");
 await p.waitForTimeout(400); await p.screenshot({ path: out + "/e1-quest.png" });
-await p.click("#b1"); await done(); ok(/not started/.test(await outText()), "check, before starting");
+await p.click("#b1"); await done(); { const t = await outText(); ok((t.match(/FAIL/g) || []).length >= 7 && !/PASS/.test(t), "check, before starting: every row fails"); }
 // pasting
 await p.evaluate(() => navigator.clipboard.writeText("public class FromAChatbot { }")); await p.click(ta); await p.keyboard.press("ControlOrMeta+V"); ok(!(await val()).includes("Chatbot"), "a paste is stopped");
 await p.evaluate(() => { const t = document.querySelector(".ed-ta"); t.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "return everything;", bubbles: true, cancelable: true })) && 0; t.value += "// put here by a script"; t.dispatchEvent(new Event("input", { bubbles: true })); }); ok(!(await val()).includes("by a script"), "text put in by a script is taken out");
@@ -41,7 +41,7 @@ await p.click("[data-f='PercolationStats.java']"); await type(rd(G + "/server/te
 await p.click("#b2"); await done(); ok(/100.00 of 100/.test(await outText()), "hidden tests: " + (await outText()).slice(0, 200)); await p.screenshot({ path: out + "/e6-submitted.png" });
 // Quests 41 and 42: a log to read, and a trace on paper
 const text0 = (f) => rd(G + "/server/tests/" + f, "utf8"); await go("work-q41", ta); ok((await p.textContent("#wktabs")).includes("playlog.txt"), "the log is there to read"); await p.click("[data-f='src/mine/PlayLog.java']"); await type(text0("PlayLog.java")); await p.click("#b1"); await done(); ok(/6 of 6/.test(await outText()), "Quest 41: " + (await outText()).slice(0, 300)); await p.screenshot({ path: out + "/q41.png" });
-await go("work-q42", ta); await p.click("[data-f='my/trace42.txt']"); await type("reachable: yes\ncalls: 10\nthird: 2,2\ndigits(40712): 5\nfold(\"crawl\"): lwarc\nsearch(45): 16 56 23 38"); await p.click("#b1"); await done(); ok(/5 of 5/.test(await outText()), "Quest 42: " + (await outText()).slice(0, 300)); await p.screenshot({ path: out + "/q42.png" });
+await go("work-q42", ta); await p.click("[data-f='my/trace42.txt']"); await type("reachable:\ncalls: 12\nthird:\ndigits(40712): 5\nfold(\"crawl\"):"); await p.click("#b1"); await done(); { const t = await outText(); ok(/PASS\s+digits/.test(t) && /no answer yet/.test(t) && !/expected|lwarc|2,2/.test(t), "Quest 42 keeps its answers: " + t.slice(0, 400)); } await type("reachable: yes\ncalls: 10\nthird: 2,2\ndigits(40712): 5\nfold(\"crawl\"): lwarc\nsearch(45): 16 56 23 38"); await p.click("#b1"); await done(); ok(/5 of 5/.test(await outText()), "Quest 42: " + (await outText()).slice(0, 300)); await p.screenshot({ path: out + "/q42.png" });
 // Project 7: two sets of tests, each opens its own part
 const src = (f) => rd(G + "/server/tests/" + f, "utf8"), tab = (f) => `[data-f='${f}']`, open7 = async (f) => { await p.click(tab(f)); await p.waitForTimeout(60); };
 await go("work-queues", ta); ok(await p.isDisabled(tab("Deque.java")) && await p.isDisabled(tab("RandomizedQueue.java")) && await p.isDisabled(tab("Permutation.java")) && !(await p.isDisabled(tab("RandomizedQueueTest.java"))), "only the two test files are open"); await p.screenshot({ path: out + "/q1.png" });
