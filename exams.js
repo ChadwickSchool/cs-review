@@ -37,7 +37,16 @@ export function examModule(ctx) {
   let mon = null;      // the monitor a teacher has open
   const stops = [];    // watchers and timers to stop when the page changes
 
-  const now = () => Date.now();
+  // The time on the server, not on this computer, whose clock can be wrong. The site's own host sends it with every page.
+  let skew = 0, synced = 0;
+  const now = () => Date.now() + skew;
+  async function syncClock() {
+    if (synced && Date.now() - synced < 600000) return;
+    try {
+      const t0 = Date.now(), r = await fetch(location.pathname, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(3000) }), t1 = Date.now(), d = Date.parse(r.headers.get("date") || "");
+      if (d) { const off = d + 500 - (t0 + t1) / 2; skew = Math.abs(off) > 5000 ? off : 0; synced = t1; }
+    } catch (e) { /* no answer: this computer's own clock */ }
+  }
   const when = (ms) => new Date(ms).toLocaleString("en-US", { weekday: "short", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
   const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
   const localInput = (ms) => { const d = new Date(ms); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -132,8 +141,9 @@ export function examModule(ctx) {
       const doc = { courses: chosen, deck: deck.id, name: String(fd.get("name")).trim().slice(0, 100), form: formId.slice(0, 200), opensAt, closesAt, minutes,
         open: !!fd.get("open"), released: false, needCode: !!code, count: parts.count, total: parts.total, by: ctx.displayName() || "", ts: now() };
       msg.textContent = "Saving...";
+      // The exam's own record goes first, because the rules read it. If the rest is refused, take it back, so no empty exam is left.
       try { await backend.saveExam(id, doc); await backend.saveExamParts(id, { items: parts.items, key: parts.key, secret: { code } }); }
-      catch (err) { msg.textContent = "Not saved: " + (err.code || err.message) + ". Check that the rules in firestore.rules are published."; return; }
+      catch (err) { await backend.deleteExam(id).catch(() => {}); msg.textContent = "Not saved: " + (err.code || err.message) + ". Check that the rules in firestore.rules are published."; return; }
       all = [...all.filter((e) => e.id !== id), { id, ...doc }];
       toast(`${doc.name} is set for ${when(opensAt)}.`);
       renderExamPanel();
@@ -159,7 +169,7 @@ export function examModule(ctx) {
   async function renderExam(id) {
     stopAll();
     view.className = "";
-    if (!all.some((e) => e.id === id)) await load();
+    await Promise.all([syncClock(), all.some((e) => e.id === id) ? 0 : load()]);
     const exam = all.find((e) => e.id === id);
     const me = ctx.me();
     if (!exam) { view.innerHTML = `<section class="panel"><h1>No such exam</h1><p><a href="#home">Home</a></p></section>`; return; }
@@ -238,14 +248,16 @@ export function examModule(ctx) {
     let items;
     try { items = await loadQuestions(exam); } catch (e) { items = null; }
     if (!items?.length) { await leaveFullscreen(); view.innerHTML = `<section class="panel"><h1>${esc(exam.name)}</h1><p>The questions did not load. Check the connection and open the exam again. It opens locked, and the teacher unlocks it.</p></section>`; return; }
-    live = { exam, items, attempt, answers: attempt.answers || {}, i: 0, skew, dirty: false, saving: false, status: attempt.status, exits: attempt.exits || [] };
+    live = { exam, items, attempt, answers: attempt.answers || {}, i: 0, skew, dirty: false, saving: false, status: attempt.status, exits: attempt.exits || [], unlocks: attempt.unlocks || 0, note: "Saved" };
     document.body.classList.add("examlock");
     lockdown(true);
     stops.push(() => lockdown(false));
     stops.push(backend.watchAttempt(attempt.id, (a) => {
       if (!a || !live) return;
       live.attempt = a;
-      if (a.status === "in" && live.status === "locked") { live.status = "in"; live.exits = a.exits || live.exits; renderUnlocked(); }
+      if (a.status === "in" && live.status === "locked" && (a.unlocks || 0) > live.unlocks) { live.status = "in"; live.unlocks = a.unlocks; live.exits = a.exits || live.exits; if (!live.dirty && !live.pendingLock && a.answers) live.answers = a.answers; renderUnlocked(); }
+      // Opened on another computer, which locks it on both.
+      else if (a.status === "locked" && live.status === "in") { live.status = "locked"; live.exits = a.exits || live.exits; renderLocked(a.lockReason || ""); }
       else if (a.status === "submitted" && live.status !== "submitted") { finish(false); }
       else { live.exits = a.exits || live.exits; updateClock(); }
     }));
@@ -272,19 +284,21 @@ export function examModule(ctx) {
   // ---- the lockdown itself
   const blockEvents = ["copy", "cut", "paste", "contextmenu", "drop", "dragstart", "beforeprint"];
   const blockKeys = new Set(["c", "x", "v", "p", "s", "f", "g", "u", "o", "n", "t", "w", "r", "l", "h", "j", "d", "k", "e", "i", "m", "q", "y"]);
+  const EDIT = new Set(["arrowleft", "arrowright", "arrowup", "arrowdown", "home", "end"]), STOP = new Set(["f1", "f3", "f5", "f6", "f7", "f10", "f11", "f12", "printscreen", "browserback", "browserforward", "browserrefresh", "browsersearch"]);
   const onBlocked = (e) => { if (!live) return; e.preventDefault(); e.stopPropagation(); if (e.type === "paste" || e.type === "copy" || e.type === "cut") toast("Copy and paste are turned off during the exam."); };
   const onKey = (e) => {
     if (!live) return;
     const k = (e.key || "").toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    const editingUndo = mod && !e.shiftKey && (k === "z" || k === "a");
-    if (editingUndo) return;
-    if (k === "f12" || k === "printscreen" || (mod && (e.shiftKey || e.altKey)) || (mod && blockKeys.has(k)) || (e.altKey && (k === "arrowleft" || k === "arrowright"))) { e.preventDefault(); e.stopPropagation(); }
+    // Typing and editing: undo, redo, select all, selecting by word or line, and the characters that some keyboards type with AltGr.
+    if (e.getModifierState?.("AltGraph") && k.length === 1) return;
+    if (mod && !e.altKey && (k === "z" || (k === "a" && !e.shiftKey) || (k === "y" && !e.metaKey && !e.shiftKey) || (e.shiftKey && EDIT.has(k)))) return;
+    if (STOP.has(k) || (mod && /^[[\]\d]$/.test(k) && k !== "0") || (mod && (e.shiftKey || e.altKey)) || (mod && blockKeys.has(k)) || (e.altKey && (k === "arrowleft" || k === "arrowright"))) { e.preventDefault(); e.stopPropagation(); }
   };
   const onFull = () => { if (live && !document.fullscreenElement) exit("left full screen"); };
   const onVis = () => { if (live && document.hidden) exit("switched tabs or hid the window"); };
   let blurTimer = null;
   const onBlur = () => { clearTimeout(blurTimer); blurTimer = setTimeout(() => { if (live && !document.hasFocus()) exit("switched to another window or app"); }, 300); };
-  const onUnload = (e) => { if (!live || live.status !== "in") return; exit("closed or reloaded the page"); e.preventDefault(); e.returnValue = ""; };
+  const onUnload = (e) => { if (!live || (live.status !== "in" && live.status !== "handing")) return; exit("closed or reloaded the page"); e.preventDefault(); e.returnValue = ""; };
   function lockdown(on) {
     const f = on ? "addEventListener" : "removeEventListener";
     for (const ev of blockEvents) document[f](ev, onBlocked, true);
@@ -312,10 +326,12 @@ export function examModule(ctx) {
     if (!live || !live.dirty || live.saving || live.status !== "in") return;
     if (!force && now() - live.dirtyAt < 1500) return;
     live.saving = true; live.dirty = false; live.dirtyAt = 0;
-    const el = $("#xsaved");
-    try { await backend.saveAttempt(live.attempt.id, { answers: live.answers }); if (el) el.textContent = "Saved"; }
-    catch (e) { if (live) { live.dirty = true; live.dirtyAt = now(); } if (el) el.textContent = "Not saved yet. Check the connection."; }
-    if (live) live.saving = false;
+    const note = (t) => { if (live) live.note = t; const el = $("#xsaved"); if (el) el.textContent = t; }, no = "Not saved yet. Check the connection.";
+    // With no connection a save does not fail. It waits, so after a few seconds the page says so.
+    const slow = setTimeout(() => note(no), 4000);
+    try { await backend.saveAttempt(live.attempt.id, { answers: live.answers }); note("Saved"); }
+    catch (e) { if (live) { live.dirty = true; live.dirtyAt = now(); } note(no); }
+    clearTimeout(slow); if (live) live.saving = false;
   }
 
   function timeLeft() {
@@ -336,7 +352,7 @@ export function examModule(ctx) {
   function renderQuestion() {
     const it = live.items[live.i];
     view.className = it.set || WRITTEN.has(it.type) ? "wide" : "";
-    view.innerHTML = `<div class="xbar"><b>${esc(live.exam.name)}</b><span class="small muted">Question ${live.i + 1} of ${live.items.length} · ${it.max} point${it.max === 1 ? "" : "s"}</span><span class="small muted" id="xsaved">Saved</span><span class="xclock" id="xclock" title="Time left"></span></div>
+    view.innerHTML = `<div class="xbar"><b>${esc(live.exam.name)}</b><span class="small muted">Question ${live.i + 1} of ${live.items.length} · ${it.max} point${it.max === 1 ? "" : "s"}</span><span class="small muted" id="xsaved" role="status">${esc(live.note)}</span><span class="xclock" id="xclock" title="Time left"></span></div>
       ${navHTML()}
       <section class="panel" id="card"></section>
       <div class="row spread"><button class="btn" id="prev" ${live.i === 0 ? "disabled" : ""}>Back</button>
@@ -365,9 +381,18 @@ export function examModule(ctx) {
     if (!live || live.finishing) return;
     live.finishing = true;
     const { exam, attempt } = live;
-    if (live.status !== "submitted") {
+    // A locked exam whose time runs out has nothing left to send: its answers were saved when it locked.
+    if (live.status === "in") {
+      live.status = "handing";
+      view.className = ""; view.innerHTML = `<section class="panel enter"><span class="eyebrow">Official exam</span><h1>${esc(exam.name)}</h1><p id="xhanding" role="status">Handing in...</p></section>`;
+      const slow = setTimeout(() => { const p = $("#xhanding"); if (p) p.innerHTML = "<b>Not handed in yet: there is no connection.</b> Raise your hand, and keep this page open. It goes in by itself when the connection is back."; }, 5000);
       try { await backend.saveAttempt(attempt.id, { answers: live.answers, status: "submitted" }); }
-      catch (e) { /* past the limit: the saved answers stand, and the monitor shows the time ran out */ }
+      catch (e) {
+        // Past the limit, the saved answers stand, and the monitor shows that the time ran out. Locked from another computer, it is not in.
+        const a = await backend.getAttempt(attempt.id).catch(() => null);
+        if (a?.status === "locked" && !isOver(exam, a)) { clearTimeout(slow); live.finishing = false; live.status = "locked"; live.exits = a.exits || live.exits; renderLocked(a.lockReason || ""); return; }
+      }
+      clearTimeout(slow);
     }
     live.status = "submitted";
     const a = { ...attempt, status: "submitted", submittedAt: now(), answers: live.answers };
@@ -449,7 +474,7 @@ export function examModule(ctx) {
     stopAll();
     view.className = "wide";
     view.innerHTML = `<p class="muted">Loading the exam...</p>`;
-    await load();
+    await Promise.all([syncClock(), load()]);
     const exam = all.find((e) => e.id === id);
     if (!exam) { view.innerHTML = `<section class="panel"><h1>No such exam</h1><p><a href="#teacher">Class tab</a></p></section>`; return; }
     await ctx.switchTo(exam.courses);
@@ -476,11 +501,13 @@ export function examModule(ctx) {
   const markedCount = (a) => writtenItems().filter((it) => marksOf(a)[it.id]).length;
 
   function rowsData() {
-    const byId = Object.fromEntries(mon.attempts.map((a) => [a.sid, a]));
-    const rows = mon.roster.map((r) => ({ r, a: byId[r.id] || null }));
-    for (const a of mon.attempts) if (!mon.roster.some((r) => r.id === a.sid)) rows.push({ r: { id: a.sid, name: a.name || a.sid }, a });
+    // A student with two sign-ins (GitHub and a password) can start twice. Both attempts show, the first one first.
+    const bySid = {}; for (const a of [...mon.attempts].sort((x, y) => x.started - y.started)) (bySid[a.sid] ||= []).push(a);
+    const nth = (r) => (bySid[r.id] || [null]).map((a, k, l) => ({ r, a, nth: l.length > 1 ? k + 1 : 0 }));
+    const rows = mon.roster.flatMap(nth);
+    for (const sid of Object.keys(bySid)) if (!rows.some((x) => x.r.id === sid)) rows.push(...nth({ id: sid, name: bySid[sid][0].name || sid }));
     const rank = ({ a }) => !a ? 3 : a.status === "locked" && !isOver(mon.exam, a) ? 0 : handedIn(mon.exam, a) ? 2 : 1;
-    return rows.sort((x, y) => rank(x) - rank(y) || ctx.byLastName(x.r, y.r));
+    return rows.sort((x, y) => rank(x) - rank(y) || ctx.byLastName(x.r, y.r) || (x.nth || 0) - (y.nth || 0));
   }
   function statusHTML(a) {
     if (!a) return `<span class="chip">Not started</span>`;
@@ -528,12 +555,12 @@ export function examModule(ctx) {
       <button class="btn" data-act="csv">Download CSV</button><a class="btn ghost" href="#teacher">Class tab</a>`;
     const keepOpen = new Set($$("details.xexits[open]").map((d) => d.dataset.sid));
     $("#xtable").innerHTML = `<table class="xmon"><thead><tr><th>Student</th><th>Status</th><th class="num">Time left</th><th class="num">Answered</th><th>Exits</th><th class="num">Multiple choice</th><th class="num">Written</th><th></th></tr></thead><tbody>
-        ${rows.map(({ r, a }) => { const mc = a ? mcOf(a) : null; const n = a ? mon.key.filter((it) => answered(it, a.answers?.[it.id])).length : 0; const w = writtenItems().length; const done = a && handedIn(e, a); return `<tr data-sid="${esc(r.id)}" class="${a?.status === "locked" && !done ? "xrowlock" : ""}">
-          <td><b>${esc(r.name || r.login || r.id)}</b>${a?.screens > 1 ? ` <span class="chip warn" title="A second screen was connected at the start">2 screens</span>` : ""}</td>
+        ${rows.map(({ r, a, nth }) => { const mc = a ? mcOf(a) : null; const n = a ? mon.key.filter((it) => answered(it, a.answers?.[it.id])).length : 0; const w = writtenItems().length; const done = a && handedIn(e, a); return `<tr data-sid="${esc(r.id)}" class="${a?.status === "locked" && !done ? "xrowlock" : ""}">
+          <td><b>${esc(r.name || r.login || r.id)}</b>${nth ? ` <span class="chip bad" title="This student started more than once, with two sign-ins">Attempt ${nth}</span>` : ""}${a?.screens > 1 ? ` <span class="chip warn" title="A second screen was connected at the start">2 screens</span>` : ""}</td>
           <td>${statusHTML(a)}</td>
           <td class="num mono" data-left="${a && !done ? esc(a.id) : ""}"><span>${a && !done ? clock(deadlineOf(e, a) - now()) : "–"}</span>${a?.extra ? ` <span class="small muted">(+${a.extra})</span>` : ""}</td>
           <td class="num">${a ? `${n} / ${mon.key.length}` : "–"}</td>
-          <td>${a?.exits?.length ? `<details class="xexits" data-sid="${esc(r.id)}" ${keepOpen.has(r.id) ? "open" : ""}><summary>${a.exits.length}</summary><ul class="small">${a.exits.map((x) => `<li>${esc(new Date(x.t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }))}: ${esc(x.why)}</li>`).join("")}</ul></details>` : a ? "0" : "–"}</td>
+          <td>${a?.exits?.length ? `<details class="xexits" data-sid="${esc(a.id)}" ${keepOpen.has(a.id) ? "open" : ""}><summary>${a.exits.length}</summary><ul class="small">${a.exits.map((x) => `<li>${esc(new Date(x.t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }))}: ${esc(x.why)}</li>`).join("")}</ul></details>` : a ? "0" : "–"}</td>
           <td class="num">${a ? `${mc.got} / ${mc.max}` : "–"}</td>
           <td class="num">${a && w && done ? `${writtenGot(a)} / ${e.total - mc.max} <span class="small muted">(${markedCount(a)} of ${w} marked)</span>` : "–"}</td>
           <td class="num" style="white-space:nowrap">${!a ? "" : `${a.status === "locked" && !done ? `<button class="btn primary small" data-act="unlock:${esc(a.id)}">Unlock</button> ` : ""}${!done ? `<button class="btn ghost small" data-act="more:${esc(a.id)}">+5 min</button> ${arm("hand:" + a.id, "Hand in", "Hand it in?", "btn ghost small")} ` : ""}${done && w ? `<button class="btn small" data-act="mark:${esc(a.id)}">Mark</button> ` : ""}${arm("reset:" + a.id, "Reset", "Delete the attempt?", "btn ghost small")}`}</td></tr>`; }).join("")}

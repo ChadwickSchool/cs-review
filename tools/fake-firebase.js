@@ -33,7 +33,7 @@ const times = (v) => (v?.__time ? Date.now() : Array.isArray(v) ? v.map(times) :
 export const serverTimestamp = () => ({ __time: 1 });
 export const doc = (db, ...p) => ({ path: p.join("/"), col: p[0], id: p[p.length - 1] }), collection = (db, ...p) => ({ col: p.join("/"), cs: [] });
 export const where = (f, op, v) => ({ f, op, v }), limit = (n) => ({ n }), query = (c, ...cs) => ({ col: c.col, cs: [...c.cs, ...cs] });
-const snap = (id, d) => ({ id, exists: () => d !== undefined, data: () => (d === undefined ? undefined : JSON.parse(JSON.stringify(d))) });
+const snap = (id, d) => ({ id, metadata: { hasPendingWrites: false }, exists: () => d !== undefined, data: () => (d === undefined ? undefined : JSON.parse(JSON.stringify(d))) });
 const readable = async (col) => { await wait(); const c = ctl(); if (c.offline) throw err("unavailable", "Failed to get document because the client is offline."); if (c.failReads?.includes(col.split("/")[0])) throw err("unavailable", "The read failed"); };
 export const getDoc = async (r) => { await readable(r.col); return snap(r.id, server().docs[r.path]); };
 export const getDocs = async (q) => {

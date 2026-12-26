@@ -19,6 +19,7 @@
 
 // Pieces of a log sort by the time they were saved.
 const logId = () => String(Date.now()).padStart(15, "0") + "-" + Math.random().toString(36).slice(2, 7);
+import { pack, unpack, refused } from "./firestore-shape.js";
 import { askHelper, demoHelper } from "./helper-settings.js";
 
 const lower = (s) => String(s || "").trim().toLowerCase();
@@ -163,12 +164,12 @@ export async function firebaseBackend(config, firebaseUrl, { adminGithubIds = []
       await fb.deleteDoc(fb.doc(db, "exams", id));
     },
     async saveExamParts(id, { items, key, secret }) {
-      await fb.setDoc(fb.doc(db, "examItems", id), items);
-      await fb.setDoc(fb.doc(db, "examKeys", id), key);
+      await fb.setDoc(fb.doc(db, "examItems", id), pack(items));
+      await fb.setDoc(fb.doc(db, "examKeys", id), pack(key));
       await fb.setDoc(fb.doc(db, "examSecrets", id), secret);
     },
-    async getExamItems(id) { return get("examItems", id); },
-    async getExamKey(id) { return get("examKeys", id); },
+    async getExamItems(id) { return unpack(await get("examItems", id)); },
+    async getExamKey(id) { return unpack(await get("examKeys", id)); },
     async getExamSecret(id) { return get("examSecrets", id).catch(() => null); },
     watchExam(id, cb) { return fb.onSnapshot(fb.doc(db, "exams", id), (d) => cb(d.exists() ? { id: d.id, ...d.data() } : null), () => {}); },
     attemptId(examId) { return examId + "__" + (auth.currentUser?.uid || ""); },
@@ -324,14 +325,18 @@ export function demoBackend({ adminGithubIds, seed }) {
     async saveExam(id, data) { const x = exams(); x.exams[id] = copy(data); saveExams(x); },
     async updateExam(id, patch) { const x = exams(); x.exams[id] = { ...x.exams[id], ...copy(patch) }; saveExams(x); },
     async deleteExam(id) { const x = exams(); for (const k of ["exams", "items", "keys", "secrets"]) delete x[k][id]; saveExams(x); },
-    async saveExamParts(id, { items, key, secret }) { const x = exams(); x.items[id] = copy(items); x.keys[id] = copy(key); x.secrets[id] = copy(secret); saveExams(x); },
+    async saveExamParts(id, { items, key, secret }) {
+      const x = exams(), i = pack(items), k = pack(key), no = refused(i) || refused(k);
+      if (no) throw Object.assign(new Error(`Firestore would refuse ${no}`), { code: "invalid-argument" });
+      x.items[id] = copy(i); x.keys[id] = copy(k); x.secrets[id] = copy(secret); saveExams(x);
+    },
     async getExamItems(id) {
       const x = exams(), e = x.exams[id], mine = x.attempts[id + "__" + current()?.uid];
       if (!e) return null;
       if (!isDemoTeacher() && !(mine && (openNow(e) || e.released))) throw denied();
-      return copy(x.items[id]) || null;
+      return unpack(copy(x.items[id])) || null;
     },
-    async getExamKey(id) { const x = exams(), e = x.exams[id]; if (!isDemoTeacher() && !(e?.released && x.attempts[id + "__" + current()?.uid])) throw denied(); return copy(x.keys[id]) || null; },
+    async getExamKey(id) { const x = exams(), e = x.exams[id]; if (!isDemoTeacher() && !(e?.released && x.attempts[id + "__" + current()?.uid])) throw denied(); return unpack(copy(x.keys[id])) || null; },
     async getExamSecret(id) { return isDemoTeacher() ? copy(exams().secrets[id]) || null : null; },
     watchExam(id, cb) { return poll(() => exams().exams[id] ? { id, ...exams().exams[id] } : null, cb); },
     attemptId(examId) { return examId + "__" + (current()?.uid || ""); },

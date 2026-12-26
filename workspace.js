@@ -129,6 +129,11 @@ export async function renderWork(view, id, ctx) {
     }
   } catch (e) { view.innerHTML = '<section class="panel"><h1>Your work did not load</h1><p>Check the connection, then reload the page. Nothing was lost.</p></section>'; return; }
   const fresh = !work;
+  // What was typed in the last moments before the page closed, if it did not reach the server (keep, below).
+  let late = null; const DRAFT = "cs-review-unsaved:" + wid;
+  try { late = JSON.parse(localStorage.getItem(DRAFT) || "null"); localStorage.removeItem(DRAFT); } catch (e) { /* storage blocked */ }
+  if (late && (role === "wait" || role === "navigator" || late.pair !== (pair ? pair.id : "") || late.at <= (work?.updated || 0))) late = null;
+  if (late) work = { ...work, files: late.files, ...(late.answers ? { answers: late.answers } : {}) };
   work = { sid, task, files: {}, passes: {}, runs: [], away: [], blocked: { n: 0, last: 0 }, ms: 0, n: 0, started: Date.now(), ...work }; delete work.id;
   const lab = proj?.lab ? (work.lab ||= { set: sid, round: {}, done: {}, got: 0, log: [] }) : null, labNow = () => work.lab;
   const text = (f) => work.files[f] ?? start[f] ?? "";
@@ -139,7 +144,7 @@ export async function renderWork(view, id, ctx) {
   const shut = (f) => !!proj && !lab && !gateOf(f) && !proj.gates.some((g) => isOpen(g) && g.opens.includes(f));
   const watching = role === "navigator" || role === "wait", other = pair ? pair.names[partner(pair, sid)] || "your partner" : "";
   let closePlay = null, follow = true, seq = 0, pushing = null, ran = 0, stops = [];
-  let file = names()[0], ed = null, events = [], dirty = false, last = Date.now(), typing = 0, toldAway = 0, awayAt = 0, running = false;
+  let file = names()[0], ed = null, events = late ? [...(work.updated === late.base ? [] : late.sent), ...late.ev] : [], dirty = !!late, sent = [], slow = false, last = Date.now(), typing = 0, toldAway = 0, awayAt = 0, running = false;
 
   document.body.classList.add("working");
   view.innerHTML = `<div class="wk">
@@ -233,7 +238,7 @@ export async function renderWork(view, id, ctx) {
     $$("details", el).forEach((d, k) => { d.open = !!open[k]; });
     $$("[data-ans]", el).forEach((t) => {
       const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }; if (t.value) grow();
-      t.oninput = () => { (work.answers ||= {})[t.dataset.ans] = t.value; dirty = true; grow(); const now = Date.now(); if (now - typing < 60000) work.ms += now - typing; typing = now; const s = $("#wksaved"); if (s) s.textContent = "Saving..."; count(); };
+      t.oninput = () => { (work.answers ||= {})[t.dataset.ans] = t.value; dirty = true; grow(); const now = Date.now(); if (now - typing < 60000) work.ms += now - typing; typing = now; const s = $("#wksaved"); if (s && !slow) s.textContent = "Saving..."; count(); };
       for (const k of ["paste", "drop"]) t.addEventListener(k, (e) => { e.preventDefault(); e.stopPropagation(); blocked(k, (e.clipboardData?.getData("text/plain") || "").length); });
       if (t.dataset.ans === on) { t.focus(); try { t.setSelectionRange(at, at); } catch (e) {} }
     });
@@ -316,7 +321,7 @@ export async function renderWork(view, id, ctx) {
   function change(f, v) {
     if (watching) return; const was = text(f); if (was === v) return; const now = Date.now();
     events.push([now, f, ...diff(was, v)]); work.files[f] = v; dirty = true; if (now - typing < 60000) work.ms += now - typing; typing = now; push();
-    const s = $("#wksaved"); if (s) s.textContent = "Saving...";
+    const s = $("#wksaved"); if (s && !slow) s.textContent = "Saving...";
   }
   function blocked(kind, n) {
     if (kind === "copy") return; const now = Date.now(); events.push([now, "", kind, n, ""]); work.blocked = { n: (work.blocked.n || 0) + 1, last: now }; dirty = true;
@@ -325,10 +330,18 @@ export async function renderWork(view, id, ctx) {
 
   // ---- saving: the files, then the log of changes
   let saving = null;
+  // With no connection a save does not fail. It waits, so after a few seconds the page says so.
+  const NOT = "Not saved yet. Check the connection.";
+  async function inTime(save) { const t = setTimeout(() => { slow = true; const s = $("#wksaved"); if (s && live === me) s.textContent = NOT; }, 6000); try { return await save; } finally { clearTimeout(t); slow = false; } }
+  // The page is closing, and a save may not get out in time. Keep what is unsaved in this browser, for the next time it opens.
+  function keep() {
+    if (watching || ctx.isTeacher() || (!dirty && !events.length && !sent.length && !pushing)) return;
+    try { localStorage.setItem(DRAFT, JSON.stringify({ at: Date.now(), pair: pair ? pair.id : "", base: work.updated || 0, files: work.files, answers: work.answers, sent, ev: events })); } catch (e) { /* storage blocked or full */ }
+  }
   // In a pair, the driver's code goes to the partner's screen about twice a second while it changes.
   function push(now) {
     if (role !== "driver") return; if (pushing && !now) return; clearTimeout(pushing);
-    const send = async () => { pushing = null; try { await ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), ...(les || lab ? { answers: JSON.stringify(work.answers || {}), did: JSON.stringify((lab ? work.lab : work.did) || {}) } : {}), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq }); } catch (e) { console.error(e); } };
+    const send = async () => { pushing = null; try { await inTime(ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), ...(les || lab ? { answers: JSON.stringify(work.answers || {}), did: JSON.stringify((lab ? work.lab : work.did) || {}) } : {}), file, sel: [ed?.textarea.selectionStart || 0, ed?.textarea.selectionEnd || 0], seq: ++seq })); } catch (e) { console.error(e); } };
     if (now) return send(); pushing = setTimeout(send, 450);
   }
   // The same work goes into the partner's account: the files, the runs, and the log. Their own pastes and times away stay theirs.
@@ -340,18 +353,18 @@ export async function renderWork(view, id, ctx) {
   async function flush() {
     if (watching) return; if (saving) await saving; if (pushing) await push(true); if (!dirty && !events.length) return;
     saving = (async () => {
-      const ev = events; events = []; dirty = false; work.updated = Date.now();
+      const ev = sent = events; events = []; dirty = false; work.updated = Date.now();
       try {
-        if (ev.length) { await ctx.backend.addLog(wid, { at: Date.now(), ev: JSON.stringify(ev), ...(work.n === 0 ? { start: JSON.stringify(start) } : {}) }); work.n++; }
-        await ctx.backend.saveWork(wid, work); await saveMate(ev); const s = $("#wksaved"); if (s && live === me) s.textContent = mate ? "Saved for both of you" : "Saved";
-      } catch (e) { console.error(e); events = ev.concat(events); dirty = true; const s = $("#wksaved"); if (s && live === me) s.textContent = "Not saved. Check the connection."; }
+        await inTime((async () => { if (ev.length) { await ctx.backend.addLog(wid, { at: Date.now(), ev: JSON.stringify(ev), ...(work.n === 0 ? { start: JSON.stringify(start) } : {}) }); work.n++; }
+        await ctx.backend.saveWork(wid, work); await saveMate(ev); })()); sent = []; try { localStorage.removeItem(DRAFT); } catch (e) { /* storage blocked */ } const s = $("#wksaved"); if (s && live === me) s.textContent = mate ? "Saved for both of you" : "Saved";
+      } catch (e) { console.error(e); events = ev.concat(events); sent = []; dirty = true; const s = $("#wksaved"); if (s && live === me) s.textContent = "Not saved. Check the connection."; }
     })(); await saving; saving = null;
   }
 
   // ---- leaving the page
   const gone = () => { if (!awayAt && !document.hasFocus()) awayAt = Date.now(); };
   const onBlur = () => setTimeout(() => { if (live === me) gone(); }, 250);
-  const onHide = () => { if (document.visibilityState === "hidden") { if (!awayAt) awayAt = Date.now(); flush(); } };
+  const onHide = () => { if (document.visibilityState === "hidden") { if (!awayAt) awayAt = Date.now(); keep(); flush(); } };
   const onFocus = () => {
     if (!awayAt || live !== me) return; const ms = Date.now() - awayAt; if (ms < 3000) { awayAt = 0; return; }
     $("#wkawaytext").textContent = `You were away for ${clock(ms)}. That is kept with your work. The assignment and the results stay on this page, so you can finish without leaving it.`; $("#wkaway").hidden = false; $$(".wk-code", view).forEach((x) => (x.inert = false)); $("#wkback").focus();
@@ -360,7 +373,7 @@ export async function renderWork(view, id, ctx) {
   if (!ctx.isTeacher()) { addEventListener("blur", onBlur); addEventListener("focus", onFocus); document.addEventListener("visibilitychange", onHide); document.addEventListener("visibilitychange", onFocus); }
   $("#wkback").onclick = back;
   const tick = setInterval(() => { ed?.checkOutside(); if (dirty && Date.now() - last > 15000) { last = Date.now(); flush(); } }, 2000);
-  const onUnload = () => { flush(); };
+  const onUnload = () => { keep(); flush(); };
   addEventListener("pagehide", onUnload);
 
   // ---- running
