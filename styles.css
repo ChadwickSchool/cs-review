@@ -538,7 +538,8 @@ svg.diagram .d-ah-plain { fill: var(--fg); }
 .mlegend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); }
 .mlegend span { display: inline-flex; align-items: center; gap: 6px; }
 .mlegend i { width: 12px; height: 12px; border-radius: 2px; background: var(--lv); border: 1px solid var(--line); }
-.lvl { display: inline-block; font-size: .76rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); white-space: nowrap; }
+/* The mastery pill is a span. The rubric's choices are label.lvl (above), and this rule must not reach them. */
+span.lvl { display: inline-block; font-size: .76rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); white-space: nowrap; }
 .lvl.l1 { background: #fbecd6; color: #7a4a06; border-color: transparent; }
 .lvl.l2 { background: #e1f3e9; color: #1f6a43; border-color: transparent; }
 .lvl.l3 { background: #1f7a4d; color: #fff; border-color: transparent; }
