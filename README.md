@@ -12,7 +12,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | 24 crawler quests, with due dates |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 26, and 12 projects, 4 to 15 |
-| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A31 and A38, with the command line bridge, B1 to B3 |
+| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: W1 to W13, with the command line bridge, B1 to B3 |
 | GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
