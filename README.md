@@ -124,7 +124,8 @@ All four have tests first, and are worth 40 for correct and 50 for counts or tim
 
 A01 to A28 are typed and run on the site. There is no A16. **The command line bridge** then moves students to their own laptops: B1 is played in GameShell, and B2 (the same commands on a laptop) and B3 (packages, Git, and the cold start) are in VS Code. So is everything from A29, when students choose their own dataset. Assignments are in the order they are taught, which after A28 is not the order of the numbers.
 
-- **For B1,** each student needs the GameShell course too. Add `shell` to their courses on the roster. Without it, the B1 page says that GameShell is not on their account yet.
+- **For B1,** each student needs the GameShell course too. Choose GameShell, open **Class**, and paste the same students there. Without it, the B1 page says that GameShell is not on their account yet.
+- **B2 starts from** `ChadwickSchool/python-for-ai-template`. It must be public, with **Settings > Template repository** checked. Its `.python-version` keeps laptops on the Python the site uses.
 - **The cold start task** in B3 is not in this repository. It is in the answer key.
 
 - **Python runs in the student's browser**, not on a server (`py-core.js`, `py-worker.js`, `python-run.js`). It is Pyodide: Python 3.14 with NumPy, pandas, Matplotlib, and pytest, loaded from `cdn.jsdelivr.net`. It works with `runner` empty. A school filter has to allow that address.
