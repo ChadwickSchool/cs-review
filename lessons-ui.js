@@ -64,7 +64,7 @@ export async function renderLessonList(view, api) {
   view.innerHTML = `<section class="hero"><h1>Assignments</h1>
       <p class="muted">One for each class. You write and run the Python in the site's editor. At the command line bridge, the work moves to VS Code on your laptop.</p></section>
     ${UNITS.map(([u, title]) => `<section class="panel"><h2>${u ? `Unit ${u} · ` : ""}${esc(title)}</h2><ol class="questlist lessons">${lessons.filter((l) => (l.unit ?? null) === u).map((l) => { const p = l.exercises ? progress(w, l) : null; return `<li><a href="#lesson-${slug(l)}"><span class="qdate">${id2(l.n)}<br><span class="small">${esc(l.day)}</span></span><span class="qname">${name(l).map(esc).join("<br>")}</span><span class="qmeta">${l.where !== "site" ? `<span class="badge">${l.where === "game" ? "GameShell" : "VS Code"}</span>` : p.got === p.of ? '<span class="badge now">done</span>' : p.got ? `${p.got} of ${p.of} steps` : ""}</span></a></li>`; }).join("")}</ol></section>`).join("")}
-    <section class="panel small muted"><p>Units 4 and 5, Models and the Project, use your own dataset. They come later.</p></section>`;
+    <section class="panel small muted"><p>The rest of Unit 4, and Unit 5, the Project, come later. They use your own dataset.</p></section>`;
 }
 export async function renderLesson(view, id, api) {
   const i = lessons.findIndex((l) => slug(l) === id); if (i < 0) { location.hash = "lessons"; return; }

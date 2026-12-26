@@ -1,5 +1,5 @@
 // Generated from the course's specs by site.py in the course folder's _builder. Change the spec, not this file.
-export const UNITS = [[1,"Python"],[2,"NumPy"],[3,"pandas"],[null,"Command Line Bridge"]];
+export const UNITS = [[1,"Python"],[2,"NumPy"],[3,"pandas"],[null,"Command Line Bridge"],[4,"Models"]];
 export const lessons = [
  {
   "n": 1,
@@ -4597,6 +4597,78 @@ export const lessons = [
    [
     "Reflection Questions",
     2
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 38,
+  "unit": 4,
+  "where": "vscode",
+  "day": "W12 Mon",
+  "minutes": 45,
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A38.md`, in your repository.\n\n**If `evidence/A38.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A29 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a38\n```\n\n*You should see* `Switched to a new branch 'a38'`.\n\n## Ex 59 · Categories as Numbers\n\nA model does arithmetic, so it needs numbers. `species` and `island` are words. This exercise turns words into numbers in two ways and scores both the way you scored your lines in Ex 46.\n\nAdd scikit-learn to the project:\n\n```\nuv add scikit-learn\n```\n\n## Type this\n\nMake `ex59.py`.\n\n```\n# ex59.py\nimport pandas as pd\nfrom sklearn.preprocessing import OneHotEncoder\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=[\"body_mass_g\"])\ny = df[\"body_mass_g\"]\nprint(y.groupby(df[\"species\"]).mean().round())\n\ndef mse(guess):\n    return ((y - guess) ** 2).mean()\n\n# Way 1. One column, with a number for each species.\ncodes = {\"Adelie\": 1, \"Chinstrap\": 2, \"Gentoo\": 3}\ncode = df[\"species\"].map(codes)\nline = 674 * code + 2908  # the best line for these codes\nprint(\"guesses:\", sorted(line.unique().tolist()))\nprint(f\"codes score {mse(line):,.0f}\")\n\n# Way 2. One column for each species, with a 1 in the column that fits.\nencoder = OneHotEncoder(sparse_output=False).set_output(transform=\"pandas\")\nonehot = encoder.fit_transform(df[[\"species\"]])\nprint(onehot.shape)\nprint(onehot.drop_duplicates())\nprint(onehot.sum())\n\nguess = 3701 * onehot[\"species_Adelie\"] + 3733 * onehot[\"species_Chinstrap\"] + 5076 * onehot[\"species_Gentoo\"]\nprint(\"guesses:\", sorted(guess.unique().tolist()))\nprint(f\"one-hot score {mse(guess):,.0f}\")\n\n# New penguins get the same columns, in the same order.\nnew = pd.DataFrame({\"species\": [\"Gentoo\", \"Adelie\"]})\nprint(encoder.transform(new))\n```\n\n```\nuv run ex59.py\n```\n\n## You should see\n\n```\nspecies\nAdelie       3701.0\nChinstrap    3733.0\nGentoo       5076.0\nName: body_mass_g, dtype: float64\nguesses: [3582, 4256, 4930]\ncodes score 280,076\n(342, 3)\n     species_Adelie  species_Chinstrap  species_Gentoo\n0               1.0                0.0             0.0\n152             0.0                0.0             1.0\n276             0.0                1.0             0.0\nspecies_Adelie       151.0\nspecies_Chinstrap     68.0\nspecies_Gentoo       123.0\ndtype: float64\nguesses: [3701.0, 3733.0, 5076.0]\none-hot score 211,823\n   species_Adelie  species_Chinstrap  species_Gentoo\n0             0.0                0.0             1.0\n1             1.0                0.0             0.0\n```\n\nPaste your output under `## Ex 59 output`.\n\n**Codes 1, 2, 3 say that Chinstrap is halfway between Adelie and Gentoo. Nothing in the data says that.** A line has to go up by the same amount from 1 to 2 as from 2 to 3, so its guess for a Chinstrap is more than 500 grams above the Chinstrap average. One-hot encoding gives each species a column of its own, and each column gets its own number.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. The order 1, 2, 3 was only the alphabet. Change `codes` to `{\"Adelie\": 1, \"Gentoo\": 2, \"Chinstrap\": 3}`, and change the line to `220 * code + 3815`, the best line for the new order. The penguins are the same. Predict whether the codes score stays the same.\n2. Add `print(encoder.fit_transform(df[[\"species\", \"island\"]]).shape)` at the bottom. Predict the number of columns.\n3. Add `print(pd.get_dummies(new[\"species\"]))` at the bottom. pandas can one-hot too. Predict how many columns it makes for the two new penguins.\n4. Add `print(encoder.fit_transform(df[[\"sex\"]]).sum())` at the bottom. Some penguins have a blank for `sex`. Predict the number of columns.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `df[[\"species\"]]` to `df[\"species\"]`, with one pair of square brackets.\n2. In `new`, change `\"Adelie\"` to `\"Emperor\"`.\n\n## Common Student Questions\n\n**Is a code ever right?** Yes, when the order is real and the steps are about even: small, medium, large, or first, second, third.\n\n**What does `fit_transform` do?** `fit` learns the list of categories. `transform` makes the columns. `fit_transform` does both. For new data, use `transform` alone, so that the columns stay the same.\n\n**What is `sparse_output=False`?** It asks for an ordinary table. The default is a packed form that saves memory when there are thousands of categories.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex59.py pyproject.toml uv.lock evidence/A38.md\n```\n\n```\ngit commit -m \"A38: ex59\"\n```\n\n```\ngit push -u origin a38\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A38.md`.\n\n**1.** What did Way 1 guess for a Chinstrap, and what did Way 2 guess? Which one is closer to the Chinstrap average at the top of your output?\n*How to get it:* read the two `guesses:` lines. They are in the order Adelie, Chinstrap, Gentoo.\n\n**2.** In Drill 3, `get_dummies` made a different number of columns from the encoder. A model is trained on the encoder's columns. What goes wrong if the new penguins come from `get_dummies`?\n*How to get it:* compare the Drill 3 table with the last table of your output.\n\n**3.** Name one column of words in your dataset and how many different values it has. Would you use codes or one-hot for it, and why? If it has no column of words, answer for `origin` in `data/mpg.csv`.\n*How to get it:* run your `ex45.py` again and read the section on types. Count the values with `nunique()`.",
+  "titles": [
+   [
+    59,
+    "Categories as Numbers"
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output is pasted",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It lines pasted",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 31,
+  "unit": 4,
+  "where": "vscode",
+  "day": "W12 Wed",
+  "minutes": 80,
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A31.md`, in your repository.\n\n**If `evidence/A31.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A38 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a31\n```\n\n*You should see* `Switched to a new branch 'a31'`.\n\n## Ex 47 · Gradient Descent from Scratch\n\nIn Ex 46 you moved the slope and the intercept by hand and watched the score. Here a loop does it. At each step it works out which way to move each number to lower the score, and takes a small step that way.\n\n## Type this\n\nMake `ex47.py`.\n\n```\n# ex47.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=[\"body_mass_g\"])\nflipper = df[\"flipper_length_mm\"]\ny = df[\"body_mass_g\"]\n\n# Put the flippers on a scale where 0 is average and 1 is one standard deviation.\ncenter = flipper.mean()\nspread = flipper.std()\nx = (flipper - center) / spread\n\nslope = 0.0\nintercept = 0.0\nrate = 0.01\nhistory = []\n\nfor step in range(1001):\n    errors = y - (slope * x + intercept)\n    score = (errors ** 2).mean()\n    history.append(score)\n    if step % 100 == 0:\n        print(f\"{step:5} {score:12,.0f} {slope:9.3f} {intercept:10.3f}\")\n    slope_gradient = (-2 * errors * x).mean()\n    intercept_gradient = (-2 * errors).mean()\n    slope = slope - rate * slope_gradient\n    intercept = intercept - rate * intercept_gradient\n\n# Back to millimeters.\nprint(f\"slope {slope / spread:.3f}\")\nprint(f\"intercept {intercept - slope * center / spread:.3f}\")\n\nplt.plot(history[:300])\nplt.xlabel(\"step\")\nplt.ylabel(\"mean squared error\")\nplt.savefig(\"plots/ex47_error.png\")\n```\n\n```\nuv run ex47.py\n```\n\n## You should see\n\n```\n    0   18,295,990     0.000      0.000\n  100      473,720   605.453   3644.520\n  200      160,162   686.229   4127.854\n  300      154,645   697.005   4191.954\n  400      154,548   698.443   4200.455\n  500      154,546   698.635   4201.582\n  600      154,546   698.660   4201.732\n  700      154,546   698.664   4201.751\n  800      154,546   698.664   4201.754\n  900      154,546   698.664   4201.754\n 1000      154,546   698.664   4201.754\nslope 49.686\nintercept -5780.831\n```\n\nOpen `plots/ex47_error.png`. The score falls fast, then levels off.\n\nPaste your output under `## Ex 47 output`.\n\n**The gradient says how the score changes when a number goes up a little.** A positive gradient means the score would rise, so the loop moves that number down. `rate` sets the size of the step. This is gradient descent, and it is how neural networks learn too.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `rate` to `0.1`. Predict the score at step 100.\n2. Change `rate` to `1.01`. Predict whether the score still falls. Paste the first three lines.\n3. Start with `slope = 5000.0` and `intercept = -9000.0`. Predict the last two lines.\n\n## Break It\n\nMake one change, run it, paste what the line says, and undo the change.\n\n1. Change `slope - rate` to `slope + rate`. This one is not an error. Paste the last line of the table, step 1000.\n2. Change `x = (flipper - center) / spread` to `x = flipper`. Python prints warnings and some very long numbers. Write only the score at step 100 and at step 1000.\n\n## Common Student Questions\n\n**Where do the two gradient lines come from?** Calculus. They are the derivatives of the mean squared error. You can check one without calculus: add 0.001 to the slope, see how much the score changes, and divide by 0.001.\n\n**Why change the scale of the flippers?** Flippers are near 200 and the intercept is multiplied by 1. A step that is right for one is far too big for the other. On the new scale, one rate works for both.\n\n**What are `inf` and `nan`?** `inf` is a number too big to store. `nan` is not a number, which is what comes out of math on `inf`. In training, both usually mean the rate is too big.\n\n**How do I pick the rate?** Try a few. Too small and it is slow. Too big and the score goes up.\n\n## Ex 48 · Linear Regression in scikit-learn\n\nscikit-learn finds the same line in one call.\n\n## Type this\n\nMake `ex48.py`.\n\n```\n# ex48.py\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nFILE = \"data/penguins.csv\"\nKNOWN = \"flipper_length_mm\"\nTARGET = \"body_mass_g\"\n\ndf = pd.read_csv(FILE).dropna(subset=[KNOWN, TARGET])\nX = df[[KNOWN]]\ny = df[TARGET]\nprint(X.shape, y.shape)\n\nmodel = LinearRegression()\nmodel.fit(X, y)\nprint(f\"slope {model.coef_[0]:.3f}\")\nprint(f\"intercept {model.intercept_:.3f}\")\n\nguesses = model.predict(X)\nmse = ((y - guesses) ** 2).mean()\nflat = ((y - y.mean()) ** 2).mean()\nprint(f\"mse {mse:,.3f}\")\nprint(f\"typical miss {mse ** 0.5:,.3f}\")\nprint(f\"score {model.score(X, y):.3f}\")\nprint(f\"by hand {1 - mse / flat:.3f}\")\n\nlow, high = X[KNOWN].min(), X[KNOWN].max()\nnew = pd.DataFrame({KNOWN: [low, (low + high) / 2, high]})\nnew[\"guess\"] = model.predict(new).round(1)\nprint(new)\n```\n\n```\nuv run ex48.py\n```\n\n## You should see\n\n```\n(342, 1) (342,)\nslope 49.686\nintercept -5780.831\nmse 154,546.186\ntypical miss 393.124\nscore 0.759\nby hand 0.759\n   flipper_length_mm   guess\n0              172.0  2765.1\n1              201.5  4230.8\n2              231.0  5696.5\n```\n\nPaste your output under `## Ex 48 output`.\n\n**Every model in scikit-learn works this way: make it, `fit` it, `predict` with it, `score` it.** For regression, `score` is R². It compares your line to guessing the average for everyone: 1 is perfect, and 0 is no better than the average.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste the `score` line and any other line that surprised you. Undo each change before the next one.\n\n1. Change `KNOWN` to `\"bill_length_mm\"`. Predict whether the score goes up or down.\n2. Trade the two columns: `KNOWN` is `\"body_mass_g\"` and `TARGET` is `\"flipper_length_mm\"`. Predict the score.\n3. Change `FILE` to `\"data/mpg.csv\"`, `KNOWN` to `\"weight\"`, and `TARGET` to `\"mpg\"`. Predict whether the slope is positive or negative.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `X = df[[KNOWN]]` to `X = df[KNOWN]`.\n2. Delete the line `model.fit(X, y)`.\n3. Delete `.dropna(subset=[KNOWN, TARGET])`. This error is long. Paste the line that starts with `ValueError`.\n\n## On your dataset\n\n```\ncp ex48.py ex48_mine.py\n```\n\nChange `FILE`, `KNOWN`, and `TARGET` in `ex48_mine.py` to your file and two of its number columns. If your target is a category, pick another number column to predict today.\n\n```\nuv run ex48_mine.py\n```\n\nPaste the output under `## My line`. Then finish this sentence: when (known) goes up by 1, the line's guess for (target) changes by (slope).\n\n## Common Student Questions\n\n**Why is `X` a capital letter?** Habit. `X` is a table with one or more columns, and `y` is one column.\n\n**Why two pairs of square brackets in `df[[KNOWN]]`?** `fit` wants a table, even when it has one column. One pair gives a Series.\n\n**Does scikit-learn use gradient descent here?** No. One line has an exact answer, and `LinearRegression` solves for it. Models with no exact answer use a loop like yours.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex47.py ex48.py ex48_mine.py plots/ evidence/A31.md\n```\n\n```\ngit commit -m \"A31: ex47, ex48, and a line on my data\"\n```\n\n```\ngit push -u origin a31\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A31.md`.\n\n**1.** Write the slope and intercept from your best guess in Ex 46, from the loop in Ex 47, and from scikit-learn in Ex 48. Which two agree to three decimals, and how far off was yours?\n*How to get it:* A30 on the review site has your Drill 5 answer. The other two are in your output.\n\n**2.** At `rate = 0.01` the score took hundreds of steps to settle. At `0.1` it settled before step 100. At `1.01` it rose. What is the loop doing wrong at `1.01`, if the direction of each step is right?\n*How to get it:* set `rate` to `1.01` again and change `step % 100 == 0` to `step < 5`. Watch the intercept, step by step. The best value is 4,201.754. Then undo both changes.\n\n**3.** In Drill 2 of Ex 48 you traded the two columns. The slope changed completely. What happened to the score, and what does that tell you about what R² measures?\n*How to get it:* compare the `score` line with the one from the first run.",
+  "titles": [
+   [
+    47,
+    "Gradient Descent from Scratch"
+   ],
+   [
+    48,
+    "Linear Regression in scikit-learn"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex47.py` and `ex48.py` run and both outputs are pasted",
+    3
+   ],
+   [
+    "The line on your dataset, with the sentence finished",
+    2
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
    ]
   ],
   "data": []

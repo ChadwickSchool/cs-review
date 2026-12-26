@@ -12,7 +12,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | 24 crawler quests, with due dates |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 26, and 12 projects, 4 to 15 |
-| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A30, with the command line bridge, B1 to B3 |
+| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A31 and A38, with the command line bridge, B1 to B3 |
 | GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -122,7 +122,7 @@ All four have tests first, and are worth 40 for correct and 50 for counts or tim
 
 ## Python for AI
 
-A01 to A28 and A30 are typed and run on the site. There is no A16. **The command line bridge** then moves students to their own laptops: B1 is played in GameShell, and B2 (the same commands on a laptop) and B3 (packages, Git, and the cold start) are in VS Code. So is everything from A29, when students choose their own dataset. Assignments are in the order they are taught, which after A28 is not the order of the numbers.
+A01 to A28 and A30 are typed and run on the site. There is no A16. **The command line bridge** then moves students to their own laptops: B1 is played in GameShell, and B2 (the same commands on a laptop) and B3 (packages, Git, and the cold start) are in VS Code. So is everything from A29, when students choose their own dataset, except A30. Students can copy the commands on B2, B3, and A29. On the lessons after A29 copying is off, because those pages have whole programs to type. Each one needs its evidence file in `ChadwickSchool/python-for-ai-template`, under `evidence/`. Assignments are in the order they are taught, which after A28 is not the order of the numbers.
 
 - **For B1,** each student needs the GameShell course too. Choose GameShell, open **Class**, and paste the same students there. Without it, the B1 page says that GameShell is not on their account yet.
 - **B2 starts from** `ChadwickSchool/python-for-ai-template`. It must be public, with **Settings > Template repository** checked. Its `.python-version` keeps laptops on the Python the site uses.
