@@ -5,8 +5,6 @@ export const lessons = [
   "n": 1,
   "unit": 1,
   "where": "site",
-  "day": "W1 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -120,8 +118,6 @@ export const lessons = [
   "n": 2,
   "unit": 1,
   "where": "site",
-  "day": "W1 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -314,11 +310,124 @@ export const lessons = [
   "data": []
  },
  {
+  "n": 4,
+  "unit": 1,
+  "where": "site",
+  "points": 10,
+  "exercises": [
+   {
+    "n": 5,
+    "title": "Truth",
+    "pre": "Fill in the predictions first. The program does not run until all twenty are in. Write `True`, `False`, or the value for each of the twenty lines.",
+    "programs": [
+     {
+      "file": "ex05.py",
+      "code": "# ex05.py\nscore = 85\nname = \"Ada\"\nscores = []\n\nprint(1, True and False)\nprint(2, True or False)\nprint(3, not True)\nprint(4, not (True and False))\nprint(5, 3 == 3.0)\nprint(6, \"a\" == \"A\")\nprint(7, score != 85)\nprint(8, score >= 85)\nprint(9, 80 <= score < 90)\nprint(10, score > 90 or name == \"Ada\")\nprint(11, score > 90 and name == \"Ada\")\nprint(12, not score > 90)\nprint(13, \"d\" in name)\nprint(14, \"x\" not in name)\nprint(15, bool(0))\nprint(16, bool(\"\"))\nprint(17, bool(\"False\"))\nprint(18, bool(scores))\nprint(19, 1 == 1 and \"a\" < \"b\")\nprint(20, True and not False or False)\n",
+      "cmd": "uv run ex05.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex05.py",
+      "lines": 20
+     }
+    ],
+    "predict": 20,
+    "see": "*You should see* twenty numbered lines. 12 of them end in `True`. The full output is not printed here, because you predicted it first.",
+    "drillOutro": "Change `score` back to `85` when you finish.",
+    "drills": [
+     {
+      "text": "Change `score` to `90`. Predict lines 7 through 12.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(0 or \"default\")` at the bottom.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(1 < 2 < 3 < 2)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(None == False, bool(None))`.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change the `and` on line 1 to `&&`.",
+      "edit": true
+     },
+     {
+      "text": "Change `True` to `true` on line 2.",
+      "edit": true
+     },
+     {
+      "text": "Change `not True` to `!True` on line 3.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Where are `&&`, `||`, and `!`?",
+      "Python spells them `and`, `or`, and `not`."
+     ],
+     [
+      "Which values count as false?",
+      "`False`, `None`, `0`, `0.0`, the empty string, and empty collections such as `[]`. Everything else counts as true."
+     ],
+     [
+      "Why is `True` capitalized?",
+      "`True`, `False`, and `None` are the three capitalized keywords."
+     ]
+    ],
+    "file": "ex05.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Line 17 prints `True` and line 16 prints `False`. Both are `bool` of a string. What is different about the two strings?",
+    "read lines 16 and 17 of your code and your output."
+   ],
+   [
+    "Which of your twenty predictions were wrong? For one of them, say what you expected and why Python printed something else.",
+    "compare your predictions with your output."
+   ],
+   [
+    "Change line 9 to `print(9, 80 <= score and score < 90)` and run it. Does the output change? Which form would you write?",
+    "edit line 9, run `uv run ex05.py`, and compare line 9 with your output."
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output matches",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    5,
+    "Truth"
+   ]
+  ],
+  "data": []
+ },
+ {
   "n": 3,
   "unit": 1,
   "where": "site",
-  "day": "W1 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -503,128 +612,9 @@ export const lessons = [
   "data": []
  },
  {
-  "n": 4,
-  "unit": 1,
-  "where": "site",
-  "day": "W2 Mon",
-  "minutes": 45,
-  "points": 10,
-  "exercises": [
-   {
-    "n": 5,
-    "title": "Truth",
-    "pre": "Fill in the predictions first. The program does not run until all twenty are in. Write `True`, `False`, or the value for each of the twenty lines.",
-    "programs": [
-     {
-      "file": "ex05.py",
-      "code": "# ex05.py\nscore = 85\nname = \"Ada\"\nscores = []\n\nprint(1, True and False)\nprint(2, True or False)\nprint(3, not True)\nprint(4, not (True and False))\nprint(5, 3 == 3.0)\nprint(6, \"a\" == \"A\")\nprint(7, score != 85)\nprint(8, score >= 85)\nprint(9, 80 <= score < 90)\nprint(10, score > 90 or name == \"Ada\")\nprint(11, score > 90 and name == \"Ada\")\nprint(12, not score > 90)\nprint(13, \"d\" in name)\nprint(14, \"x\" not in name)\nprint(15, bool(0))\nprint(16, bool(\"\"))\nprint(17, bool(\"False\"))\nprint(18, bool(scores))\nprint(19, 1 == 1 and \"a\" < \"b\")\nprint(20, True and not False or False)\n",
-      "cmd": "uv run ex05.py"
-     }
-    ],
-    "runs": [
-     {
-      "cmd": "uv run ex05.py",
-      "lines": 20
-     }
-    ],
-    "predict": 20,
-    "see": "*You should see* twenty numbered lines. 12 of them end in `True`. The full output is not printed here, because you predicted it first.",
-    "drillOutro": "Change `score` back to `85` when you finish.",
-    "drills": [
-     {
-      "text": "Change `score` to `90`. Predict lines 7 through 12.",
-      "edit": true
-     },
-     {
-      "text": "Add `print(0 or \"default\")` at the bottom.",
-      "edit": true
-     },
-     {
-      "text": "Add `print(1 < 2 < 3 < 2)`.",
-      "edit": true
-     },
-     {
-      "text": "Add `print(None == False, bool(None))`.",
-      "edit": true
-     }
-    ],
-    "breaks": [
-     {
-      "text": "Change the `and` on line 1 to `&&`.",
-      "edit": true
-     },
-     {
-      "text": "Change `True` to `true` on line 2.",
-      "edit": true
-     },
-     {
-      "text": "Change `not True` to `!True` on line 3.",
-      "edit": true
-     }
-    ],
-    "csq": [
-     [
-      "Where are `&&`, `||`, and `!`?",
-      "Python spells them `and`, `or`, and `not`."
-     ],
-     [
-      "Which values count as false?",
-      "`False`, `None`, `0`, `0.0`, the empty string, and empty collections such as `[]`. Everything else counts as true."
-     ],
-     [
-      "Why is `True` capitalized?",
-      "`True`, `False`, and `None` are the three capitalized keywords."
-     ]
-    ],
-    "file": "ex05.py"
-   }
-  ],
-  "reflect": [
-   [
-    "Line 17 prints `True` and line 16 prints `False`. Both are `bool` of a string. What is different about the two strings?",
-    "read lines 16 and 17 of your code and your output."
-   ],
-   [
-    "Which of your twenty predictions were wrong? For one of them, say what you expected and why Python printed something else.",
-    "compare your predictions with your output."
-   ],
-   [
-    "Change line 9 to `print(9, 80 <= score and score < 90)` and run it. Does the output change? Which form would you write?",
-    "edit line 9, run `uv run ex05.py`, and compare line 9 with your output."
-   ]
-  ],
-  "grading": [
-   [
-    "The program runs and its output matches",
-    4
-   ],
-   [
-    "Study Drills, each with a prediction written before the run",
-    2
-   ],
-   [
-    "Break It",
-    1
-   ],
-   [
-    "Reflection Questions",
-    3
-   ]
-  ],
-  "titles": [
-   [
-    5,
-    "Truth"
-   ]
-  ],
-  "data": []
- },
- {
   "n": 5,
   "unit": 1,
   "where": "site",
-  "day": "W2 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -818,8 +808,6 @@ export const lessons = [
   "n": 6,
   "unit": 1,
   "where": "site",
-  "day": "W2 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -1005,11 +993,37 @@ export const lessons = [
   "data": []
  },
  {
+  "n": "B1",
+  "unit": 1,
+  "where": "game",
+  "points": 10,
+  "laptop": "You are going to use the command line on your own laptop soon. Today you use it inside a game, on a computer that runs in the browser. If you delete the wrong thing here, `gsh reset` starts the mission again.\n\n## Step 1. Open the game\n\n1. Press **Open GameShell** at the top of this page.\n2. Open the game and wait for the line that ends in `$`. The first time takes longer.\n\n## Step 2. Play\n\nThree commands run the game.\n\n| Command | What it does |\n|---|---|\n| `gsh goal` | Shows what to do |\n| `gsh check` | Checks the mission and saves your game |\n| `gsh reset` | Starts the mission again |\n\nFinish Missions 1 to 8. If you have time, keep going. Mission 10 teaches `cp`, which you need in B2.\n\n**Run `gsh check` before you close the tab.** It saves even when the mission is not done.\n\nStop at these three missions and do the Reflection Question before you run `gsh check`:\n\n| Mission | Question |\n|---|---|\n| 3 | 1 |\n| 5 | 2 |\n| 8 | 3 |\n\n## Common Student Questions\n\n**What is a directory?** A folder. The two words mean the same thing.\n\n**I typed the name right and it says `No such file or directory`.** Capital letters count, and the name has to be in the place where you are. Run `ls`.\n\n**Do I have to type the whole name?** No. Type the first letters and press Tab.\n\n## Step 3. From memory\n\nClose the game. On paper, write what each command does. No notes.\n\n| Command | What it does |\n|---|---|\n| `pwd` | |\n| `ls -A` | |\n| `cd ..` | |\n| `mkdir Hut` | |\n| `mv coin_1 Hut` | |\n| `rm spider_1` | |\n\n## Reflection Questions\n\nAnswer on the same paper.\n\n**1.** Go to the cellar. Run `cd Castle/Main_building/Throne_room`, then run `cd ~/Castle/Main_building/Throne_room`. Which one fails, and what does the `~` change?\n*How to get it:* run both from the cellar during Mission 3. Run `cd` alone, then `pwd`, to see where `~` is.\n\n**2.** Delete `spider_1`, then run `rm spider_1` a second time. What does it print, and where did the file go?\n*How to get it:* do it in the cellar during Mission 5. Look for the file with `ls -A`.\n\n**3.** Run `ls spider*` in the cellar. There are 50 spiders, and it finds none. Why?\n*How to get it:* do it during Mission 8, before you delete anything. Compare the pattern to one spider's whole name.",
+  "titles": [
+   [
+    null,
+    "Practice Where Nothing Can Break"
+   ]
+  ],
+  "grading": [
+   [
+    "Missions 1 to 8, half a point each",
+    4
+   ],
+   [
+    "From memory, half a point each",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
   "n": 7,
   "unit": 1,
   "where": "site",
-  "day": "W3 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -1127,8 +1141,6 @@ export const lessons = [
   "n": 8,
   "unit": 1,
   "where": "site",
-  "day": "W3 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -1313,8 +1325,6 @@ export const lessons = [
   "n": 9,
   "unit": 1,
   "where": "site",
-  "day": "W3 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -1500,8 +1510,6 @@ export const lessons = [
   "n": 10,
   "unit": 1,
   "where": "site",
-  "day": "W4 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -1619,8 +1627,6 @@ export const lessons = [
   "n": 11,
   "unit": 1,
   "where": "site",
-  "day": "W4 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -1809,8 +1815,6 @@ export const lessons = [
   "n": 12,
   "unit": 1,
   "where": "site",
-  "day": "W4 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -2000,8 +2004,6 @@ export const lessons = [
   "n": 13,
   "unit": 1,
   "where": "site",
-  "day": "W5 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -2140,8 +2142,6 @@ export const lessons = [
   "n": 14,
   "unit": 1,
   "where": "site",
-  "day": "W5 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -2344,8 +2344,6 @@ export const lessons = [
   "n": 15,
   "unit": 1,
   "where": "site",
-  "day": "W5 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -2532,41 +2530,9 @@ export const lessons = [
   "data": []
  },
  {
-  "n": "B1",
-  "unit": 1,
-  "where": "game",
-  "day": "W6 Mon",
-  "minutes": 45,
-  "points": 10,
-  "laptop": "You are going to use the command line on your own laptop soon. Today you use it inside a game, on a computer that runs in the browser. If you delete the wrong thing here, `gsh reset` starts the mission again.\n\n## Step 1. Open the game\n\n1. Press **Open GameShell** at the top of this page.\n2. Open the game and wait for the line that ends in `$`. The first time takes longer.\n\n## Step 2. Play\n\nThree commands run the game.\n\n| Command | What it does |\n|---|---|\n| `gsh goal` | Shows what to do |\n| `gsh check` | Checks the mission and saves your game |\n| `gsh reset` | Starts the mission again |\n\nFinish Missions 1 to 8. If you have time, keep going. Mission 10 teaches `cp`, which you need in B2.\n\n**Run `gsh check` before you close the tab.** It saves even when the mission is not done.\n\nStop at these three missions and do the Reflection Question before you run `gsh check`:\n\n| Mission | Question |\n|---|---|\n| 3 | 1 |\n| 5 | 2 |\n| 8 | 3 |\n\n## Common Student Questions\n\n**What is a directory?** A folder. The two words mean the same thing.\n\n**I typed the name right and it says `No such file or directory`.** Capital letters count, and the name has to be in the place where you are. Run `ls`.\n\n**Do I have to type the whole name?** No. Type the first letters and press Tab.\n\n## Step 3. From memory\n\nClose the game. On paper, write what each command does. No notes.\n\n| Command | What it does |\n|---|---|\n| `pwd` | |\n| `ls -A` | |\n| `cd ..` | |\n| `mkdir Hut` | |\n| `mv coin_1 Hut` | |\n| `rm spider_1` | |\n\n## Reflection Questions\n\nAnswer on the same paper.\n\n**1.** Go to the cellar. Run `cd Castle/Main_building/Throne_room`, then run `cd ~/Castle/Main_building/Throne_room`. Which one fails, and what does the `~` change?\n*How to get it:* run both from the cellar during Mission 3. Run `cd` alone, then `pwd`, to see where `~` is.\n\n**2.** Delete `spider_1`, then run `rm spider_1` a second time. What does it print, and where did the file go?\n*How to get it:* do it in the cellar during Mission 5. Look for the file with `ls -A`.\n\n**3.** Run `ls spider*` in the cellar. There are 50 spiders, and it finds none. Why?\n*How to get it:* do it during Mission 8, before you delete anything. Compare the pattern to one spider's whole name.",
-  "titles": [
-   [
-    null,
-    "Practice Where Nothing Can Break"
-   ]
-  ],
-  "grading": [
-   [
-    "Missions 1 to 8, half a point each",
-    4
-   ],
-   [
-    "From memory, half a point each",
-    3
-   ],
-   [
-    "Reflection Questions",
-    3
-   ]
-  ],
-  "data": []
- },
- {
   "n": 17,
   "unit": 1,
   "where": "site",
-  "day": "W6 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -2644,8 +2610,6 @@ export const lessons = [
   "n": 18,
   "unit": 2,
   "where": "site",
-  "day": "W7 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -2761,8 +2725,6 @@ export const lessons = [
   "n": 19,
   "unit": 2,
   "where": "site",
-  "day": "W7 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -2948,8 +2910,6 @@ export const lessons = [
   "n": 20,
   "unit": 2,
   "where": "site",
-  "day": "W7 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -3135,8 +3095,6 @@ export const lessons = [
   "n": 21,
   "unit": 2,
   "where": "site",
-  "day": "W8 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -3251,8 +3209,6 @@ export const lessons = [
   "n": 22,
   "unit": 2,
   "where": "site",
-  "day": "W8 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -3441,8 +3397,6 @@ export const lessons = [
   "n": 23,
   "unit": 2,
   "where": "site",
-  "day": "W8 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -3561,8 +3515,6 @@ export const lessons = [
   "n": 24,
   "unit": 3,
   "where": "site",
-  "day": "W9 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -3680,8 +3632,6 @@ export const lessons = [
   "n": 25,
   "unit": 3,
   "where": "site",
-  "day": "W9 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -3867,8 +3817,6 @@ export const lessons = [
   "n": 26,
   "unit": 3,
   "where": "site",
-  "day": "W9 Fri",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -4056,8 +4004,6 @@ export const lessons = [
   "n": 27,
   "unit": 3,
   "where": "site",
-  "day": "W10 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -4174,8 +4120,6 @@ export const lessons = [
   "n": 28,
   "unit": 3,
   "where": "site",
-  "day": "W10 Wed",
-  "minutes": 80,
   "points": 10,
   "exercises": [
    {
@@ -4364,8 +4308,6 @@ export const lessons = [
  {
   "n": "B2",
   "where": "vscode",
-  "day": "W10 Fri",
-  "minutes": 80,
   "points": 10,
   "laptop": "Type every command. Do not paste, except for the install line in Step 2 and the address in Step 4. Every output and answer goes under its heading in `evidence/B2.md`, which arrives in Step 4. Keep the terminal open so that you can scroll back.\n\n**Before class:** VS Code is installed, Git is installed, and you can sign in to GitHub.\n\n- Windows: install Git for Windows. It brings Git Bash with it.\n- Mac: open the Terminal app and run `git --version`. If a window offers the developer tools, accept.\n\n## Step 1. Open a terminal\n\nOpen VS Code.\n\n**Windows, once:** press Control-Shift-p. Type `default profile` and choose **Terminal: Select Default Profile**. Choose **Git Bash**.\n\nChoose **Terminal > New Terminal**.\n\n*You should see* a prompt that ends in `%` on a Mac. On Windows, the line above the `$` has `UCRT64` or `MINGW64` in it.\n\n*If it broke:* `PS C:\\` at the start of the line means PowerShell is still open. Choose the default profile again, then open a new terminal.\n\n```\ngit --version\n```\n\n*You should see* one line that starts with `git version`.\n\n## Step 2. Install uv\n\nMac:\n\n```\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n```\n\nWindows, in Git Bash:\n\n```\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n```\n\nClose VS Code. Open it again, and open a new terminal.\n\n```\nuv --version\n```\n\n*You should see* one line that starts with `uv`.\n\n*If it broke:* `command not found` means the terminal was open before the install. Close every VS Code window and try again.\n\n## Step 3. Install Python\n\n```\nuv python install 3.14\n```\n\n```\nuv run python --version\n```\n\n*You should see* a line like `Python 3.14.11`. The last number may differ. This is the same version the site uses.\n\n## Step 4. Make your repository\n\n1. Open the [template repository](https://github.com/ChadwickSchool/python-for-ai-template).\n2. Click **Use this template**, then **Create a new repository**.\n3. Name it `python-for-ai`. Choose **Private**. Click **Create repository**.\n4. Click **Code** and copy the HTTPS address.\n\n```\ngit clone PASTE-THE-ADDRESS-HERE\n```\n\nThe first time, a window asks you to sign in to GitHub.\n\nIn VS Code, choose **File > Open Folder** and open `python-for-ai`. Open a new terminal.\n\n```\ngit status\n```\n\n*You should see* `On branch main` and `nothing to commit, working tree clean`.\n\nOpen `.vscode/settings.json` and confirm this line is there. Copilot and chat assistants are off for this course.\n\n```\n\"chat.disableAIFeatures\": true\n```\n\n## Step 5. Find out where you are\n\n```\npwd\n```\n\n```\nls\n```\n\n*You should see* a path that ends in `python-for-ai`, and then the names in that folder. `README.md`, `data`, and `evidence` are three of them.\n\nOpen the same folder in Finder or File Explorer.\n\nMac:\n\n```\nopen .\n```\n\nWindows:\n\n```\nexplorer .\n```\n\n*You should see* the same names. The `.` means the folder you are in.\n\n```\nls -a\n```\n\n*You should see* more names. The new ones start with a dot.\n\n## Step 6. Leave and come back\n\n```\ncd ..\n```\n\n```\npwd\n```\n\nType `cd py` and press Tab. The terminal finishes the name. Press Enter.\n\n```\npwd\n```\n\n*If it broke:* if Tab does nothing, another name also starts with `py`. Type one more letter and press Tab again.\n\n## Step 7. Bring your programs home\n\n1. Press **Download my files** at the top of this page.\n2. Open the .zip file. On Windows, right-click it and choose **Extract All**.\n3. Move every `.py` file into the top folder of `python-for-ai`, beside `README.md`.\n\n```\nls\n```\n\n*You should see* `ex00.py`, `ex01.py`, and the rest of your programs.\n\n```\nuv run ex01.py\n```\n\n*You should see* the same seven lines it printed on the site.\n\n**On the site, your work saves by itself. Here, press Control-s (Mac: Command-s) before you run.**\n\n## Step 8. Break it on purpose\n\nWrite your prediction in the table before you run each one. Then run it and paste the first line it prints.\n\nRun these two from the folder above. Get there with `cd ..`.\n\n1. `uv run ex01.py`\n2. `uv run python-for-ai/ex01.py`\n\nGo back with `cd python-for-ai`. Then run these three.\n\n3. `uv run ex1.py`\n4. `cat evidence`\n5. `git status --short`\n\n**`Failed to spawn` with a file name after it means the file is not where you are looking.** Run `pwd`, then `ls`.\n\n## Step 9. Make, copy, and delete\n\n```\nmkdir practice\n```\n\n```\ncp ex01.py practice/copy.py\n```\n\n```\nuv run practice/copy.py\n```\n\n```\nrm practice\n```\n\n*You should see* an error. `rm` alone does not delete a folder.\n\n```\nrm -r practice\n```\n\n```\nls\n```\n\n**`rm` does not use the Trash or the Recycle Bin.** Read the line before you press Enter.\n\nNow delete a file that Git has a copy of.\n\n```\nrm README.md\n```\n\n```\ngit restore README.md\n```\n\n```\nls\n```\n\n*You should see* `README.md` in the list again.\n\n## Step 10. Stop a program\n\nMake `forever.py`.\n\n```\n# forever.py\nimport time\n\nn = 0\nwhile True:\n    n = n + 1\n    print(n)\n    time.sleep(1)\n```\n\n```\nuv run forever.py\n```\n\nIt does not stop. Press Control-c. On a Mac it is also Control, not Command.\n\n*You should see* a traceback that ends with `KeyboardInterrupt`.\n\n```\nrm forever.py\n```\n\n## Common Student Questions\n\n**Do I commit today?** No. That is B3. Save the evidence file and leave everything where it is.\n\n**Can I use the separate Git Bash window?** Use the terminal in VS Code. It opens in the right folder.\n\n**Where did `git clone` put the folder?** In the folder the terminal was in. For most people that is the home folder, which is `~`.\n\n## Reflection Questions\n\nAnswer in `evidence/B2.md`.\n\n**1.** Run `cd ~`, then `pwd`. What is the full path that `~` stands for on your laptop? What command takes you from there to your project?\n*How to get it:* run both commands, then get back to `python-for-ai` and run `pwd` again.\n\n**2.** `git restore` brought back `README.md`. It could not bring back `ex01.py` today. Why not?\n*How to get it:* run `git status --short` and read the mark beside `ex01.py`.\n\n**3.** Which names did `ls -a` show that `ls` did not? Pick one and say what is in it.\n*How to get it:* compare the two outputs from Step 5, then open the one you picked in VS Code.",
   "titles": [
@@ -4402,8 +4344,6 @@ export const lessons = [
  {
   "n": 30,
   "where": "site",
-  "day": "W11 Mon",
-  "minutes": 45,
   "points": 10,
   "exercises": [
    {
@@ -4526,8 +4466,6 @@ export const lessons = [
  {
   "n": "B3",
   "where": "vscode",
-  "day": "W11 Wed",
-  "minutes": 80,
   "points": 10,
   "laptop": "Type every command and every program. Do not paste. Every output and answer goes under its heading in `evidence/B3.md`.\n\n**With 35 minutes left in the period, stop and start the cold start, finished or not. Part 2 has to be merged first.**\n\nOpen the `python-for-ai` folder in VS Code. Open a new terminal. Run `pwd` and check that it ends in `python-for-ai`.\n\n## Part 1. Ex 25 · Packages with uv\n\n### Step A. Make the folder a project\n\n```\nuv init --bare\n```\n\n*You should see*\n\n```\nInitialized project `python-for-ai`\n```\n\nOpen the new file, `pyproject.toml`. The line `dependencies = []` means nothing is installed yet.\n\n### Step B. Type this\n\nMake `ex25.py`.\n\n```\n# ex25.py\nimport numpy as np\nimport requests\n\nprint(\"numpy\", np.__version__)\nprint(\"requests\", requests.__version__)\n\ntemps = np.array([68, 71, 75, 79, 74, 66])\nprint(temps.mean())\n```\n\n```\nuv run ex25.py\n```\n\n*You should see* an error that ends with `ModuleNotFoundError: No module named 'numpy'`. The site had NumPy ready for you. Your laptop does not. Paste that line.\n\n### Step C. Add the packages\n\n```\nuv add requests numpy\n```\n\n*You should see* lines that start with ` + `, one for each package. There are more than two, because `requests` needs other packages to work. Paste the ` + ` lines.\n\n```\nuv run ex25.py\n```\n\n### You should see\n\nYour two version numbers may differ.\n\n```\nnumpy 2.5.5\nrequests 2.34.2\n72.16666666666667\n```\n\n### Step D. Add pytest\n\n```\nuv add --dev pytest\n```\n\n```\nuv run pytest test_stats.py\n```\n\n*You should see* a last line that says `6 passed`. This is `test_stats.py` from Ex 24.\n\n### Step E. Delete `.venv`\n\n`.venv` is the folder that holds the installed packages. Predict what happens when you run `ex25.py` without it.\n\n```\nrm -r .venv\n```\n\n```\nuv run ex25.py\n```\n\n*You should see* uv build `.venv` again, and then the same three lines. uv reads `uv.lock` to know what to install.\n\n**This works for `.venv` because uv made it. It does not work for your own files.**\n\n## Part 2. Git\n\n### Step F. Tell Git who you are\n\nUse your own email and name.\n\n```\ngit config --global user.email \"you@example.com\"\n```\n\n```\ngit config --global user.name \"Your Name\"\n```\n\n*You should see* nothing. That is correct.\n\n### Step G. Branch and commit\n\n```\ngit switch -c b3\n```\n\n*You should see* `Switched to a new branch 'b3'`.\n\nTry to commit before you add anything:\n\n```\ngit commit -m \"B3: my programs and the uv project\"\n```\n\n*You should see* a last line that starts with `no changes added to commit`. Paste it. Now add the files and commit again:\n\n```\ngit add *.py pyproject.toml uv.lock evidence/B2.md evidence/B3.md\n```\n\n```\ngit commit -m \"B3: my programs and the uv project\"\n```\n\n*You should see* a line that starts with `[b3` and a line that counts the files changed.\n\n*Windows:* `LF will be replaced by CRLF` is a warning, not an error. Go on.\n\n### Step H. Push\n\n```\ngit push\n```\n\n*You should see* `fatal: The current branch b3 has no upstream branch.` Paste it. GitHub has no branch named `b3` yet. Make one:\n\n```\ngit push -u origin b3\n```\n\n### Step I. Pull request and merge\n\n1. Open the link GitHub prints and click **Create pull request**.\n2. Click **Merge pull request**, then **Confirm merge**.\n\nBack in the terminal:\n\n```\ngit switch main\n```\n\n```\nls\n```\n\nYour programs are gone from the list. Do not make them again.\n\n```\ngit pull\n```\n\n```\nls\n```\n\n*You should see* your programs again.\n\n**This is the loop for every assignment from here on: branch, work, add, commit, push, pull request, merge, pull.**\n\n## Part 3. The cold start\n\n**20 minutes. Closed notes. Graded on its own, out of 10.**\n\nClose this page, `evidence/B3.md`, and VS Code. The task goes on the screen.\n\n## Finish\n\nReopen this page. Answer the Reflection Questions in `evidence/B3.md`. You are still on your cold start branch, and it is already on GitHub, so the last command is short.\n\n```\ngit add evidence/B3.md\n```\n\n```\ngit commit -m \"B3: answers\"\n```\n\n```\ngit push\n```\n\nThe pull request from the cold start picks up the new commit. Do not merge it. A29 starts there.\n\n### Common Student Questions\n\n**Do I commit `.venv`?** No. `.gitignore` already lists it. Commit `pyproject.toml` and `uv.lock`, and anyone can build the same `.venv`.\n\n**Do I run `uv init` again for the next assignment?** No. Once per project.\n\n**Do I run `uv add numpy` again for the next program?** No. Once per project.\n\n## Reflection Questions\n\nAnswer in `evidence/B3.md`.\n\n**1.** You asked for two packages in Step C and uv installed more than two. Which file lists only the ones you asked for, and which file lists all of them?\n*How to get it:* open `pyproject.toml` and `uv.lock` and search each for `idna`.\n\n**2.** In Step I, your programs were missing after `git switch main` and back after `git pull`. Where were they in between?\n*How to get it:* read your two `ls` outputs, then look at the branch menu on GitHub.\n\n**3.** Run `git status --short`. `.venv` holds thousands of files and is not in the list. Which file keeps it out?\n*How to get it:* run the command, then open `.gitignore`.",
   "titles": [
@@ -4563,8 +4501,6 @@ export const lessons = [
  {
   "n": 29,
   "where": "vscode",
-  "day": "W11 Fri",
-  "minutes": 80,
   "points": 10,
   "laptop": "From here on, the course is about your own data. The work is on your laptop, in VS Code. Every output and answer goes under its heading in `evidence/A29.md`, in your repository.\n\n## Step 1. Merge and branch\n\nOpen your cold start pull request from B3 on GitHub and click **Merge pull request**, then **Confirm merge**. If it is already merged, go on.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a29\n```\n\n*You should see* `Switched to a new branch 'a29'`.\n\n## Step 2. Add the packages\n\nYour programs from the site are already here, from B2. Add the packages the site had ready for you, and make a folder for the pictures:\n\n```\nuv add matplotlib pandas\n```\n\n```\nmkdir plots\n```\n\n```\nuv run ex43.py\n```\n\n*You should see* the same five sections as on the site.\n\n## Ex 44 · Choose Your Dataset\n\nNothing to type in this exercise. `check_dataset.py` and `Choosing a Dataset.md` are in your repository.\n\n## Step A. Read\n\nRead `Choosing a Dataset.md`.\n\n## Step B. Run the checker on a file that passes\n\n```\nuv run check_dataset.py data/mpg.csv mpg\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'mpg' found\nPASS  0.0% of 'mpg' is blank (limit 5%)\nPASS  6 number columns besides the target (need at least 3): ['cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nPASS  'mpg' is a number with 129 different values: a regression problem\nYour dataset passes. Problem type: regression.\n```\n\n## Step C. Run it on a target that fails\n\n```\nuv run check_dataset.py data/mpg.csv name\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'name' found\nPASS  0.0% of 'name' is blank (limit 5%)\nPASS  7 number columns besides the target (need at least 3): ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nFAIL  'name' has 305 classes (need 2 to 10): a classification problem\nFAIL  smallest class has 1 rows (need at least 20)\n2 check(s) failed.\n```\n\n## Step D. Find your file\n\nPick a dataset. Put the CSV file in `data/`. Give it a short lowercase name with no spaces, such as `data/nba_games.csv`.\n\n## Step E. Check it\n\n```\nuv run check_dataset.py data/YOUR-FILE.csv YOUR-TARGET\n```\n\nPaste the output under `## Ex 44 checker output`.\n\n*If it broke:* read each `FAIL` line and the table at the bottom of `Choosing a Dataset.md`. Change the target or change the file, and run the checker again. **The last line must say `Your dataset passes.` before you go on to Ex 45.**\n\n## Step F. Describe it\n\nFill in the five lines under `## Ex 44 my dataset` in the evidence file.\n\n## Common Student Questions\n\n**Can I change datasets later?** Until the end of this assignment. After that every exercise builds on it.\n\n**My file has 2 million rows.** Take a sample. Ex 45 shows `df.sample(5000, random_state=0)`.\n\n**What is a good target?** Something you would want to know before it happens, and that the other columns could plausibly hint at.\n\n## Ex 45 · Explore Your Dataset\n\n## Step A. Copy the program\n\n```\ncp ex43.py ex45.py\n```\n\n## Step B. Change six lines\n\nOpen `ex45.py` and make these changes. Type them.\n\n1. Line 1: `# ex43.py` becomes `# ex45.py`.\n2. `PATH` becomes the path of your file.\n3. `TARGET` becomes the name of your target column.\n4. All four `savefig` lines: `ex43_` becomes `ex45_`.\n\n## Step C. Run it\n\n```\nuv run ex45.py\n```\n\n*You should see* the same five numbered sections as Ex 43, about your data, and two new pictures in `plots/`. Paste the output under `## Ex 45 output`.\n\n*If it broke:*\n\n- A last line that starts with `UnicodeDecodeError` means the file is not saved as UTF-8. Change the `read_csv` line to `pd.read_csv(PATH, encoding=\"latin-1\")`.\n- A last line that starts with `KeyError` means `TARGET` does not match a column name. Column names are case sensitive. Copy the name from section 2 of the output.\n- If the file has more than 100,000 rows, add this line under `df = pd.read_csv(PATH)`:\n\n```\ndf = df.sample(5000, random_state=0)\n```\n\n## Step D. Write it up\n\nAnswer the five questions under `## Ex 45 write-up` in the evidence file, one or two sentences each, with numbers from your output.\n\n## Common Student Questions\n\n**My target is a category. Is the output different?** Yes. Section 5 prints the number of rows in each class and the mean of every number column for each class, and the pictures are a bar chart and a box plot.\n\n**A number column printed under text columns in section 4.** It was read as text, usually because of a symbol such as `$` or `,` in the values. Ex 39 has the fix: `.str.replace` and then `pd.to_numeric`.\n\n**Many columns have blanks.** Write down how many rows `dropna()` would remove. You will choose between dropping and filling in Unit 4.\n\n## Step 3. Commit, push, and open a pull request\n\n```\ngit add *.py pyproject.toml uv.lock data/YOUR-FILE.csv plots/ evidence/A29.md\n```\n\n```\ngit commit -m \"A29: my dataset\"\n```\n\n```\ngit push -u origin a29\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A29.md`.\n\n**1.** Which check did your first choice of file or target fail, if any, and what did you change? If it passed the first time, which check came closest to failing?\n*How to get it:* read your checker output, and any earlier run in your terminal history.\n\n**2.** Write one question a model could answer with your dataset, in this form: given (two or three columns), predict (your target). Which of the columns you named did section 5 of your output show to be related to the target?\n*How to get it:* read section 5 of your `ex45.py` output.\n\n**3.** Section 3 of your output lists the columns with blanks. If you dropped every row with a blank, how many rows would be left, and is that still at least 200?\n*How to get it:* subtract the `Rows with any blank` number from the row count in section 1.",
   "titles": [
@@ -4605,8 +4541,6 @@ export const lessons = [
   "n": 38,
   "unit": 4,
   "where": "vscode",
-  "day": "W12 Mon",
-  "minutes": 45,
   "points": 10,
   "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A38.md`, in your repository.\n\n**If `evidence/A38.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A29 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a38\n```\n\n*You should see* `Switched to a new branch 'a38'`.\n\n## Ex 59 · Categories as Numbers\n\nA model does arithmetic, so it needs numbers. `species` and `island` are words. This exercise turns words into numbers in two ways and scores both the way you scored your lines in Ex 46.\n\nAdd scikit-learn to the project:\n\n```\nuv add scikit-learn\n```\n\n## Type this\n\nMake `ex59.py`.\n\n```\n# ex59.py\nimport pandas as pd\nfrom sklearn.preprocessing import OneHotEncoder\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=[\"body_mass_g\"])\ny = df[\"body_mass_g\"]\nprint(y.groupby(df[\"species\"]).mean().round())\n\ndef mse(guess):\n    return ((y - guess) ** 2).mean()\n\n# Way 1. One column, with a number for each species.\ncodes = {\"Adelie\": 1, \"Chinstrap\": 2, \"Gentoo\": 3}\ncode = df[\"species\"].map(codes)\nline = 674 * code + 2908  # the best line for these codes\nprint(\"guesses:\", sorted(line.unique().tolist()))\nprint(f\"codes score {mse(line):,.0f}\")\n\n# Way 2. One column for each species, with a 1 in the column that fits.\nencoder = OneHotEncoder(sparse_output=False).set_output(transform=\"pandas\")\nonehot = encoder.fit_transform(df[[\"species\"]])\nprint(onehot.shape)\nprint(onehot.drop_duplicates())\nprint(onehot.sum())\n\nguess = 3701 * onehot[\"species_Adelie\"] + 3733 * onehot[\"species_Chinstrap\"] + 5076 * onehot[\"species_Gentoo\"]\nprint(\"guesses:\", sorted(guess.unique().tolist()))\nprint(f\"one-hot score {mse(guess):,.0f}\")\n\n# New penguins get the same columns, in the same order.\nnew = pd.DataFrame({\"species\": [\"Gentoo\", \"Adelie\"]})\nprint(encoder.transform(new))\n```\n\n```\nuv run ex59.py\n```\n\n## You should see\n\n```\nspecies\nAdelie       3701.0\nChinstrap    3733.0\nGentoo       5076.0\nName: body_mass_g, dtype: float64\nguesses: [3582, 4256, 4930]\ncodes score 280,076\n(342, 3)\n     species_Adelie  species_Chinstrap  species_Gentoo\n0               1.0                0.0             0.0\n152             0.0                0.0             1.0\n276             0.0                1.0             0.0\nspecies_Adelie       151.0\nspecies_Chinstrap     68.0\nspecies_Gentoo       123.0\ndtype: float64\nguesses: [3701.0, 3733.0, 5076.0]\none-hot score 211,823\n   species_Adelie  species_Chinstrap  species_Gentoo\n0             0.0                0.0             1.0\n1             1.0                0.0             0.0\n```\n\nPaste your output under `## Ex 59 output`.\n\n**Codes 1, 2, 3 say that Chinstrap is halfway between Adelie and Gentoo. Nothing in the data says that.** A line has to go up by the same amount from 1 to 2 as from 2 to 3, so its guess for a Chinstrap is more than 500 grams above the Chinstrap average. One-hot encoding gives each species a column of its own, and each column gets its own number.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. The order 1, 2, 3 was only the alphabet. Change `codes` to `{\"Adelie\": 1, \"Gentoo\": 2, \"Chinstrap\": 3}`, and change the line to `220 * code + 3815`, the best line for the new order. The penguins are the same. Predict whether the codes score stays the same.\n2. Add `print(encoder.fit_transform(df[[\"species\", \"island\"]]).shape)` at the bottom. Predict the number of columns.\n3. Add `print(pd.get_dummies(new[\"species\"]))` at the bottom. pandas can one-hot too. Predict how many columns it makes for the two new penguins.\n4. Add `print(encoder.fit_transform(df[[\"sex\"]]).sum())` at the bottom. Some penguins have a blank for `sex`. Predict the number of columns.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `df[[\"species\"]]` to `df[\"species\"]`, with one pair of square brackets.\n2. In `new`, change `\"Adelie\"` to `\"Emperor\"`.\n\n## Common Student Questions\n\n**Is a code ever right?** Yes, when the order is real and the steps are about even: small, medium, large, or first, second, third.\n\n**What does `fit_transform` do?** `fit` learns the list of categories. `transform` makes the columns. `fit_transform` does both. For new data, use `transform` alone, so that the columns stay the same.\n\n**What is `sparse_output=False`?** It asks for an ordinary table. The default is a packed form that saves memory when there are thousands of categories.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex59.py pyproject.toml uv.lock evidence/A38.md\n```\n\n```\ngit commit -m \"A38: ex59\"\n```\n\n```\ngit push -u origin a38\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A38.md`.\n\n**1.** What did Way 1 guess for a Chinstrap, and what did Way 2 guess? Which one is closer to the Chinstrap average at the top of your output?\n*How to get it:* read the two `guesses:` lines. They are in the order Adelie, Chinstrap, Gentoo.\n\n**2.** In Drill 3, `get_dummies` made a different number of columns from the encoder. A model is trained on the encoder's columns. What goes wrong if the new penguins come from `get_dummies`?\n*How to get it:* compare the Drill 3 table with the last table of your output.\n\n**3.** Name one column of words in your dataset and how many different values it has. Would you use codes or one-hot for it, and why? If it has no column of words, answer for `origin` in `data/mpg.csv`.\n*How to get it:* run your `ex45.py` again and read the section on types. Count the values with `nunique()`.",
   "titles": [
@@ -4639,8 +4573,6 @@ export const lessons = [
   "n": 31,
   "unit": 4,
   "where": "vscode",
-  "day": "W12 Wed",
-  "minutes": 80,
   "points": 10,
   "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A31.md`, in your repository.\n\n**If `evidence/A31.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A38 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a31\n```\n\n*You should see* `Switched to a new branch 'a31'`.\n\n## Ex 47 · Gradient Descent from Scratch\n\nIn Ex 46 you moved the slope and the intercept by hand and watched the score. Here a loop does it. At each step it works out which way to move each number to lower the score, and takes a small step that way.\n\n## Type this\n\nMake `ex47.py`.\n\n```\n# ex47.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=[\"body_mass_g\"])\nflipper = df[\"flipper_length_mm\"]\ny = df[\"body_mass_g\"]\n\n# Put the flippers on a scale where 0 is average and 1 is one standard deviation.\ncenter = flipper.mean()\nspread = flipper.std()\nx = (flipper - center) / spread\n\nslope = 0.0\nintercept = 0.0\nrate = 0.01\nhistory = []\n\nfor step in range(1001):\n    errors = y - (slope * x + intercept)\n    score = (errors ** 2).mean()\n    history.append(score)\n    if step % 100 == 0:\n        print(f\"{step:5} {score:12,.0f} {slope:9.3f} {intercept:10.3f}\")\n    slope_gradient = (-2 * errors * x).mean()\n    intercept_gradient = (-2 * errors).mean()\n    slope = slope - rate * slope_gradient\n    intercept = intercept - rate * intercept_gradient\n\n# Back to millimeters.\nprint(f\"slope {slope / spread:.3f}\")\nprint(f\"intercept {intercept - slope * center / spread:.3f}\")\n\nplt.plot(history[:300])\nplt.xlabel(\"step\")\nplt.ylabel(\"mean squared error\")\nplt.savefig(\"plots/ex47_error.png\")\n```\n\n```\nuv run ex47.py\n```\n\n## You should see\n\n```\n    0   18,295,990     0.000      0.000\n  100      473,720   605.453   3644.520\n  200      160,162   686.229   4127.854\n  300      154,645   697.005   4191.954\n  400      154,548   698.443   4200.455\n  500      154,546   698.635   4201.582\n  600      154,546   698.660   4201.732\n  700      154,546   698.664   4201.751\n  800      154,546   698.664   4201.754\n  900      154,546   698.664   4201.754\n 1000      154,546   698.664   4201.754\nslope 49.686\nintercept -5780.831\n```\n\nOpen `plots/ex47_error.png`. The score falls fast, then levels off.\n\nPaste your output under `## Ex 47 output`.\n\n**The gradient says how the score changes when a number goes up a little.** A positive gradient means the score would rise, so the loop moves that number down. `rate` sets the size of the step. This is gradient descent, and it is how neural networks learn too.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `rate` to `0.1`. Predict the score at step 100.\n2. Change `rate` to `1.01`. Predict whether the score still falls. Paste the first three lines.\n3. Start with `slope = 5000.0` and `intercept = -9000.0`. Predict the last two lines.\n\n## Break It\n\nMake one change, run it, paste what the line says, and undo the change.\n\n1. Change `slope - rate` to `slope + rate`. This one is not an error. Paste the last line of the table, step 1000.\n2. Change `x = (flipper - center) / spread` to `x = flipper`. Python prints warnings and some very long numbers. Write only the score at step 100 and at step 1000.\n\n## Common Student Questions\n\n**Where do the two gradient lines come from?** Calculus. They are the derivatives of the mean squared error. You can check one without calculus: add 0.001 to the slope, see how much the score changes, and divide by 0.001.\n\n**Why change the scale of the flippers?** Flippers are near 200 and the intercept is multiplied by 1. A step that is right for one is far too big for the other. On the new scale, one rate works for both.\n\n**What are `inf` and `nan`?** `inf` is a number too big to store. `nan` is not a number, which is what comes out of math on `inf`. In training, both usually mean the rate is too big.\n\n**How do I pick the rate?** Try a few. Too small and it is slow. Too big and the score goes up.\n\n## Ex 48 · Linear Regression in scikit-learn\n\nscikit-learn finds the same line in one call.\n\n## Type this\n\nMake `ex48.py`.\n\n```\n# ex48.py\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nFILE = \"data/penguins.csv\"\nKNOWN = \"flipper_length_mm\"\nTARGET = \"body_mass_g\"\n\ndf = pd.read_csv(FILE).dropna(subset=[KNOWN, TARGET])\nX = df[[KNOWN]]\ny = df[TARGET]\nprint(X.shape, y.shape)\n\nmodel = LinearRegression()\nmodel.fit(X, y)\nprint(f\"slope {model.coef_[0]:.3f}\")\nprint(f\"intercept {model.intercept_:.3f}\")\n\nguesses = model.predict(X)\nmse = ((y - guesses) ** 2).mean()\nflat = ((y - y.mean()) ** 2).mean()\nprint(f\"mse {mse:,.3f}\")\nprint(f\"typical miss {mse ** 0.5:,.3f}\")\nprint(f\"score {model.score(X, y):.3f}\")\nprint(f\"by hand {1 - mse / flat:.3f}\")\n\nlow, high = X[KNOWN].min(), X[KNOWN].max()\nnew = pd.DataFrame({KNOWN: [low, (low + high) / 2, high]})\nnew[\"guess\"] = model.predict(new).round(1)\nprint(new)\n```\n\n```\nuv run ex48.py\n```\n\n## You should see\n\n```\n(342, 1) (342,)\nslope 49.686\nintercept -5780.831\nmse 154,546.186\ntypical miss 393.124\nscore 0.759\nby hand 0.759\n   flipper_length_mm   guess\n0              172.0  2765.1\n1              201.5  4230.8\n2              231.0  5696.5\n```\n\nPaste your output under `## Ex 48 output`.\n\n**Every model in scikit-learn works this way: make it, `fit` it, `predict` with it, `score` it.** For regression, `score` is R². It compares your line to guessing the average for everyone: 1 is perfect, and 0 is no better than the average.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste the `score` line and any other line that surprised you. Undo each change before the next one.\n\n1. Change `KNOWN` to `\"bill_length_mm\"`. Predict whether the score goes up or down.\n2. Trade the two columns: `KNOWN` is `\"body_mass_g\"` and `TARGET` is `\"flipper_length_mm\"`. Predict the score.\n3. Change `FILE` to `\"data/mpg.csv\"`, `KNOWN` to `\"weight\"`, and `TARGET` to `\"mpg\"`. Predict whether the slope is positive or negative.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `X = df[[KNOWN]]` to `X = df[KNOWN]`.\n2. Delete the line `model.fit(X, y)`.\n3. Delete `.dropna(subset=[KNOWN, TARGET])`. This error is long. Paste the line that starts with `ValueError`.\n\n## On your dataset\n\n```\ncp ex48.py ex48_mine.py\n```\n\nChange `FILE`, `KNOWN`, and `TARGET` in `ex48_mine.py` to your file and two of its number columns. If your target is a category, pick another number column to predict today.\n\n```\nuv run ex48_mine.py\n```\n\nPaste the output under `## My line`. Then finish this sentence: when (known) goes up by 1, the line's guess for (target) changes by (slope).\n\n## Common Student Questions\n\n**Why is `X` a capital letter?** Habit. `X` is a table with one or more columns, and `y` is one column.\n\n**Why two pairs of square brackets in `df[[KNOWN]]`?** `fit` wants a table, even when it has one column. One pair gives a Series.\n\n**Does scikit-learn use gradient descent here?** No. One line has an exact answer, and `LinearRegression` solves for it. Models with no exact answer use a loop like yours.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex47.py ex48.py ex48_mine.py plots/ evidence/A31.md\n```\n\n```\ngit commit -m \"A31: ex47, ex48, and a line on my data\"\n```\n\n```\ngit push -u origin a31\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A31.md`.\n\n**1.** Write the slope and intercept from your best guess in Ex 46, from the loop in Ex 47, and from scikit-learn in Ex 48. Which two agree to three decimals, and how far off was yours?\n*How to get it:* A30 on the review site has your Drill 5 answer. The other two are in your output.\n\n**2.** At `rate = 0.01` the score took hundreds of steps to settle. At `0.1` it settled before step 100. At `1.01` it rose. What is the loop doing wrong at `1.01`, if the direction of each step is right?\n*How to get it:* set `rate` to `1.01` again and change `step % 100 == 0` to `step < 5`. Watch the intercept, step by step. The best value is 4,201.754. Then undo both changes.\n\n**3.** In Drill 2 of Ex 48 you traded the two columns. The slope changed completely. What happened to the score, and what does that tell you about what R² measures?\n*How to get it:* compare the `score` line with the one from the first run.",
   "titles": [
@@ -4674,47 +4606,11 @@ export const lessons = [
   "data": []
  },
  {
-  "n": 41,
-  "unit": 4,
-  "where": "vscode",
-  "day": "W13 Mon",
-  "minutes": 45,
-  "points": 10,
-  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A41.md`, in your repository.\n\n**If `evidence/A41.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A31 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a41\n```\n\n*You should see* `Switched to a new branch 'a41'`.\n\n## Ex 64 · Text as Numbers\n\nA message is not a number either. `CountVectorizer` makes one column for each word it has seen and counts how many times each message uses it. The first six messages here are spam. The last six are from friends.\n\n## Type this\n\nMake `ex64.py`.\n\n```\n# ex64.py\nimport pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\nmessages = [\n    \"win a free prize now\",\n    \"free entry win cash\",\n    \"claim your free prize\",\n    \"call now to win cash\",\n    \"urgent claim your prize now\",\n    \"free free free call now\",\n    \"are you free tonight\",\n    \"call me after class\",\n    \"see you at practice\",\n    \"did you win the game\",\n    \"meet me after practice\",\n    \"your class is at ten\",\n]\n\nvectorizer = CountVectorizer()\ntable = vectorizer.fit_transform(messages)\nwords = vectorizer.get_feature_names_out()\ncounts = pd.DataFrame(table.toarray(), columns=words)\n\nprint(counts.shape)\nprint(words.tolist())\nprint(counts[[\"call\", \"free\", \"now\", \"win\", \"you\"]])\nprint(f\"share of zeros {(counts == 0).mean().mean():.2f}\")\n\ntotals = pd.DataFrame({\"spam\": counts[:6].sum(), \"friends\": counts[6:].sum()})\ntotals[\"difference\"] = totals[\"spam\"] - totals[\"friends\"]\nprint(totals.nlargest(4, \"difference\"))\nprint(totals.nsmallest(4, \"difference\"))\n\n# A new message gets the same columns.\nrow = vectorizer.transform([\"free pizza after class\"]).toarray()[0]\nprint(row.shape, row.sum())\nprint(words[row > 0].tolist())\n```\n\n```\nuv run ex64.py\n```\n\n## You should see\n\n```\n(12, 26)\n['after', 'are', 'at', 'call', 'cash', 'claim', 'class', 'did', 'entry', 'free', 'game', 'is', 'me', 'meet', 'now', 'practice', 'prize', 'see', 'ten', 'the', 'to', 'tonight', 'urgent', 'win', 'you', 'your']\n    call  free  now  win  you\n0      0     1    1    1    0\n1      0     1    0    1    0\n2      0     1    0    0    0\n3      1     0    1    1    0\n4      0     0    1    0    0\n5      1     3    1    0    0\n6      0     1    0    0    1\n7      1     0    0    0    0\n8      0     0    0    0    1\n9      0     0    0    1    1\n10     0     0    0    0    0\n11     0     0    0    0    0\nshare of zeros 0.84\n       spam  friends  difference\nfree      6        1           5\nnow       4        0           4\nprize     3        0           3\ncash      2        0           2\n       spam  friends  difference\nyou       0        3          -3\nafter     0        2          -2\nat        0        2          -2\nclass     0        2          -2\n(26,) 3\n['after', 'class', 'free']\n```\n\nPaste your output under `## Ex 64 output`.\n\n**Each message is now a row of 26 numbers, and a model can use it.** The table keeps which words were used and how often. It does not keep their order.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Add `print((vectorizer.transform([\"did you win the game\"]).toarray() == vectorizer.transform([\"the game did win you\"]).toarray()).all())` at the bottom. It prints `True` when the two rows are the same. Predict which it prints.\n2. Add `print(vectorizer.transform([\"FREE!!! Free, free.\"]).sum())`. Predict the number.\n3. `stop_words=\"english\"` leaves out common words such as \"the\" and \"is\". Add `print(CountVectorizer(stop_words=\"english\").fit_transform(messages).shape)`. Predict how many of the 26 columns are left.\n4. `ngram_range=(1, 2)` counts pairs of words too. Add `print(CountVectorizer(ngram_range=(1, 2)).fit_transform(messages).shape)`. Predict the number of columns, within 10.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `vectorizer.transform([\"free pizza after class\"])` to `vectorizer.transform(\"free pizza after class\")`, with no square brackets.\n2. Add `print(counts[\"pizza\"])` at the bottom.\n\n## Common Student Questions\n\n**Where did the word `a` go?** `CountVectorizer` skips words of one letter.\n\n**What happened to `pizza`?** It has no column. The vectorizer learned its words from the twelve messages, and `transform` ignores any word it has not seen.\n\n**What is `toarray()` for?** Most of the table is zeros, so scikit-learn stores only the numbers that are not. `toarray()` turns that into an ordinary table.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex64.py evidence/A41.md\n```\n\n```\ngit commit -m \"A41: ex64\"\n```\n\n```\ngit push -u origin a41\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A41.md`.\n\n**1.** Write out row 5 of the five-column table. Which message is it, and which number shows something that a list of its words would not?\n*How to get it:* count from 0 in `messages`, and compare the message with its row.\n\n**2.** Use the `difference` column as a score. Add up the differences for the words the table knows in `free pizza after class`. Does the score lean toward spam or toward friends, and do you agree?\n*How to get it:* add `print(totals.loc[words[row > 0]])` at the bottom.\n\n**3.** Write two short messages that get exactly the same row and mean different things. What did the table lose?\n*How to get it:* use Drill 1 as a model.",
-  "titles": [
-   [
-    64,
-    "Text as Numbers"
-   ]
-  ],
-  "grading": [
-   [
-    "The program runs and its output is pasted",
-    4
-   ],
-   [
-    "Study Drills, each with a prediction written before the run",
-    2
-   ],
-   [
-    "Break It lines pasted",
-    1
-   ],
-   [
-    "Reflection Questions",
-    3
-   ]
-  ],
-  "data": []
- },
- {
   "n": 32,
   "unit": 4,
   "where": "vscode",
-  "day": "W13 Wed",
-  "minutes": 80,
   "points": 10,
-  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A32.md`, in your repository.\n\n**If `evidence/A32.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A41 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a32\n```\n\n*You should see* `Switched to a new branch 'a32'`.\n\n## Ex 49 · Train and Test\n\nIn Ex 48 the line was scored on the same penguins it was fit to. That is a test with the answers handed out first. Here a quarter of the penguins are put away before the model sees them.\n\n## Type this\n\nMake `ex49.py`.\n\n```\n# ex49.py\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nFEATURES = [\"flipper_length_mm\"]\nTARGET = \"body_mass_g\"\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=FEATURES + [TARGET])\nX = df[FEATURES]\ny = df[TARGET]\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\nprint(len(X), len(X_train), len(X_test))\nprint(\"test rows\", X_test.index[:5].tolist())\n\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\nprint(f\"train {model.score(X_train, y_train):.3f}\")\nprint(f\"test  {model.score(X_test, y_test):.3f}\")\n\n# The same model on ten different splits.\nscores = []\nfor seed in range(10):\n    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=seed)\n    model.fit(X_train, y_train)\n    scores.append(model.score(X_test, y_test))\nprint([round(s, 3) for s in scores])\nprint(f\"lowest {min(scores):.3f} highest {max(scores):.3f} average {sum(scores) / len(scores):.3f}\")\n```\n\n```\nuv run ex49.py\n```\n\n## You should see\n\n```\n342 256 86\ntest rows [93, 282, 133, 281, 7]\ntrain 0.766\ntest  0.736\n[0.736, 0.681, 0.813, 0.715, 0.738, 0.795, 0.731, 0.737, 0.702, 0.69]\nlowest 0.681 highest 0.813 average 0.734\n```\n\nPaste your output under `## Ex 49 output`.\n\n**Only the test score says how the model does on something new.** `random_state` is the seed from Ex 32. The same seed puts the same penguins in the test set every time.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change both `test_size=0.25` to `test_size=0.05`. Predict whether the lowest and highest scores get closer together or farther apart.\n2. Meet a model that memorizes. Add `from sklearn.neighbors import KNeighborsRegressor` at the top, change `LinearRegression()` to `KNeighborsRegressor(n_neighbors=1)`, and change `FEATURES` to `[\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\"]`. Predict its train score and its test score.\n3. Keep the three features from Drill 2 and go back to `LinearRegression()`. Predict which model has the better test score.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `X_train, X_test, y_train, y_test` on the first split to `X_train, y_train, X_test, y_test`. The order is wrong.\n2. Take `random_state=0` out of the first split. This one is not an error. Run it three times and write the three test scores.\n\n## Common Student Questions\n\n**Can the test score be higher than the train score?** Yes. A small test set can happen to hold easy penguins. Look at the ten scores.\n\n**Which seed is right?** None of them. Pick one before you look at the score, and keep it. Picking the seed with the best score is cheating, even by accident.\n\n**Why is a memorizer bad if its train score is 1?** It has the answer to every penguin it saw and only a guess for the rest. The new ones are the ones you need it for.\n\n## Ex 50 · More Features and Scaling\n\nA model can use more than one column. This one guesses a car's fuel economy from four.\n\n## Type this\n\nMake `ex50.py`.\n\n```\n# ex50.py\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nFILE = \"data/mpg.csv\"\nFEATURES = [\"horsepower\", \"weight\", \"acceleration\", \"model_year\"]\nTARGET = \"mpg\"\n\ndf = pd.read_csv(FILE).dropna(subset=FEATURES + [TARGET])\nX = df[FEATURES]\ny = df[TARGET]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\nprint(X_train.describe().loc[[\"mean\", \"std\"]].round(1))\n\nraw = LinearRegression()\nraw.fit(X_train, y_train)\n\n# Every column on the same scale: 0 is average, 1 is one standard deviation.\nscaler = StandardScaler()\nscaler.fit(X_train)\nscaled = LinearRegression()\nscaled.fit(scaler.transform(X_train), y_train)\n\ntable = pd.DataFrame({\"raw\": raw.coef_, \"scaled\": scaled.coef_}, index=FEATURES)\nprint(table.round(3))\nprint(f\"raw    train {raw.score(X_train, y_train):.3f} test {raw.score(X_test, y_test):.3f}\")\nprint(f\"scaled train {scaled.score(scaler.transform(X_train), y_train):.3f} test {scaled.score(scaler.transform(X_test), y_test):.3f}\")\n```\n\n```\nuv run ex50.py\n```\n\n## You should see\n\n```\n      horsepower  weight  acceleration  model_year\nmean       104.3  2982.0          15.5        76.0\nstd         38.0   849.5           2.8         3.7\n                raw  scaled\nhorsepower    0.007   0.251\nweight       -0.007  -5.810\nacceleration  0.142   0.395\nmodel_year    0.719   2.643\nraw    train 0.811 test 0.799\nscaled train 0.811 test 0.799\n```\n\nPaste your output under `## Ex 50 output`.\n\n**A raw coefficient depends on its units. A scaled one can be compared with the others.** Raw, weight looks like almost nothing, because it is the change for one pound. Scaled, it is the biggest of the four. The scores do not change, because it is the same model written in different units.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `FEATURES` to `[\"weight\"]`. Predict the test score.\n2. Before the line that makes `X`, add `df[\"weight\"] = df[\"weight\"] / 2000`, which turns pounds into tons. Predict which of the two weight coefficients changes.\n3. Add `\"displacement\"` to `FEATURES`. It is the size of the engine. Predict whether the test score goes up by more than 0.01.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `scaler.fit(X_train)` to `scaler.fit(y_train)`.\n2. Add `\"origin\"` to `FEATURES`.\n\n## On your dataset\n\n```\ncp ex50.py ex50_mine.py\n```\n\nChange `FILE`, `FEATURES`, and `TARGET` in `ex50_mine.py` to your file, two or more of its number columns, and a number to predict. If your target is a category, use the number you predicted in A31.\n\n```\nuv run ex50_mine.py\n```\n\nPaste the output under `## My model`. Then finish this sentence: the feature that matters most is (feature), because its scaled coefficient is (number).\n\n## Common Student Questions\n\n**Why is the scaler fit on the train rows only?** The test rows are supposed to be new. If the scaler sees them, a little of the test leaks into the training.\n\n**Does a minus sign mean the feature does not matter?** No. It means the guess goes down as the feature goes up. Size is the distance from 0, in either direction.\n\n**If the score is the same, why scale?** To compare coefficients here. For nearest neighbors and for gradient descent, scaling changes the result too.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex49.py ex50.py ex50_mine.py evidence/A32.md\n```\n\n```\ngit commit -m \"A32: ex49, ex50, and more features on my data\"\n```\n\n```\ngit push -u origin a32\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A32.md`.\n\n**1.** The model was the same on all ten splits. How far apart are the lowest and highest test scores? A friend says their model beats yours because it scored 0.02 higher on one split. What do you say?\n*How to get it:* read the last line of `ex49.py`.\n\n**2.** In Drill 2 of Ex 49, how far apart were the memorizer's train and test scores? How far apart were they for the line in Drill 3? What does a big gap tell you?\n*How to get it:* read the `train` and `test` lines you pasted.\n\n**3.** Which feature has the biggest raw coefficient in `ex50.py`, and which has the biggest scaled one? Which would you trust to say what matters most for fuel economy, and why?\n*How to get it:* read the two columns of the table. Ignore the minus signs.",
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A32.md`, in your repository.\n\n**If `evidence/A32.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A31 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a32\n```\n\n*You should see* `Switched to a new branch 'a32'`.\n\n## Ex 49 · Train and Test\n\nIn Ex 48 the line was scored on the same penguins it was fit to. That is a test with the answers handed out first. Here a quarter of the penguins are put away before the model sees them.\n\n## Type this\n\nMake `ex49.py`.\n\n```\n# ex49.py\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nFEATURES = [\"flipper_length_mm\"]\nTARGET = \"body_mass_g\"\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=FEATURES + [TARGET])\nX = df[FEATURES]\ny = df[TARGET]\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\nprint(len(X), len(X_train), len(X_test))\nprint(\"test rows\", X_test.index[:5].tolist())\n\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\nprint(f\"train {model.score(X_train, y_train):.3f}\")\nprint(f\"test  {model.score(X_test, y_test):.3f}\")\n\n# The same model on ten different splits.\nscores = []\nfor seed in range(10):\n    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=seed)\n    model.fit(X_train, y_train)\n    scores.append(model.score(X_test, y_test))\nprint([round(s, 3) for s in scores])\nprint(f\"lowest {min(scores):.3f} highest {max(scores):.3f} average {sum(scores) / len(scores):.3f}\")\n```\n\n```\nuv run ex49.py\n```\n\n## You should see\n\n```\n342 256 86\ntest rows [93, 282, 133, 281, 7]\ntrain 0.766\ntest  0.736\n[0.736, 0.681, 0.813, 0.715, 0.738, 0.795, 0.731, 0.737, 0.702, 0.69]\nlowest 0.681 highest 0.813 average 0.734\n```\n\nPaste your output under `## Ex 49 output`.\n\n**Only the test score says how the model does on something new.** `random_state` is the seed from Ex 32. The same seed puts the same penguins in the test set every time.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change both `test_size=0.25` to `test_size=0.05`. Predict whether the lowest and highest scores get closer together or farther apart.\n2. Meet a model that memorizes. Add `from sklearn.neighbors import KNeighborsRegressor` at the top, change `LinearRegression()` to `KNeighborsRegressor(n_neighbors=1)`, and change `FEATURES` to `[\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\"]`. Predict its train score and its test score.\n3. Keep the three features from Drill 2 and go back to `LinearRegression()`. Predict which model has the better test score.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `X_train, X_test, y_train, y_test` on the first split to `X_train, y_train, X_test, y_test`. The order is wrong.\n2. Take `random_state=0` out of the first split. This one is not an error. Run it three times and write the three test scores.\n\n## Common Student Questions\n\n**Can the test score be higher than the train score?** Yes. A small test set can happen to hold easy penguins. Look at the ten scores.\n\n**Which seed is right?** None of them. Pick one before you look at the score, and keep it. Picking the seed with the best score is cheating, even by accident.\n\n**Why is a memorizer bad if its train score is 1?** It has the answer to every penguin it saw and only a guess for the rest. The new ones are the ones you need it for.\n\n## Ex 50 · More Features and Scaling\n\nA model can use more than one column. This one guesses a car's fuel economy from four.\n\n## Type this\n\nMake `ex50.py`.\n\n```\n# ex50.py\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nFILE = \"data/mpg.csv\"\nFEATURES = [\"horsepower\", \"weight\", \"acceleration\", \"model_year\"]\nTARGET = \"mpg\"\n\ndf = pd.read_csv(FILE).dropna(subset=FEATURES + [TARGET])\nX = df[FEATURES]\ny = df[TARGET]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\nprint(X_train.describe().loc[[\"mean\", \"std\"]].round(1))\n\nraw = LinearRegression()\nraw.fit(X_train, y_train)\n\n# Every column on the same scale: 0 is average, 1 is one standard deviation.\nscaler = StandardScaler()\nscaler.fit(X_train)\nscaled = LinearRegression()\nscaled.fit(scaler.transform(X_train), y_train)\n\ntable = pd.DataFrame({\"raw\": raw.coef_, \"scaled\": scaled.coef_}, index=FEATURES)\nprint(table.round(3))\nprint(f\"raw    train {raw.score(X_train, y_train):.3f} test {raw.score(X_test, y_test):.3f}\")\nprint(f\"scaled train {scaled.score(scaler.transform(X_train), y_train):.3f} test {scaled.score(scaler.transform(X_test), y_test):.3f}\")\n```\n\n```\nuv run ex50.py\n```\n\n## You should see\n\n```\n      horsepower  weight  acceleration  model_year\nmean       104.3  2982.0          15.5        76.0\nstd         38.0   849.5           2.8         3.7\n                raw  scaled\nhorsepower    0.007   0.251\nweight       -0.007  -5.810\nacceleration  0.142   0.395\nmodel_year    0.719   2.643\nraw    train 0.811 test 0.799\nscaled train 0.811 test 0.799\n```\n\nPaste your output under `## Ex 50 output`.\n\n**A raw coefficient depends on its units. A scaled one can be compared with the others.** Raw, weight looks like almost nothing, because it is the change for one pound. Scaled, it is the biggest of the four. The scores do not change, because it is the same model written in different units.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `FEATURES` to `[\"weight\"]`. Predict the test score.\n2. Before the line that makes `X`, add `df[\"weight\"] = df[\"weight\"] / 2000`, which turns pounds into tons. Predict which of the two weight coefficients changes.\n3. Add `\"displacement\"` to `FEATURES`. It is the size of the engine. Predict whether the test score goes up by more than 0.01.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `scaler.fit(X_train)` to `scaler.fit(y_train)`.\n2. Add `\"origin\"` to `FEATURES`.\n\n## On your dataset\n\n```\ncp ex50.py ex50_mine.py\n```\n\nChange `FILE`, `FEATURES`, and `TARGET` in `ex50_mine.py` to your file, two or more of its number columns, and a number to predict. If your target is a category, use the number you predicted in A31.\n\n```\nuv run ex50_mine.py\n```\n\nPaste the output under `## My model`. Then finish this sentence: the feature that matters most is (feature), because its scaled coefficient is (number).\n\n## Common Student Questions\n\n**Why is the scaler fit on the train rows only?** The test rows are supposed to be new. If the scaler sees them, a little of the test leaks into the training.\n\n**Does a minus sign mean the feature does not matter?** No. It means the guess goes down as the feature goes up. Size is the distance from 0, in either direction.\n\n**If the score is the same, why scale?** To compare coefficients here. For nearest neighbors and for gradient descent, scaling changes the result too.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex49.py ex50.py ex50_mine.py evidence/A32.md\n```\n\n```\ngit commit -m \"A32: ex49, ex50, and more features on my data\"\n```\n\n```\ngit push -u origin a32\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A32.md`.\n\n**1.** The model was the same on all ten splits. How far apart are the lowest and highest test scores? A friend says their model beats yours because it scored 0.02 higher on one split. What do you say?\n*How to get it:* read the last line of `ex49.py`.\n\n**2.** In Drill 2 of Ex 49, how far apart were the memorizer's train and test scores? How far apart were they for the line in Drill 3? What does a big gap tell you?\n*How to get it:* read the `train` and `test` lines you pasted.\n\n**3.** Which feature has the biggest raw coefficient in `ex50.py`, and which has the biggest scaled one? Which would you trust to say what matters most for fuel economy, and why?\n*How to get it:* read the two columns of the table. Ignore the minus signs.",
   "titles": [
    [
     49,
@@ -4746,13 +4642,43 @@ export const lessons = [
   "data": []
  },
  {
+  "n": 41,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A41.md`, in your repository.\n\n**If `evidence/A41.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A32 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a41\n```\n\n*You should see* `Switched to a new branch 'a41'`.\n\n## Ex 64 · Text as Numbers\n\nA message is not a number either. `CountVectorizer` makes one column for each word it has seen and counts how many times each message uses it. The first six messages here are spam. The last six are from friends.\n\n## Type this\n\nMake `ex64.py`.\n\n```\n# ex64.py\nimport pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer\n\npd.set_option(\"display.width\", 120)\npd.set_option(\"display.max_columns\", 20)\n\nmessages = [\n    \"win a free prize now\",\n    \"free entry win cash\",\n    \"claim your free prize\",\n    \"call now to win cash\",\n    \"urgent claim your prize now\",\n    \"free free free call now\",\n    \"are you free tonight\",\n    \"call me after class\",\n    \"see you at practice\",\n    \"did you win the game\",\n    \"meet me after practice\",\n    \"your class is at ten\",\n]\n\nvectorizer = CountVectorizer()\ntable = vectorizer.fit_transform(messages)\nwords = vectorizer.get_feature_names_out()\ncounts = pd.DataFrame(table.toarray(), columns=words)\n\nprint(counts.shape)\nprint(words.tolist())\nprint(counts[[\"call\", \"free\", \"now\", \"win\", \"you\"]])\nprint(f\"share of zeros {(counts == 0).mean().mean():.2f}\")\n\ntotals = pd.DataFrame({\"spam\": counts[:6].sum(), \"friends\": counts[6:].sum()})\ntotals[\"difference\"] = totals[\"spam\"] - totals[\"friends\"]\nprint(totals.nlargest(4, \"difference\"))\nprint(totals.nsmallest(4, \"difference\"))\n\n# A new message gets the same columns.\nrow = vectorizer.transform([\"free pizza after class\"]).toarray()[0]\nprint(row.shape, row.sum())\nprint(words[row > 0].tolist())\n```\n\n```\nuv run ex64.py\n```\n\n## You should see\n\n```\n(12, 26)\n['after', 'are', 'at', 'call', 'cash', 'claim', 'class', 'did', 'entry', 'free', 'game', 'is', 'me', 'meet', 'now', 'practice', 'prize', 'see', 'ten', 'the', 'to', 'tonight', 'urgent', 'win', 'you', 'your']\n    call  free  now  win  you\n0      0     1    1    1    0\n1      0     1    0    1    0\n2      0     1    0    0    0\n3      1     0    1    1    0\n4      0     0    1    0    0\n5      1     3    1    0    0\n6      0     1    0    0    1\n7      1     0    0    0    0\n8      0     0    0    0    1\n9      0     0    0    1    1\n10     0     0    0    0    0\n11     0     0    0    0    0\nshare of zeros 0.84\n       spam  friends  difference\nfree      6        1           5\nnow       4        0           4\nprize     3        0           3\ncash      2        0           2\n       spam  friends  difference\nyou       0        3          -3\nafter     0        2          -2\nat        0        2          -2\nclass     0        2          -2\n(26,) 3\n['after', 'class', 'free']\n```\n\nPaste your output under `## Ex 64 output`.\n\n**Each message is now a row of 26 numbers, and a model can use it.** The table keeps which words were used and how often. It does not keep their order.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Add `print((vectorizer.transform([\"did you win the game\"]).toarray() == vectorizer.transform([\"the game did win you\"]).toarray()).all())` at the bottom. It prints `True` when the two rows are the same. Predict which it prints.\n2. Add `print(vectorizer.transform([\"FREE!!! Free, free.\"]).sum())`. Predict the number.\n3. `stop_words=\"english\"` leaves out common words such as \"the\" and \"is\". Add `print(CountVectorizer(stop_words=\"english\").fit_transform(messages).shape)`. Predict how many of the 26 columns are left.\n4. `ngram_range=(1, 2)` counts pairs of words too. Add `print(CountVectorizer(ngram_range=(1, 2)).fit_transform(messages).shape)`. Predict the number of columns, within 10.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `vectorizer.transform([\"free pizza after class\"])` to `vectorizer.transform(\"free pizza after class\")`, with no square brackets.\n2. Add `print(counts[\"pizza\"])` at the bottom.\n\n## Common Student Questions\n\n**Where did the word `a` go?** `CountVectorizer` skips words of one letter.\n\n**What happened to `pizza`?** It has no column. The vectorizer learned its words from the twelve messages, and `transform` ignores any word it has not seen.\n\n**What is `toarray()` for?** Most of the table is zeros, so scikit-learn stores only the numbers that are not. `toarray()` turns that into an ordinary table.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex64.py evidence/A41.md\n```\n\n```\ngit commit -m \"A41: ex64\"\n```\n\n```\ngit push -u origin a41\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A41.md`.\n\n**1.** Write out row 5 of the five-column table. Which message is it, and which number shows something that a list of its words would not?\n*How to get it:* count from 0 in `messages`, and compare the message with its row.\n\n**2.** Use the `difference` column as a score. Add up the differences for the words the table knows in `free pizza after class`. Does the score lean toward spam or toward friends, and do you agree?\n*How to get it:* add `print(totals.loc[words[row > 0]])` at the bottom.\n\n**3.** Write two short messages that get exactly the same row and mean different things. What did the table lose?\n*How to get it:* use Drill 1 as a model.",
+  "titles": [
+   [
+    64,
+    "Text as Numbers"
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output is pasted",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It lines pasted",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
   "n": 34,
   "unit": 4,
   "where": "vscode",
-  "day": "W13 Fri",
-  "minutes": 80,
   "points": 10,
-  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A34.md`, in your repository.\n\n**If `evidence/A34.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A32 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a34\n```\n\n*You should see* `Switched to a new branch 'a34'`.\n\n## Ex 52 · Classification\n\nUntil now the target was a number. Here it is a word: which of two species is this penguin? The model gives a probability for each one and picks the bigger.\n\n## Type this\n\nMake `ex52.py`.\n\n```\n# ex52.py\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nFEATURES = [\"bill_length_mm\"]\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=FEATURES)\ndf = df[df[\"species\"].isin([\"Adelie\", \"Chinstrap\"])]\nX = df[FEATURES]\ny = df[\"species\"]\nprint(y.value_counts())\nprint(X.groupby(y).mean().round(1))\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nmodel = LogisticRegression()\nmodel.fit(X_train, y_train)\nprint(model.classes_)\nprint(f\"train {model.score(X_train, y_train):.3f} test {model.score(X_test, y_test):.3f}\")\n\nnew = pd.DataFrame({\"bill_length_mm\": [38, 42, 43, 44, 48]})\nchances = model.predict_proba(new)\nnew[\"Adelie\"] = chances[:, 0].round(2)\nnew[\"Chinstrap\"] = chances[:, 1].round(2)\nnew[\"guess\"] = model.predict(new[FEATURES])\nprint(new)\n\n# The penguins it got wrong.\nguesses = model.predict(X_test)\nwrong = X_test[guesses != y_test].copy()\nwrong[\"real\"] = y_test\nprint(wrong)\n```\n\n```\nuv run ex52.py\n```\n\n## You should see\n\n```\nspecies\nAdelie       151\nChinstrap     68\nName: count, dtype: int64\n           bill_length_mm\nspecies                  \nAdelie               38.8\nChinstrap            48.8\n['Adelie' 'Chinstrap']\ntrain 0.967 test 0.939\n   bill_length_mm  Adelie  Chinstrap      guess\n0              38    1.00       0.00     Adelie\n1              42    0.91       0.09     Adelie\n2              43    0.78       0.22     Adelie\n3              44    0.58       0.42     Adelie\n4              48    0.03       0.97  Chinstrap\n     bill_length_mm       real\n19             46.0     Adelie\n298            43.2  Chinstrap\n308            42.5  Chinstrap\n340            43.5  Chinstrap\n```\n\nPaste your output under `## Ex 52 output`.\n\n**`predict` gives the answer and `predict_proba` says how sure the model is.** For a classifier, `score` is accuracy: the share of guesses that are right. In spite of its name, logistic regression is for categories.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. In `new`, change 38 to 20. No penguin has a bill that short. Predict how sure the model is.\n2. Change `FEATURES` to `[\"bill_length_mm\", \"bill_depth_mm\"]` and take out everything from `new = ` to `print(new)`. Predict whether the test score goes up.\n3. Go back to the first program. Change `\"Adelie\", \"Chinstrap\"` in the `isin` line to `\"Adelie\", \"Chinstrap\", \"Gentoo\"`. Predict how many numbers are in each row of `chances`. Add `print(chances.round(2))` at the bottom to see.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `isin([\"Adelie\", \"Chinstrap\"])` to `isin([\"Adelie\"])`.\n2. Change `LogisticRegression` to `LinearRegression` in both places.\n\n## Common Student Questions\n\n**What does `chances[:, 0]` mean?** Every row, first column. The columns are in the order of `model.classes_`.\n\n**Where does it switch from Adelie to Chinstrap?** Where both chances are 0.5. For this model that is a bill of about 44 mm.\n\n**What is `.copy()` for?** It makes a new table, so that adding a column does not touch `X_test`.\n\n## Ex 53 · Is It Any Good?\n\nTwo models can have the same accuracy when one of them is useless. This program counts the four things that can happen, by hand, and then asks scikit-learn.\n\n## Type this\n\nMake `ex53.py`.\n\n```\n# ex53.py\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix, precision_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nFILE = \"data/penguins.csv\"\nFEATURES = [\"flipper_length_mm\"]\nTARGET = \"species\"\nFIND = \"Chinstrap\"  # the one we are looking for\n\ndf = pd.read_csv(FILE).dropna(subset=FEATURES + [TARGET])\ndf = df[df[\"species\"] != \"Gentoo\"]\nX = df[FEATURES]\ny = df[TARGET] == FIND\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nmodel = LogisticRegression(max_iter=1000)\nmodel.fit(X_train, y_train)\n\nchance = model.predict_proba(X_test)[:, 1]\nguess = chance >= 0.5\n\nfound = (guess & y_test).sum()          # said yes, and it was\nfalse_alarm = (guess & ~y_test).sum()   # said yes, and it was not\nmissed = (~guess & y_test).sum()        # said no, and it was\npassed = (~guess & ~y_test).sum()       # said no, and it was not\nprint(\"found\", found, \"false alarms\", false_alarm, \"missed\", missed, \"passed\", passed)\n\nprint(f\"accuracy  {(found + passed) / len(y_test):.3f}\")\nprint(f\"always no {(~y_test).mean():.3f}\")\nprint(f\"precision {found / max(found + false_alarm, 1):.3f}\")\nprint(f\"recall    {found / (found + missed):.3f}\")\n\nprint(confusion_matrix(y_test, guess))\nprint(f\"{precision_score(y_test, guess, zero_division=0):.3f} {recall_score(y_test, guess):.3f}\")\n```\n\n```\nuv run ex53.py\n```\n\n## You should see\n\n```\nfound 5 false alarms 5 missed 18 passed 38\naccuracy  0.652\nalways no 0.652\nprecision 0.500\nrecall    0.217\n[[38  5]\n [18  5]]\n0.500 0.217\n```\n\nPaste your output under `## Ex 53 output`.\n\n**Precision: of the ones it said yes to, how many were right? Recall: of the real ones, how many did it find?** This model is right about two times in three. So is a model that says no to every penguin.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `FEATURES` to `[\"body_mass_g\"]`. Predict the accuracy and the number found.\n2. Change `FEATURES` to `[\"bill_length_mm\"]`, the column from Ex 52. Predict the recall.\n3. Go back to flippers and change `0.5` to `0.3`, so that the model says yes more easily. Predict what happens to precision and to recall.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `FIND` to `\"Emperor\"`.\n2. Change `FIND` to `\"Adelie\"`. This one is not an error. Write the new recall, and say why it is so high.\n\n## On your dataset\n\n```\ncp ex53.py ex53_mine.py\n```\n\nChange `FILE`, `FEATURES`, `TARGET`, and `FIND` in `ex53_mine.py`, and delete the line with `\"Gentoo\"`. If your target is a number, make a category first. Leave `FIND` alone, and change the line that makes `y` to this one, which finds the top half:\n\n```\ny = df[TARGET] > df[TARGET].median()\n```\n\n```\nuv run ex53_mine.py\n```\n\nPaste the output under `## My classifier`. Then finish this sentence: the model beats always saying no by (number), and it finds (recall) of the real ones.\n\n## Common Student Questions\n\n**What do `&` and `~` do?** `&` is and, and `~` is not, for a whole column at a time. You used both kinds of mask in Ex 30.\n\n**How do I read `confusion_matrix`?** The rows are what was real and the columns are what the model said, with no before yes. So the top row is passed and false alarms, and the bottom row is missed and found.\n\n**Why `max(found + false_alarm, 1)`?** A model that never says yes would divide by 0. This way its precision is 0.\n\n**Is precision or recall more important?** It depends on which mistake costs more. A spam filter that hides a real message has a false alarm. A smoke detector that stays quiet in a fire has a miss.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex52.py ex53.py ex53_mine.py evidence/A34.md\n```\n\n```\ngit commit -m \"A34: ex52, ex53, and a classifier on my data\"\n```\n\n```\ngit push -u origin a34\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A34.md`.\n\n**1.** For which bill length in `new` is the model least sure, and what does it say? Look at the penguins it got wrong. Were their bills near that length or far from it?\n*How to get it:* read the two chance columns, then the last table of `ex52.py`.\n\n**2.** In Drill 1 of Ex 53 the accuracy was the same as with flippers. How many Chinstraps did that model find? Which line of the output warns you that its accuracy means nothing?\n*How to get it:* compare the `accuracy` line with the line under it.\n\n**3.** Name something a model could look for where a miss is much worse than a false alarm. Would you move the 0.5 up or down for it?\n*How to get it:* use Drill 3. Look at which way precision and recall moved.",
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A34.md`, in your repository.\n\n**If `evidence/A34.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A41 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a34\n```\n\n*You should see* `Switched to a new branch 'a34'`.\n\n## Ex 52 · Classification\n\nUntil now the target was a number. Here it is a word: which of two species is this penguin? The model gives a probability for each one and picks the bigger.\n\n## Type this\n\nMake `ex52.py`.\n\n```\n# ex52.py\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nFEATURES = [\"bill_length_mm\"]\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=FEATURES)\ndf = df[df[\"species\"].isin([\"Adelie\", \"Chinstrap\"])]\nX = df[FEATURES]\ny = df[\"species\"]\nprint(y.value_counts())\nprint(X.groupby(y).mean().round(1))\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nmodel = LogisticRegression()\nmodel.fit(X_train, y_train)\nprint(model.classes_)\nprint(f\"train {model.score(X_train, y_train):.3f} test {model.score(X_test, y_test):.3f}\")\n\nnew = pd.DataFrame({\"bill_length_mm\": [38, 42, 43, 44, 48]})\nchances = model.predict_proba(new)\nnew[\"Adelie\"] = chances[:, 0].round(2)\nnew[\"Chinstrap\"] = chances[:, 1].round(2)\nnew[\"guess\"] = model.predict(new[FEATURES])\nprint(new)\n\n# The penguins it got wrong.\nguesses = model.predict(X_test)\nwrong = X_test[guesses != y_test].copy()\nwrong[\"real\"] = y_test\nprint(wrong)\n```\n\n```\nuv run ex52.py\n```\n\n## You should see\n\n```\nspecies\nAdelie       151\nChinstrap     68\nName: count, dtype: int64\n           bill_length_mm\nspecies                  \nAdelie               38.8\nChinstrap            48.8\n['Adelie' 'Chinstrap']\ntrain 0.967 test 0.939\n   bill_length_mm  Adelie  Chinstrap      guess\n0              38    1.00       0.00     Adelie\n1              42    0.91       0.09     Adelie\n2              43    0.78       0.22     Adelie\n3              44    0.58       0.42     Adelie\n4              48    0.03       0.97  Chinstrap\n     bill_length_mm       real\n19             46.0     Adelie\n298            43.2  Chinstrap\n308            42.5  Chinstrap\n340            43.5  Chinstrap\n```\n\nPaste your output under `## Ex 52 output`.\n\n**`predict` gives the answer and `predict_proba` says how sure the model is.** For a classifier, `score` is accuracy: the share of guesses that are right. In spite of its name, logistic regression is for categories.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. In `new`, change 38 to 20. No penguin has a bill that short. Predict how sure the model is.\n2. Change `FEATURES` to `[\"bill_length_mm\", \"bill_depth_mm\"]` and take out everything from `new = ` to `print(new)`. Predict whether the test score goes up.\n3. Go back to the first program. Change `\"Adelie\", \"Chinstrap\"` in the `isin` line to `\"Adelie\", \"Chinstrap\", \"Gentoo\"`. Predict how many numbers are in each row of `chances`. Add `print(chances.round(2))` at the bottom to see.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `isin([\"Adelie\", \"Chinstrap\"])` to `isin([\"Adelie\"])`.\n2. Change `LogisticRegression` to `LinearRegression` in both places.\n\n## Common Student Questions\n\n**What does `chances[:, 0]` mean?** Every row, first column. The columns are in the order of `model.classes_`.\n\n**Where does it switch from Adelie to Chinstrap?** Where both chances are 0.5. For this model that is a bill of about 44 mm.\n\n**What is `.copy()` for?** It makes a new table, so that adding a column does not touch `X_test`.\n\n## Ex 53 · Is It Any Good?\n\nTwo models can have the same accuracy when one of them is useless. This program counts the four things that can happen, by hand, and then asks scikit-learn.\n\n## Type this\n\nMake `ex53.py`.\n\n```\n# ex53.py\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix, precision_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nFILE = \"data/penguins.csv\"\nFEATURES = [\"flipper_length_mm\"]\nTARGET = \"species\"\nFIND = \"Chinstrap\"  # the one we are looking for\n\ndf = pd.read_csv(FILE).dropna(subset=FEATURES + [TARGET])\ndf = df[df[\"species\"] != \"Gentoo\"]\nX = df[FEATURES]\ny = df[TARGET] == FIND\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nmodel = LogisticRegression(max_iter=1000)\nmodel.fit(X_train, y_train)\n\nchance = model.predict_proba(X_test)[:, 1]\nguess = chance >= 0.5\n\nfound = (guess & y_test).sum()          # said yes, and it was\nfalse_alarm = (guess & ~y_test).sum()   # said yes, and it was not\nmissed = (~guess & y_test).sum()        # said no, and it was\npassed = (~guess & ~y_test).sum()       # said no, and it was not\nprint(\"found\", found, \"false alarms\", false_alarm, \"missed\", missed, \"passed\", passed)\n\nprint(f\"accuracy  {(found + passed) / len(y_test):.3f}\")\nprint(f\"always no {(~y_test).mean():.3f}\")\nprint(f\"precision {found / max(found + false_alarm, 1):.3f}\")\nprint(f\"recall    {found / (found + missed):.3f}\")\n\nprint(confusion_matrix(y_test, guess))\nprint(f\"{precision_score(y_test, guess, zero_division=0):.3f} {recall_score(y_test, guess):.3f}\")\n```\n\n```\nuv run ex53.py\n```\n\n## You should see\n\n```\nfound 5 false alarms 5 missed 18 passed 38\naccuracy  0.652\nalways no 0.652\nprecision 0.500\nrecall    0.217\n[[38  5]\n [18  5]]\n0.500 0.217\n```\n\nPaste your output under `## Ex 53 output`.\n\n**Precision: of the ones it said yes to, how many were right? Recall: of the real ones, how many did it find?** This model is right about two times in three. So is a model that says no to every penguin.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `FEATURES` to `[\"body_mass_g\"]`. Predict the accuracy and the number found.\n2. Change `FEATURES` to `[\"bill_length_mm\"]`, the column from Ex 52. Predict the recall.\n3. Go back to flippers and change `0.5` to `0.3`, so that the model says yes more easily. Predict what happens to precision and to recall.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `FIND` to `\"Emperor\"`.\n2. Change `FIND` to `\"Adelie\"`. This one is not an error. Write the new recall, and say why it is so high.\n\n## On your dataset\n\n```\ncp ex53.py ex53_mine.py\n```\n\nChange `FILE`, `FEATURES`, `TARGET`, and `FIND` in `ex53_mine.py`, and delete the line with `\"Gentoo\"`. If your target is a number, make a category first. Leave `FIND` alone, and change the line that makes `y` to this one, which finds the top half:\n\n```\ny = df[TARGET] > df[TARGET].median()\n```\n\n```\nuv run ex53_mine.py\n```\n\nPaste the output under `## My classifier`. Then finish this sentence: the model beats always saying no by (number), and it finds (recall) of the real ones.\n\n## Common Student Questions\n\n**What do `&` and `~` do?** `&` is and, and `~` is not, for a whole column at a time. You used both kinds of mask in Ex 30.\n\n**How do I read `confusion_matrix`?** The rows are what was real and the columns are what the model said, with no before yes. So the top row is passed and false alarms, and the bottom row is missed and found.\n\n**Why `max(found + false_alarm, 1)`?** A model that never says yes would divide by 0. This way its precision is 0.\n\n**Is precision or recall more important?** It depends on which mistake costs more. A spam filter that hides a real message has a false alarm. A smoke detector that stays quiet in a fire has a miss.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex52.py ex53.py ex53_mine.py evidence/A34.md\n```\n\n```\ngit commit -m \"A34: ex52, ex53, and a classifier on my data\"\n```\n\n```\ngit push -u origin a34\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A34.md`.\n\n**1.** For which bill length in `new` is the model least sure, and what does it say? Look at the penguins it got wrong. Were their bills near that length or far from it?\n*How to get it:* read the two chance columns, then the last table of `ex52.py`.\n\n**2.** In Drill 1 of Ex 53 the accuracy was the same as with flippers. How many Chinstraps did that model find? Which line of the output warns you that its accuracy means nothing?\n*How to get it:* compare the `accuracy` line with the line under it.\n\n**3.** Name something a model could look for where a miss is much worse than a false alarm. Would you move the 0.5 up or down for it?\n*How to get it:* use Drill 3. Look at which way precision and recall moved.",
   "titles": [
    [
     52,
@@ -4770,6 +4696,110 @@ export const lessons = [
    ],
    [
     "The classifier on your dataset, with the sentence finished",
+    2
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 33,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A33.md`, in your repository.\n\n**If `evidence/A33.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A34 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a33\n```\n\n*You should see* `Switched to a new branch 'a33'`.\n\n## Ex 51 · Overfitting\n\nA straight line bends nowhere. A polynomial can bend: degree 3 has room for two bends, and degree 15 for fourteen. This program fits all three to the same thirty cars.\n\n## Type this\n\nMake `ex51.py`.\n\n```\n# ex51.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import MinMaxScaler, PolynomialFeatures\n\nROWS = 30\nDEGREES = [1, 3, 15]\n\ndf = pd.read_csv(\"data/mpg.csv\").dropna()\ntrain = df.sample(ROWS, random_state=1)\ntest = df.drop(train.index)\nlow, high = train[\"horsepower\"].min(), train[\"horsepower\"].max()\ntest = test[test[\"horsepower\"].between(low, high)]\nprint(len(train), len(test), low, high)\n\ndef typical_miss(model, rows):\n    errors = rows[\"mpg\"] - model.predict(rows[[\"horsepower\"]])\n    return (errors ** 2).mean() ** 0.5\n\nplt.scatter(train[\"horsepower\"], train[\"mpg\"], color=\"black\")\nline = pd.DataFrame({\"horsepower\": range(int(low), int(high) + 1)})\nprint(\"degree  train   test\")\nfor degree in DEGREES:\n    model = make_pipeline(MinMaxScaler((-1, 1)), PolynomialFeatures(degree), LinearRegression())\n    model.fit(train[[\"horsepower\"]], train[\"mpg\"])\n    print(f\"{degree:6} {typical_miss(model, train):6.2f} {typical_miss(model, test):6.2f}\")\n    plt.plot(line[\"horsepower\"], model.predict(line), label=f\"degree {degree}\")\n\nplt.ylim(0, 50)\nplt.xlabel(\"horsepower\")\nplt.ylabel(\"mpg\")\nplt.legend()\nplt.savefig(\"plots/ex51_curves.png\")\n```\n\n```\nuv run ex51.py\n```\n\n## You should see\n\n```\n30 356 48.0 220.0\ndegree  train   test\n     1   4.89   5.25\n     3   3.61   4.82\n    15   2.84  40.78\n```\n\nOpen `plots/ex51_curves.png`. The black dots are the thirty cars the curves were fit to.\n\nPaste your output under `## Ex 51 output`.\n\n**Overfitting is learning the train rows instead of the pattern.** The train miss falls every time the curve gets more bends. The test miss falls, and then it climbs. The best model is the one with the lowest test miss, not the lowest train miss.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `DEGREES` to `[1, 2, 3, 4, 5, 6]`. Predict which degree has the lowest test miss.\n2. Change `ROWS` to `200`. Predict what happens to the test miss of degree 15.\n3. Change `random_state=1` to `random_state=2`, which picks thirty other cars. Predict which of the three test misses changes the most.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `train[[\"horsepower\"]]` in the `fit` line to `train[[\"weight\"]]`. Paste the line that starts with `ValueError`.\n2. Take out `plt.ylim(0, 50)`. This one is not an error. Look at the picture and write how high the axis goes now.\n\n## Common Student Questions\n\n**What does `make_pipeline` do?** It runs several steps as one model: scale, add the powers, fit a line. Ex 60 is about it.\n\n**How can a line fit bends?** `PolynomialFeatures` adds columns: the horsepower squared, cubed, and so on. The model gives each one a number, as in Ex 50, and the sum is a curve.\n\n**What do I do about overfitting?** Use a simpler model, or get more rows. Drill 2 shows what more rows do.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex51.py plots/ evidence/A33.md\n```\n\n```\ngit commit -m \"A33: ex51\"\n```\n\n```\ngit push -u origin a33\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A33.md`.\n\n**1.** Read the table from the top down. What happens to the train miss, and what happens to the test miss? If you could see only the train column, which degree would you pick?\n*How to get it:* read the three rows of your output.\n\n**2.** Find a place in the picture where the degree 15 curve is far from every car near it. About what horsepower is it, and what mileage does the curve guess there?\n*How to get it:* use the picture from Break It 2, and look between the dots, where there are few of them.\n\n**3.** Which model in A32 also had a much better score on the train rows than on the test rows? What do it and the degree 15 curve have in common?\n*How to get it:* look at Drill 2 of Ex 49 in `evidence/A32.md`.",
+  "titles": [
+   [
+    51,
+    "Overfitting"
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output is pasted",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It lines pasted",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 36,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A36.md`, in your repository.\n\n**If `evidence/A36.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A33 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a36\n```\n\n*You should see* `Switched to a new branch 'a36'`.\n\n## Ex 55 · Decision Trees\n\nA decision tree asks yes or no questions, one after another, until it has an answer. You can read every step.\n\n## Type this\n\nMake `ex55.py`.\n\n```\n# ex55.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier, export_text, plot_tree\n\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nDEPTH = 2\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna()\nX = df[FEATURES]\ny = df[\"species\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n\ntree = DecisionTreeClassifier(max_depth=DEPTH, random_state=0)\ntree.fit(X_train, y_train)\nprint(f\"train {tree.score(X_train, y_train):.3f} test {tree.score(X_test, y_test):.3f} leaves {tree.get_n_leaves()}\")\nprint(export_text(tree, feature_names=FEATURES))\n\none = X_test.iloc[[2]]\nprint(one.T)\nprint(\"the tree says\", tree.predict(one)[0])\nprint(\"it really is \", y_test.iloc[2])\n\nplt.figure(figsize=(12, 7))\nplot_tree(tree, feature_names=FEATURES, class_names=tree.classes_, filled=True)\nplt.savefig(\"plots/ex55_tree.png\")\n```\n\n```\nuv run ex55.py\n```\n\n## You should see\n\n```\ntrain 0.953 test 0.980 leaves 4\n|--- flipper_length_mm <= 206.50\n|   |--- bill_length_mm <= 43.15\n|   |   |--- class: Adelie\n|   |--- bill_length_mm >  43.15\n|   |   |--- class: Chinstrap\n|--- flipper_length_mm >  206.50\n|   |--- bill_depth_mm <= 17.65\n|   |   |--- class: Gentoo\n|   |--- bill_depth_mm >  17.65\n|   |   |--- class: Chinstrap\n\n                      287\nbill_length_mm       51.7\nbill_depth_mm        20.3\nflipper_length_mm   194.0\nbody_mass_g        3775.0\nthe tree says Chinstrap\nit really is  Chinstrap\n```\n\nOpen `plots/ex55_tree.png`. It is the same tree. `value` counts the train penguins of each species that reached that box.\n\nPaste your output under `## Ex 55 output`.\n\n**`fit` chose the questions.** At each step it tried every column and every place to cut it, and kept the cut that separated the species best. A box with no more questions is called a leaf.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `DEPTH` to `1`. Predict how many species the tree can still name.\n2. Change `DEPTH` to `None`, which means no limit. Predict the train score and the number of leaves.\n3. Take `\"flipper_length_mm\"` out of `FEATURES`. The first question used it. Predict whether the test score falls by more than 0.05.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `DEPTH` to `0`.\n2. Change `X_test.iloc[[2]]` to `X_test.iloc[2]`, with one pair of square brackets.\n\n## Common Student Questions\n\n**Does a tree need scaled columns?** No. It only asks whether a number is above or below a cut, so the units do not matter.\n\n**Why is there a `random_state` in a tree?** Two cuts can be equally good. The seed breaks the tie the same way every time.\n\n**How do I pick the depth?** By a score on rows the tree has not seen. Ex 58 does it properly.\n\n## Ex 56 · Random Forests\n\nOne tree depends a lot on the rows it happened to get. A random forest grows a hundred trees, each on its own random draw of the rows, and lets them vote. The question here is harder: is a penguin female or male?\n\n## Type this\n\nMake `ex56.py`.\n\n```\n# ex56.py\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nFILE = \"data/penguins.csv\"\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nTARGET = \"sex\"\nTREES = 100\n\ndf = pd.read_csv(FILE).dropna(subset=FEATURES + [TARGET])\nX = df[FEATURES]\ny = df[TARGET]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n\ntree = DecisionTreeClassifier(random_state=0)\ntree.fit(X_train, y_train)\nforest = RandomForestClassifier(n_estimators=TREES, random_state=0)\nforest.fit(X_train, y_train)\nprint(f\"tree   train {tree.score(X_train, y_train):.3f} test {tree.score(X_test, y_test):.3f}\")\nprint(f\"forest train {forest.score(X_train, y_train):.3f} test {forest.score(X_test, y_test):.3f}\")\n\n# The same contest on ten splits.\nwins = []\nfor seed in range(10):\n    a, b, c, d = train_test_split(X, y, test_size=0.3, random_state=seed)\n    one = DecisionTreeClassifier(random_state=0).fit(a, c).score(b, d)\n    many = RandomForestClassifier(n_estimators=TREES, random_state=0).fit(a, c).score(b, d)\n    wins.append(many > one)\nprint(\"the forest won\", sum(wins), \"of\", len(wins))\n\nimportance = pd.Series(forest.feature_importances_, index=X.columns)\nprint(importance.sort_values(ascending=False).round(3))\nprint(forest.classes_)\nprint(forest.predict_proba(X_test[:4]).round(2))\n```\n\n```\nuv run ex56.py\n```\n\n## You should see\n\n```\ntree   train 1.000 test 0.870\nforest train 1.000 test 0.920\nthe forest won 8 of 10\nbill_depth_mm        0.359\nbody_mass_g          0.329\nbill_length_mm       0.208\nflipper_length_mm    0.105\ndtype: float64\n['female' 'male']\n[[0.89 0.11]\n [1.   0.  ]\n [0.   1.  ]\n [0.02 0.98]]\n```\n\nPaste your output under `## Ex 56 output`.\n\n**Each tree overfits in its own way, so their mistakes do not agree. Their right answers do.** The vote keeps what they agree on. `predict_proba` is close to the share of trees that voted each way.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `TREES` to `1`. Predict how many of the ten splits the forest wins now.\n2. Add a column that means nothing. Under `X = df[FEATURES]`, add `X[\"noise\"] = X[\"body_mass_g\"].sample(frac=1, random_state=0).values`. It is the body masses, shuffled, so each penguin gets some other penguin's mass. Predict whether its importance is 0.\n3. Change `TARGET` to `\"species\"`. Predict whether the forest still beats the tree on most splits.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Add `\"island\"` to `FEATURES`.\n2. Move the `forest.fit` line below the two `print` lines that follow it.\n\n## On your dataset\n\n```\ncp ex56.py ex56_mine.py\n```\n\nChange `FILE`, `FEATURES`, and `TARGET` in `ex56_mine.py`. If your target is a number, change the line that makes `y` to `y = df[TARGET] > df[TARGET].median()`, as in A34.\n\n```\nuv run ex56_mine.py\n```\n\nPaste the output under `## My forest`. Then finish this sentence: the forest beat the tree on (number) of ten splits, and the feature it used most is (feature).\n\n## Common Student Questions\n\n**Does importance say whether a feature raises or lowers the answer?** No. It says how much the trees used it. For the direction, look at the averages with `groupby`.\n\n**Is a forest always better than a tree?** Usually, on new rows. But you can read a tree, and nobody reads a hundred.\n\n**What is random about it?** Two things. Each tree gets its own random draw of the rows, and at each question it may look at only some of the columns.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex55.py ex56.py ex56_mine.py plots/ evidence/A36.md\n```\n\n```\ngit commit -m \"A36: ex55, ex56, and a forest on my data\"\n```\n\n```\ngit push -u origin a36\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A36.md`.\n\n**1.** Follow the penguin in your `ex55.py` output down the tree. Write each question, its number, and which way it went. Do you end at the same species the tree said?\n*How to get it:* start at the first line of the printed tree and use the four numbers under it.\n\n**2.** In Drill 2 of Ex 55 the tree had no limit. What were its train score and its number of leaves? In `ex56.py` the tree has no limit either. How far apart are its train and test scores, and what is that called?\n*How to get it:* read your Drill 2 paste, then the `tree` line of `ex56.py`.\n\n**3.** In Drill 2 of Ex 56, what importance did `noise` get, and was it the lowest? What does that tell you about a feature with a small importance in your own dataset?\n*How to get it:* read the importance list you pasted.",
+  "titles": [
+   [
+    55,
+    "Decision Trees"
+   ],
+   [
+    56,
+    "Random Forests"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex55.py` and `ex56.py` run and both outputs are pasted",
+    3
+   ],
+   [
+    "The forest on your dataset, with the sentence finished",
+    2
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 37,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A37.md`, in your repository.\n\n**If `evidence/A37.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A36 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a37\n```\n\n*You should see* `Switched to a new branch 'a37'`.\n\n## Ex 57 · Cross-Validation\n\nIn Ex 49 the test score moved by 0.13 depending on the split. Cross-validation uses that. It cuts the rows into five parts, called folds, and tests on each part once while training on the other four.\n\n## Type this\n\nMake `ex57.py`.\n\n```\n# ex57.py\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import KFold, cross_val_score\nfrom sklearn.tree import DecisionTreeClassifier\n\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nTARGET = \"sex\"\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna()\nX = df[FEATURES]\ny = df[TARGET]\n\nfolds = KFold(n_splits=5, shuffle=True, random_state=0)\nfor train_rows, test_rows in folds.split(X):\n    print(len(train_rows), len(test_rows), test_rows[:6])\n\nmodels = {\n    \"tree\": DecisionTreeClassifier(random_state=0),\n    \"short tree\": DecisionTreeClassifier(max_depth=3, random_state=0),\n    \"forest\": RandomForestClassifier(random_state=0),\n}\nfor name, model in models.items():\n    scores = cross_val_score(model, X, y, cv=folds)\n    print(f\"{name:10} {scores.round(3)} average {scores.mean():.3f}\")\n```\n\n```\nuv run ex57.py\n```\n\n## You should see\n\n```\n266 67 [ 6  7 12 15 17 21]\n266 67 [ 1  5  8 20 27 29]\n266 67 [ 3  4 13 16 18 19]\n267 66 [ 0  2 10 11 14 23]\n267 66 [ 9 25 28 31 32 38]\ntree       [0.806 0.896 0.821 0.864 0.894] average 0.856\nshort tree [0.881 0.866 0.896 0.894 0.924] average 0.892\nforest     [0.925 0.91  0.836 0.939 0.939] average 0.910\n```\n\nPaste your output under `## Ex 57 output`.\n\n**Every row is in a test fold exactly once.** Five scores say more than one: the average is steadier, and the spread shows how much luck is in a single split. All three models get the same folds, so the comparison is fair.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `n_splits=5` to `n_splits=10`. Predict whether the lowest and highest scores of the forest get closer together or farther apart.\n2. The file is sorted by species. Change `TARGET` to `\"species\"` and `folds` to `KFold(n_splits=5)`, with no shuffle. Predict the last fold of the tree.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `n_splits=5` to `n_splits=1`.\n2. Change `n_splits=5` to `n_splits=500`.\n\n## Common Student Questions\n\n**Which of the five models do I keep?** None of them. Cross-validation measures the recipe. When you have picked one, fit it once more on all the train rows.\n\n**Five folds or ten?** Five is the usual choice. Ten takes twice as long and gives each fold fewer rows.\n\n## Ex 58 · Tuning\n\nA model's settings, such as `max_depth`, are not learned by `fit`. You choose them. `GridSearchCV` tries every pair you list and cross-validates each one.\n\n## Type this\n\nMake `ex58.py`.\n\n```\n# ex58.py\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import GridSearchCV, train_test_split\n\nFILE = \"data/penguins.csv\"\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nTARGET = \"sex\"\nGRID = {\"max_depth\": [2, 4, 8], \"n_estimators\": [10, 100, 300]}\n\ndf = pd.read_csv(FILE).dropna(subset=FEATURES + [TARGET])\nX = df[FEATURES]\ny = df[TARGET]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n\nsearch = GridSearchCV(RandomForestClassifier(random_state=0), GRID, cv=5)\nsearch.fit(X_train, y_train)\n\nresults = pd.DataFrame(search.cv_results_)\nprint(len(results), \"pairs,\", len(results) * 5, \"forests\")\nprint(results.pivot(index=\"param_max_depth\", columns=\"param_n_estimators\", values=\"mean_test_score\").round(3))\nprint(\"best pair\", search.best_params_)\nprint(f\"best cross-validated score {search.best_score_:.3f}\")\n\n# The test rows have not been used until this line.\nprint(f\"tuned forest on the test rows {search.score(X_test, y_test):.3f}\")\nplain = RandomForestClassifier(random_state=0)\nplain.fit(X_train, y_train)\nprint(f\"plain forest on the test rows {plain.score(X_test, y_test):.3f}\")\n```\n\nIt grows dozens of forests, so it takes several seconds, and longer on some laptops.\n\n```\nuv run ex58.py\n```\n\n## You should see\n\n```\n9 pairs, 45 forests\nparam_n_estimators    10     100    300\nparam_max_depth                        \n2                   0.854  0.872  0.872\n4                   0.880  0.889  0.889\n8                   0.871  0.906  0.893\nbest pair {'max_depth': 8, 'n_estimators': 100}\nbest cross-validated score 0.906\ntuned forest on the test rows 0.910\nplain forest on the test rows 0.920\n```\n\nPaste your output under `## Ex 58 output`.\n\n**Choose the settings with cross-validation on the train rows. Use the test rows once, at the end.** If you try nine pairs on the test rows and keep the best, the test rows helped you choose, and their score is no longer about something new.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `GRID` to `{\"max_depth\": [1, 2, 3], \"n_estimators\": [1, 3, 10]}`. Predict whether 10 trees beat 3 trees at every depth.\n2. Change `FEATURES` to `[\"bill_depth_mm\", \"body_mass_g\"]`, the two most important in Ex 56. Predict the tuned forest's test score.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. In `GRID`, change `\"max_depth\"` to `\"depth\"`.\n2. Delete the line `search.fit(X_train, y_train)`.\n\n## On your dataset\n\n```\ncp ex58.py ex58_mine.py\n```\n\nChange `FILE`, `FEATURES`, and `TARGET` in `ex58_mine.py`, the way you did for `ex56_mine.py`. If your file has more than 5,000 rows, add this line under the `read_csv` line, or the search takes too long:\n\n```\ndf = df.sample(5000, random_state=0)\n```\n\n```\nuv run ex58_mine.py\n```\n\nPaste the output under `## My search`. Then finish this sentence: tuning changed my test score from (plain) to (tuned), and I would keep (which one) because (reason).\n\n## Common Student Questions\n\n**The best pair is at the edge of my grid. Is that all right?** Try more values past that edge. The best one may be outside the grid.\n\n**Tuning made my score worse. Did I do it wrong?** Not if you followed the steps. A forest's own settings are already good, and a small difference on one set of test rows is luck.\n\n**Can I tune again after I see the test score?** Then the test rows are part of your choice. Decide what to try first, and look once.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex57.py ex58.py ex58_mine.py evidence/A37.md\n```\n\n```\ngit commit -m \"A37: ex57, ex58, and a search on my data\"\n```\n\n```\ngit push -u origin a37\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A37.md`.\n\n**1.** The forest has the best average. Which fold would make the `short tree` look better than the forest, and by how much? What would you have believed if that were your only split?\n*How to get it:* compare the last two rows of `ex57.py`, fold by fold.\n\n**2.** In Drill 2 of Ex 57, what was the tree's score on the last fold? What was in that fold, and why was it so much harder?\n*How to get it:* make the Drill 2 changes again, and print `y.iloc[test_rows].unique()` and `y.iloc[train_rows].value_counts()` inside the first loop.\n\n**3.** How many forests did the search grow, and how much did tuning change the test score? The test set has 100 penguins. How many penguins is that change, and is it enough to say one forest is better?\n*How to get it:* read the first line and the last two lines of `ex58.py`.",
+  "titles": [
+   [
+    57,
+    "Cross-Validation"
+   ],
+   [
+    58,
+    "Tuning"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex57.py` and `ex58.py` run and both outputs are pasted",
+    3
+   ],
+   [
+    "The search on your dataset, with the sentence finished",
     2
    ],
    [

@@ -1,4 +1,4 @@
-import{a as O}from"./chunk-WWCOQPEC.js";import{a as Ui}from"./chunk-Z2TBITGK.js";var x=e=>e.replace(/@/g,"\\");var R={a:x('System.out.println("He said @"go@" to C:@@mods");'),b:x('System.out.println("He said @"go@" to C:@mods");'),c:x('System.out.println("He said "go" to C:@@mods");'),d:x('System.out.println("He said @"go@" to C:@@@@mods");')},rn=e=>`int s1 = 90;
+import{a as O}from"./chunk-WWCOQPEC.js";import{a as Ui}from"./chunk-F7QW2TKL.js";var x=e=>e.replace(/@/g,"\\");var R={a:x('System.out.println("He said @"go@" to C:@@mods");'),b:x('System.out.println("He said @"go@" to C:@mods");'),c:x('System.out.println("He said "go" to C:@@mods");'),d:x('System.out.println("He said @"go@" to C:@@@@mods");')},rn=e=>`int s1 = 90;
 int s2 = 84;
 int s3 = 85;
 double avg = ${e};

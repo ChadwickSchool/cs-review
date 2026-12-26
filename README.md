@@ -12,7 +12,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | 24 crawler quests, with due dates |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 26, and 12 projects, 4 to 15 |
-| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: W1 to W13, with the command line bridge, B1 to B3 |
+| Python for AI: Classical Machine Learning (B Block) | none yet | none | Assignments page: through A37, with a date for each class and the command line bridge (B1 to B3) |
 | GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -161,7 +161,7 @@ A middle school course, 45 minutes on Tuesdays and Thursdays. Students learn the
 
 | To change | Edit |
 |---|---|
-| Test dates, and due dates for projects and labs | `course/schedule.js` |
+| Test dates, due dates for projects and labs, and the class for each Python for AI assignment | `course/schedule.js` |
 | When each Unit 4 topic opens, and the dates of practice tests | the top of `decks/csa.js` (`OPENS`, `GROUPS`) |
 | When a project's review opens | `OPENS` in `decks/dsa.js` |
 | Project pages: words, Classroom links | `course/dsa-projects.js` |

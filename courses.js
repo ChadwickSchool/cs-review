@@ -9,7 +9,7 @@ const ml = { id: "ml", lazy: () => import("./decks/ml.js") };
 export const courses = [
   { id: "csa", name: "AP Computer Science A", short: "AP CSA", period: "F Block", quests: true, passwords: true, decks: [csa] },
   { id: "dsa", name: "Post AP I: Data Structures and Algorithms", short: "Post AP I", period: "B Block", projects: true, passwords: true, decks: [dsa] },
-  { id: "ml", name: "Python for AI: Classical Machine Learning", short: "Python for AI", period: "A Period", lessons: true, passwords: true, decks: [ml] },
+  { id: "ml", name: "Python for AI: Classical Machine Learning", short: "Python for AI", period: "B Block", lessons: true, passwords: true, decks: [ml] },
   { id: "shell", name: "GameShell: The Command Line", short: "GameShell", period: "Middle School", shell: true, passwords: true, decks: [shell] },
 ];
 export const courseById = (id) => courses.find((c) => c.id === id);
