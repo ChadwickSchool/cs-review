@@ -25,8 +25,9 @@ const setAns = (k, v) => p.fill(`[data-ans="${k}"]`, v);
 
 await p.goto(B); await signIn("student"); await p.waitForSelector(".choices-home");
 ok(/Open the assignments/.test(await p.textContent("main")) && !(await p.$("nav a[href='#review']")) && !(await p.$("nav a[href='#mock']")), "home, with no review pages"); await shot("p01-home");
-await go("lessons", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === 29, "29 assignments"); await shot("p02-list", { fullPage: true });
-for (const l of lessons) { await go("lesson-" + l.n, `h1:has-text('A${String(l.n).padStart(2, "0")} ')`); const t = await p.textContent("main"); ok(!/undefined|NaN|\[object/.test(t), "page " + l.n); ok(!!(await p.$("a[href^='#work-a']")) === !!l.exercises, "editor link " + l.n); if ([1, 5, 16, 17, 29].includes(l.n)) await shot("p03-lesson" + l.n, { fullPage: true }); }
+await go("lessons", ".questlist"); ok(await p.$$eval(".questlist li", (x) => x.length) === lessons.length, "every assignment is listed"); await shot("p02-list", { fullPage: true });
+for (const l of lessons) { const id = typeof l.n === "number" ? "A" + String(l.n).padStart(2, "0") : l.n; await go("lesson-" + String(l.n).toLowerCase(), `h1:has-text('${id} ')`); const t = await p.textContent("main"); ok(!/undefined|NaN|\[object/.test(t), "page " + l.n); ok(!!(await p.$("a[href^='#work-a']")) === !!l.exercises, "editor link " + l.n); if ([1, 5, "B1", 17, "B2", "B3", 29].includes(l.n)) await shot("p03-lesson" + l.n, { fullPage: true }); }
+await go("lesson-b1", "a[href='#missions']"); await p.click("a[href='#missions']"); await p.waitForSelector("a[href='#play']"); ok(true, "B1 opens GameShell"); await go("lesson-b2", "ol[start='3']"); ok(/(^|[^#])# forever\.py/.test(await p.textContent(".laptop")) && !/## /.test(await p.textContent(".laptop")), "code keeps its comments, and Step 8 of B2 counts on from 3");
 ok(/not open yet/.test(await (await go("lesson-17", "#ltest h2"), p.textContent("#ltest"))), "the Python Test is shut");
 // A run before Python is ready says so
 await go("work-a02", ta); await p.reload(); await p.waitForSelector(".wk-cmd button"); await p.click(".wk-cmd button"); ok(/^Loading Python/.test((await outText()).trim()), "says that Python is loading: " + await outText()); await idle(); ok(!/Loading|Running/.test(await outText()), "then runs");
@@ -56,7 +57,7 @@ await line("print(1"); await cmd("uv run ex08.py"); ok(/SyntaxError/.test(await 
 // a program that never ends
 await go("work-a05", ta); await tab("ex07.py"); await p.waitForTimeout(100); await p.evaluate(() => 0); const seven = lessons.find((l) => l.n === 5).exercises[1].programs[0].code; await type(seven.replace("    count += 1\n", "")); await p.click("[data-rec='7-b1']"); await p.waitForSelector("#wkstop"); await p.waitForTimeout(1200); await p.click("#wkstop"); await idle(); ok(/KeyboardInterrupt/.test(await outText()) && /KeyboardInterrupt/.test(await p.$eval("li:has([data-rec='7-b1']) .printed", (e) => e.textContent)), "Stop ends it"); await p.click("[data-back='7']"); await cmd("uv run ex07.py"); ok(/5050/.test(await outText()), "Python starts again after Stop");
 // a wrong line says which
-await line("print('extra')"); await p.evaluate(() => 0); await go("work-a07", ta); await go("lesson-29", "#lzip"); const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#lzip")]); await dl.saveAs(out + "/files.zip"); ok(rd(out + "/files.zip").includes("ex43.py"), "the files for the laptop");
+await line("print('extra')"); await p.evaluate(() => 0); await go("work-a07", ta); await go("lesson-b2", "#lzip"); const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#lzip")]); await dl.saveAs(out + "/files.zip"); ok(rd(out + "/files.zip").includes("ex43.py"), "the files for the laptop");
 await go("lessons", ".questlist"); ok(/of \d+ steps/.test(await p.textContent(".questlist")), "the list shows progress");
 // the Python Test
 if (T) {

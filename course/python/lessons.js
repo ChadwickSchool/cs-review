@@ -1,9 +1,10 @@
 // Generated from the course's specs by site.py in the course folder's _builder. Change the spec, not this file.
-export const UNITS = [[1,"Python",1,17],[2,"NumPy",18,23],[3,"pandas",24,29]];
+export const UNITS = [[1,"Python"],[2,"NumPy"],[3,"pandas"],[null,"Command Line Bridge"]];
 export const lessons = [
  {
   "n": 1,
-  "where": "both",
+  "unit": 1,
+  "where": "site",
   "day": "W1 Mon",
   "minutes": 45,
   "points": 10,
@@ -25,17 +26,60 @@ export const lessons = [
       "expect": "Hello from Python."
      }
     ],
-    "drills": [],
-    "breaks": [],
-    "csq": [],
+    "drills": [
+     {
+      "text": "Add a second line, `print(\"My name is Sam.\")`, with your own name.",
+      "edit": true
+     },
+     {
+      "text": "Change the first line to `print(\"Hello from Python.\" * 3)`.",
+      "edit": true
+     },
+     {
+      "text": "Change it to `print(\"Hello\", \"from\", \"Python.\")`.",
+      "edit": true
+     },
+     {
+      "text": "Put a `#` in front of the line.",
+      "edit": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `print` to `Print`.",
+      "edit": true
+     },
+     {
+      "text": "Delete the last `)`.",
+      "edit": true
+     },
+     {
+      "text": "Change `print` to `System.out.println`.",
+      "edit": true
+     }
+    ],
+    "csq": [
+     [
+      "Is there a semicolon?",
+      "No. The end of the line is the end of the statement."
+     ],
+     [
+      "Where is `main`?",
+      "There isn't one. Python runs the file from the first line to the last."
+     ],
+     [
+      "When do we use our own laptops?",
+      "In B2. Until then, everything runs on the site."
+     ]
+    ],
     "after": "### In Java you wrote\n\n```\npublic class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello from Java.\");\n    }\n}\n```\n\nand ran it with two commands:\n\n```\njavac Hello.java\njava Hello\n```",
     "file": "ex00.py"
    }
   ],
   "reflect": [
    [
-    "How many commits does your repository have, and which one is yours?",
-    "do **On your laptop** on the assignment page first. Then run `git log --oneline` in the terminal."
+    "You ran two lines in Drill 1. Which one printed first, and what decided the order?",
+    "swap the two lines and run it again."
    ],
    [
     "Delete the closing quotation mark in `ex00.py` and run it. What is the last line of the output, and which character does the `^` point at?",
@@ -48,19 +92,22 @@ export const lessons = [
   ],
   "grading": [
    [
-    "Outputs of Steps 2, 3, 4, and 5 on your laptop, in `evidence/A01.md`",
-    4
+    "`ex00.py` runs and its output matches",
+    3
    ],
    [
-    "`ex00.py` runs here and on your laptop, and the commit is pushed",
-    3
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It",
+    2
    ],
    [
     "Reflection Questions",
     3
    ]
   ],
-  "laptop": "Every output goes under its heading in `evidence/A01.md`, in your repository. Type every command.\n\n## Step 1. Open a terminal\n\nOpen VS Code. Choose **Terminal > New Terminal**.\n\n## Step 2. Check Git\n\n```\ngit --version\n```\n\n*You should see* one line that starts with `git version`.\n\n## Step 3. Install uv\n\nMac:\n\n```\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n```\n\nWindows (PowerShell):\n\n```\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n```\n\nClose the terminal. Open a new one.\n\n```\nuv --version\n```\n\n*You should see* one line that starts with `uv`.\n\n*If it broke:* `command not found` means the terminal is the old one. Close VS Code, open it, and run `uv --version` again.\n\n## Step 4. Install Python\n\n```\nuv python install\n```\n\n*You should see* a line that starts with `Installed Python 3.`\n\n```\nuv run python --version\n```\n\n*You should see* a line like `Python 3.14.6`. The numbers after `3.` may differ.\n\n## Step 5. Make your repository\n\n1. Open the template repository link in Portal.\n2. Click **Use this template**, then **Create a new repository**.\n3. Name it `python-for-ai`. Choose **Private**. Click **Create repository**.\n4. Click **Code** and copy the HTTPS address.\n\nIn the terminal:\n\n```\ngit clone PASTE-THE-ADDRESS-HERE\n```\n\n```\ncd python-for-ai\n```\n\nIn VS Code, choose **File > Open Folder** and open `python-for-ai`. Open a new terminal.\n\n```\ngit status\n```\n\n*You should see* `On branch main` and `nothing to commit, working tree clean`.\n\n## Step 6. Check that the AI features are off\n\nThe repository ships `.vscode/settings.json` with this line:\n\n```\n\"chat.disableAIFeatures\": true\n```\n\nOpen `.vscode/settings.json` and confirm the line is there. Copilot and chat assistants are off for this course.\n\n## Step 7. Run the same program here\n\nMake a new file named `ex00.py`. Type the line you ran on the site:\n\n```\nprint(\"Hello from Python.\")\n```\n\nSave it. Run it:\n\n```\nuv run ex00.py\n```\n\n*You should see*\n\n```\nHello from Python.\n```\n\n## Step 8. Fill in the evidence file\n\nOpen `evidence/A01.md`. Paste the output of Steps 2, 3, 4, 5, and 7 under the matching headings.\n\n## Step 9. Commit and push\n\n```\ngit add ex00.py evidence/A01.md\n```\n\n```\ngit commit -m \"A01: setup and ex00\"\n```\n\n```\ngit push\n```\n\nThe first push opens a browser window. Sign in to GitHub.\n\n*You should see* a line that ends with `main -> main`.\n\n*If it broke:* `Author identity unknown` means Git does not know your name. Run these two commands with your own email and name, then commit again.\n\n```\ngit config --global user.email \"you@example.com\"\n```\n\n```\ngit config --global user.name \"Your Name\"\n```",
   "titles": [
    [
     0,
@@ -71,6 +118,7 @@ export const lessons = [
  },
  {
   "n": 2,
+  "unit": 1,
   "where": "site",
   "day": "W1 Wed",
   "minutes": 80,
@@ -267,6 +315,7 @@ export const lessons = [
  },
  {
   "n": 3,
+  "unit": 1,
   "where": "site",
   "day": "W1 Fri",
   "minutes": 80,
@@ -455,6 +504,7 @@ export const lessons = [
  },
  {
   "n": 4,
+  "unit": 1,
   "where": "site",
   "day": "W2 Mon",
   "minutes": 45,
@@ -571,6 +621,7 @@ export const lessons = [
  },
  {
   "n": 5,
+  "unit": 1,
   "where": "site",
   "day": "W2 Wed",
   "minutes": 80,
@@ -765,6 +816,7 @@ export const lessons = [
  },
  {
   "n": 6,
+  "unit": 1,
   "where": "site",
   "day": "W2 Fri",
   "minutes": 80,
@@ -954,6 +1006,7 @@ export const lessons = [
  },
  {
   "n": 7,
+  "unit": 1,
   "where": "site",
   "day": "W3 Mon",
   "minutes": 45,
@@ -1072,6 +1125,7 @@ export const lessons = [
  },
  {
   "n": 8,
+  "unit": 1,
   "where": "site",
   "day": "W3 Wed",
   "minutes": 80,
@@ -1257,6 +1311,7 @@ export const lessons = [
  },
  {
   "n": 9,
+  "unit": 1,
   "where": "site",
   "day": "W3 Fri",
   "minutes": 80,
@@ -1443,6 +1498,7 @@ export const lessons = [
  },
  {
   "n": 10,
+  "unit": 1,
   "where": "site",
   "day": "W4 Mon",
   "minutes": 45,
@@ -1561,6 +1617,7 @@ export const lessons = [
  },
  {
   "n": 11,
+  "unit": 1,
   "where": "site",
   "day": "W4 Wed",
   "minutes": 80,
@@ -1750,6 +1807,7 @@ export const lessons = [
  },
  {
   "n": 12,
+  "unit": 1,
   "where": "site",
   "day": "W4 Fri",
   "minutes": 80,
@@ -1940,6 +1998,7 @@ export const lessons = [
  },
  {
   "n": 13,
+  "unit": 1,
   "where": "site",
   "day": "W5 Mon",
   "minutes": 45,
@@ -2079,6 +2138,7 @@ export const lessons = [
  },
  {
   "n": 14,
+  "unit": 1,
   "where": "site",
   "day": "W5 Wed",
   "minutes": 80,
@@ -2282,6 +2342,7 @@ export const lessons = [
  },
  {
   "n": 15,
+  "unit": 1,
   "where": "site",
   "day": "W5 Fri",
   "minutes": 80,
@@ -2471,34 +2532,27 @@ export const lessons = [
   "data": []
  },
  {
-  "n": 16,
-  "where": "vscode",
+  "n": "B1",
+  "unit": 1,
+  "where": "game",
   "day": "W6 Mon",
   "minutes": 45,
   "points": 10,
-  "laptop": "This assignment is on your laptop, in VS Code. Type every command and every program. Every output, prediction, and answer goes under its heading in `evidence/A16.md`, in your repository.\n\n## Step 1. Make a branch\n\nOpen the `python-for-ai` folder in VS Code. Open a new terminal.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a16\n```\n\n*You should see* `Switched to a new branch 'a16'`.\n\n## Step 2. Get your files\n\nPress **Download my files** at the top of this page. Open the .zip file. Move every `.py` file from it into the top folder of `python-for-ai`.\n\n```\nuv run ex01.py\n```\n\n*You should see* the seven lines from Ex 1.\n\n## Ex 25 · Packages with uv\n\n## Step A. Make the repository a project\n\n```\nuv init --bare\n```\n\n*You should see*\n\n```\nInitialized project `python-for-ai`\n```\n\nOpen the new file `pyproject.toml`.\n\n*You should see* five lines. The number after `>=` may differ.\n\n```\n[project]\nname = \"python-for-ai\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = []\n```\n\n## Step B. Type this\n\nMake `ex25.py`.\n\n```\n## ex25.py\nimport numpy as np\nimport requests\n\nprint(\"numpy\", np.__version__)\nprint(\"requests\", requests.__version__)\n\ntemps = [68, 71, 75, 79, 74, 66]\na = np.array(temps)\nprint(a)\nprint(a - 32)\nprint(a.mean(), a.max(), a.shape)\nprint(temps * 2)\nprint(a * 2)\n```\n\n```\nuv run ex25.py\n```\n\n*You should see* an error that ends with `ModuleNotFoundError: No module named 'numpy'`. NumPy is not part of Python. Paste that line under `## Step B`.\n\n## Step C. Add the packages\n\n```\nuv add requests numpy\n```\n\n*You should see* lines that start with ` + `, one for each package installed. There are more than two, because `requests` needs other packages to work and uv installs them too. Paste the ` + ` lines under `## Step C`.\n\nTwo things are new in the folder: `.venv`, which holds the installed packages, and `uv.lock`, which records the exact version of each one.\n\n```\nuv run ex25.py\n```\n\n## You should see\n\nYour two version numbers may differ.\n\n```\nnumpy 2.5.5\nrequests 2.34.2\n[68 71 75 79 74 66]\n[36 39 43 47 42 34]\n72.16666666666667 79 (6,)\n[68, 71, 75, 79, 74, 66, 68, 71, 75, 79, 74, 66]\n[136 142 150 158 148 132]\n```\n\nPaste your output under `## Ex 25 output`.\n\n**A list times 2 repeats the list. A NumPy array times 2 doubles every number.**\n\n## Step D. Add pytest for good\n\n```\nuv add --dev pytest\n```\n\n```\nuv run pytest\n```\n\n*You should see* a last line that says `6 passed`. `--with pytest` is no longer needed.\n\nOpen `pyproject.toml` again.\n\n*You should see* the packages you asked for. Your version numbers may differ.\n\n```\n[project]\nname = \"python-for-ai\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"numpy>=2.5.5\",\n    \"requests>=2.34.2\",\n]\n\n[dependency-groups]\ndev = [\n    \"pytest>=9.2.0\",\n]\n```\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed.\n\n1. Add `print(a[a > 72], a > 72)` at the bottom of `ex25.py`.\n2. Add `print(type(a), a.dtype, np.array([1.5, 2]).dtype)`.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Add `import pandas` at the bottom of `ex25.py`.\n2. Run `uv remove numpy`, then `uv run ex25.py`. Paste the last line. Then run `uv add numpy` to put it back.\n\n## Common Student Questions\n\n**Do I commit `.venv`?** No. `.gitignore` already lists it. Commit `pyproject.toml` and `uv.lock`, and anyone can rebuild `.venv` from them with `uv sync`.\n\n**What is `np`?** The short name for NumPy that `import numpy as np` sets. Every NumPy program uses it.\n\n**Do my earlier exercises still run?** Yes. `uv run ex01.py` works the same inside the project.\n\n## Step 3. Commit, push, and open a pull request\n\n```\ngit add *.py pyproject.toml uv.lock evidence/A16.md\n```\n\n```\ngit commit -m \"A16: ex25 and the uv project\"\n```\n\n```\ngit push -u origin a16\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A16.md`.\n\n**1.** You asked for two packages in Step C and uv installed more than two. Which file lists only the ones you asked for, and which file lists all of them?\n*How to get it:* open `pyproject.toml` and `uv.lock` and search each for `idna`.\n\n**2.** `print(temps * 2)` and `print(a * 2)` use the same six numbers and the same operator. How do the two lines of output differ, and which one would you want for converting units?\n*How to get it:* read the last two lines of your `ex25.py` output.\n\n**3.** Run `git status --short` before you commit. `.venv` holds thousands of files and is not in the list. Which file keeps it out?\n*How to get it:* run the command, then open `.gitignore`.",
+  "laptop": "You are going to use the command line on your own laptop soon. Today you use it inside a game, on a computer that runs in the browser. If you delete the wrong thing here, `gsh reset` starts the mission again.\n\n## Step 1. Open the game\n\n1. Press **Open GameShell** at the top of this page.\n2. Open the game and wait for the line that ends in `$`. The first time takes longer.\n\n## Step 2. Play\n\nThree commands run the game.\n\n| Command | What it does |\n|---|---|\n| `gsh goal` | Shows what to do |\n| `gsh check` | Checks the mission and saves your game |\n| `gsh reset` | Starts the mission again |\n\nFinish Missions 1 to 8. If you have time, keep going. Mission 10 teaches `cp`, which you need in B2.\n\n**Run `gsh check` before you close the tab.** It saves even when the mission is not done.\n\nStop at these three missions and do the Reflection Question before you run `gsh check`:\n\n| Mission | Question |\n|---|---|\n| 3 | 1 |\n| 5 | 2 |\n| 8 | 3 |\n\n## Common Student Questions\n\n**What is a directory?** A folder. The two words mean the same thing.\n\n**I typed the name right and it says `No such file or directory`.** Capital letters count, and the name has to be in the place where you are. Run `ls`.\n\n**Do I have to type the whole name?** No. Type the first letters and press Tab.\n\n## Step 3. From memory\n\nClose the game. On paper, write what each command does. No notes.\n\n| Command | What it does |\n|---|---|\n| `pwd` | |\n| `ls -A` | |\n| `cd ..` | |\n| `mkdir Hut` | |\n| `mv coin_1 Hut` | |\n| `rm spider_1` | |\n\n## Reflection Questions\n\nAnswer on the same paper.\n\n**1.** Go to the cellar. Run `cd Castle/Main_building/Throne_room`, then run `cd ~/Castle/Main_building/Throne_room`. Which one fails, and what does the `~` change?\n*How to get it:* run both from the cellar during Mission 3. Run `cd` alone, then `pwd`, to see where `~` is.\n\n**2.** Delete `spider_1`, then run `rm spider_1` a second time. What does it print, and where did the file go?\n*How to get it:* do it in the cellar during Mission 5. Look for the file with `ls -A`.\n\n**3.** Run `ls spider*` in the cellar. There are 50 spiders, and it finds none. Why?\n*How to get it:* do it during Mission 8, before you delete anything. Compare the pattern to one spider's whole name.",
   "titles": [
    [
-    25,
-    "Packages with uv"
+    null,
+    "Practice Where Nothing Can Break"
    ]
   ],
   "grading": [
    [
-    "Steps B and C pasted",
-    2
+    "Missions 1 to 8, half a point each",
+    4
    ],
    [
-    "`ex25.py` runs and its output is pasted",
-    2
-   ],
-   [
-    "`pyproject.toml` and `uv.lock` are committed",
-    1
-   ],
-   [
-    "Study Drills and Break It",
-    2
+    "From memory, half a point each",
+    3
    ],
    [
     "Reflection Questions",
@@ -2509,6 +2563,7 @@ export const lessons = [
  },
  {
   "n": 17,
+  "unit": 1,
   "where": "site",
   "day": "W6 Wed",
   "minutes": 80,
@@ -2587,6 +2642,7 @@ export const lessons = [
  },
  {
   "n": 18,
+  "unit": 2,
   "where": "site",
   "day": "W7 Mon",
   "minutes": 45,
@@ -2703,6 +2759,7 @@ export const lessons = [
  },
  {
   "n": 19,
+  "unit": 2,
   "where": "site",
   "day": "W7 Wed",
   "minutes": 80,
@@ -2889,6 +2946,7 @@ export const lessons = [
  },
  {
   "n": 20,
+  "unit": 2,
   "where": "site",
   "day": "W7 Fri",
   "minutes": 80,
@@ -3075,6 +3133,7 @@ export const lessons = [
  },
  {
   "n": 21,
+  "unit": 2,
   "where": "site",
   "day": "W8 Mon",
   "minutes": 45,
@@ -3190,6 +3249,7 @@ export const lessons = [
  },
  {
   "n": 22,
+  "unit": 2,
   "where": "site",
   "day": "W8 Wed",
   "minutes": 80,
@@ -3379,6 +3439,7 @@ export const lessons = [
  },
  {
   "n": 23,
+  "unit": 2,
   "where": "site",
   "day": "W8 Fri",
   "minutes": 80,
@@ -3498,6 +3559,7 @@ export const lessons = [
  },
  {
   "n": 24,
+  "unit": 3,
   "where": "site",
   "day": "W9 Mon",
   "minutes": 45,
@@ -3616,6 +3678,7 @@ export const lessons = [
  },
  {
   "n": 25,
+  "unit": 3,
   "where": "site",
   "day": "W9 Wed",
   "minutes": 80,
@@ -3802,6 +3865,7 @@ export const lessons = [
  },
  {
   "n": 26,
+  "unit": 3,
   "where": "site",
   "day": "W9 Fri",
   "minutes": 80,
@@ -3990,6 +4054,7 @@ export const lessons = [
  },
  {
   "n": 27,
+  "unit": 3,
   "where": "site",
   "day": "W10 Mon",
   "minutes": 45,
@@ -4107,6 +4172,7 @@ export const lessons = [
  },
  {
   "n": 28,
+  "unit": 3,
   "where": "site",
   "day": "W10 Wed",
   "minutes": 80,
@@ -4296,12 +4362,87 @@ export const lessons = [
   ]
  },
  {
-  "n": 29,
+  "n": "B2",
   "where": "vscode",
   "day": "W10 Fri",
   "minutes": 80,
   "points": 10,
-  "laptop": "From here on, the course is about your own data, and the work is on your laptop, in VS Code. Every output and answer goes under its heading in `evidence/A29.md`, in your repository.\n\n## Step 1. Merge and branch\n\nOpen your A16 pull request on GitHub and click **Merge pull request**, then **Confirm merge**. If it is already merged, go on.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a29\n```\n\n*You should see* `Switched to a new branch 'a29'`.\n\n## Step 2. Get your files\n\nPress **Download my files** at the top of this page. Open the .zip file. Move every `.py` file from it into the top folder of `python-for-ai`.\n\nAdd the packages the site had ready for you, and make a folder for the pictures:\n\n```\nuv add matplotlib pandas\n```\n\n```\nmkdir plots\n```\n\n```\nuv run ex43.py\n```\n\n*You should see* the same five sections as on the site.\n\n## Ex 44 · Choose Your Dataset\n\nNothing to type in this exercise. `check_dataset.py` and `Choosing a Dataset.md` are in your repository.\n\n## Step A. Read\n\nRead `Choosing a Dataset.md`.\n\n## Step B. Run the checker on a file that passes\n\n```\nuv run check_dataset.py data/mpg.csv mpg\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'mpg' found\nPASS  0.0% of 'mpg' is blank (limit 5%)\nPASS  6 number columns besides the target (need at least 3): ['cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nPASS  'mpg' is a number with 129 different values: a regression problem\nYour dataset passes. Problem type: regression.\n```\n\n## Step C. Run it on a target that fails\n\n```\nuv run check_dataset.py data/mpg.csv name\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'name' found\nPASS  0.0% of 'name' is blank (limit 5%)\nPASS  7 number columns besides the target (need at least 3): ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nFAIL  'name' has 305 classes (need 2 to 10): a classification problem\nFAIL  smallest class has 1 rows (need at least 20)\n2 check(s) failed.\n```\n\n## Step D. Find your file\n\nPick a dataset. Put the CSV file in `data/`. Give it a short lowercase name with no spaces, such as `data/nba_games.csv`.\n\n## Step E. Check it\n\n```\nuv run check_dataset.py data/YOUR-FILE.csv YOUR-TARGET\n```\n\nPaste the output under `## Ex 44 checker output`.\n\n*If it broke:* read each `FAIL` line and the table at the bottom of `Choosing a Dataset.md`. Change the target or change the file, and run the checker again. **The last line must say `Your dataset passes.` before you go on to Ex 45.**\n\n## Step F. Describe it\n\nFill in the five lines under `## Ex 44 my dataset` in the evidence file.\n\n## Common Student Questions\n\n**Can I change datasets later?** Until the end of this assignment. After that every exercise builds on it.\n\n**My file has 2 million rows.** Take a sample. Ex 45 shows `df.sample(5000, random_state=0)`.\n\n**What is a good target?** Something you would want to know before it happens, and that the other columns could plausibly hint at.\n\n## Ex 45 · Explore Your Dataset\n\n## Step A. Copy the program\n\n```\ncp ex43.py ex45.py\n```\n\n## Step B. Change six lines\n\nOpen `ex45.py` and make these changes. Type them.\n\n1. Line 1: `# ex43.py` becomes `# ex45.py`.\n2. `PATH` becomes the path of your file.\n3. `TARGET` becomes the name of your target column.\n4. All four `savefig` lines: `ex43_` becomes `ex45_`.\n\n## Step C. Run it\n\n```\nuv run ex45.py\n```\n\n*You should see* the same five numbered sections as Ex 43, about your data, and two new pictures in `plots/`. Paste the output under `## Ex 45 output`.\n\n*If it broke:*\n\n- A last line that starts with `UnicodeDecodeError` means the file is not saved as UTF-8. Change the `read_csv` line to `pd.read_csv(PATH, encoding=\"latin-1\")`.\n- A last line that starts with `KeyError` means `TARGET` does not match a column name. Column names are case sensitive. Copy the name from section 2 of the output.\n- If the file has more than 100,000 rows, add this line under `df = pd.read_csv(PATH)`:\n\n```\ndf = df.sample(5000, random_state=0)\n```\n\n## Step D. Write it up\n\nAnswer the five questions under `## Ex 45 write-up` in the evidence file, one or two sentences each, with numbers from your output.\n\n## Common Student Questions\n\n**My target is a category. Is the output different?** Yes. Section 5 prints the number of rows in each class and the mean of every number column for each class, and the pictures are a bar chart and a box plot.\n\n**A number column printed under text columns in section 4.** It was read as text, usually because of a symbol such as `$` or `,` in the values. Ex 39 has the fix: `.str.replace` and then `pd.to_numeric`.\n\n**Many columns have blanks.** Write down how many rows `dropna()` would remove. You will choose between dropping and filling in Unit 4.\n\n## Step 3. Commit, push, and open a pull request\n\n```\ngit add *.py pyproject.toml uv.lock data/YOUR-FILE.csv plots/ evidence/A29.md\n```\n\n```\ngit commit -m \"A29: my dataset\"\n```\n\n```\ngit push -u origin a29\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A29.md`.\n\n**1.** Which check did your first choice of file or target fail, if any, and what did you change? If it passed the first time, which check came closest to failing?\n*How to get it:* read your checker output, and any earlier run in your terminal history.\n\n**2.** Write one question a model could answer with your dataset, in this form: given (two or three columns), predict (your target). Which of the columns you named did section 5 of your output show to be related to the target?\n*How to get it:* read section 5 of your `ex45.py` output.\n\n**3.** Section 3 of your output lists the columns with blanks. If you dropped every row with a blank, how many rows would be left, and is that still at least 200?\n*How to get it:* subtract the `Rows with any blank` number from the row count in section 1.",
+  "laptop": "Type every command. Do not paste, except for the install line in Step 2 and the address in Step 4. Every output and answer goes under its heading in `evidence/B2.md`, which arrives in Step 4. Keep the terminal open so that you can scroll back.\n\n**Before class:** VS Code is installed, Git is installed, and you can sign in to GitHub.\n\n- Windows: install Git for Windows. It brings Git Bash with it.\n- Mac: open the Terminal app and run `git --version`. If a window offers the developer tools, accept.\n\n## Step 1. Open a terminal\n\nOpen VS Code.\n\n**Windows, once:** press Control-Shift-p. Type `default profile` and choose **Terminal: Select Default Profile**. Choose **Git Bash**.\n\nChoose **Terminal > New Terminal**.\n\n*You should see* a prompt that ends in `%` on a Mac. On Windows, the line above the `$` has `MINGW64` in it.\n\n*If it broke:* `PS C:\\` at the start of the line means PowerShell is still open. Choose the default profile again, then open a new terminal.\n\n```\ngit --version\n```\n\n*You should see* one line that starts with `git version`.\n\n## Step 2. Install uv\n\nMac:\n\n```\ncurl -LsSf https://astral.sh/uv/install.sh | sh\n```\n\nWindows, in Git Bash:\n\n```\npowershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"\n```\n\nClose VS Code. Open it again, and open a new terminal.\n\n```\nuv --version\n```\n\n*You should see* one line that starts with `uv`.\n\n*If it broke:* `command not found` means the terminal was open before the install. Close every VS Code window and try again.\n\n## Step 3. Install Python\n\n```\nuv python install\n```\n\n```\nuv run python --version\n```\n\n*You should see* a line like `Python 3.14.6`. The numbers after `3.` may differ.\n\n## Step 4. Make your repository\n\n1. Open the template repository link in Portal.\n2. Click **Use this template**, then **Create a new repository**.\n3. Name it `python-for-ai`. Choose **Private**. Click **Create repository**.\n4. Click **Code** and copy the HTTPS address.\n\n```\ngit clone PASTE-THE-ADDRESS-HERE\n```\n\nThe first time, a window asks you to sign in to GitHub.\n\nIn VS Code, choose **File > Open Folder** and open `python-for-ai`. Open a new terminal.\n\n```\ngit status\n```\n\n*You should see* `On branch main` and `nothing to commit, working tree clean`.\n\nOpen `.vscode/settings.json` and confirm this line is there. Copilot and chat assistants are off for this course.\n\n```\n\"chat.disableAIFeatures\": true\n```\n\n## Step 5. Find out where you are\n\n```\npwd\n```\n\n```\nls\n```\n\n*You should see* a path that ends in `python-for-ai`, and then the names in that folder. `README.md`, `data`, and `evidence` are three of them.\n\nOpen the same folder in Finder or File Explorer.\n\nMac:\n\n```\nopen .\n```\n\nWindows:\n\n```\nexplorer .\n```\n\n*You should see* the same names. The `.` means the folder you are in.\n\n```\nls -a\n```\n\n*You should see* more names. The new ones start with a dot.\n\n## Step 6. Leave and come back\n\n```\ncd ..\n```\n\n```\npwd\n```\n\nType `cd py` and press Tab. The terminal finishes the name. Press Enter.\n\n```\npwd\n```\n\n*If it broke:* if Tab does nothing, another name also starts with `py`. Type one more letter and press Tab again.\n\n## Step 7. Bring your programs home\n\n1. Press **Download my files** at the top of this page.\n2. Open the .zip file. On Windows, right-click it and choose **Extract All**.\n3. Move every `.py` file into the top folder of `python-for-ai`, beside `README.md`.\n\n```\nls\n```\n\n*You should see* `ex00.py`, `ex01.py`, and the rest of your programs.\n\n```\nuv run ex01.py\n```\n\n*You should see* the same seven lines it printed on the site.\n\n**On the site, your work saves by itself. Here, press Control-s (Mac: Command-s) before you run.**\n\n## Step 8. Break it on purpose\n\nWrite your prediction in the table before you run each one. Then run it and paste the first line it prints.\n\nRun these two from the folder above. Get there with `cd ..`.\n\n1. `uv run ex01.py`\n2. `uv run python-for-ai/ex01.py`\n\nGo back with `cd python-for-ai`. Then run these three.\n\n3. `uv run ex1.py`\n4. `cat evidence`\n5. `git status --short`\n\n**`Failed to spawn` with a file name after it means the file is not where you are looking.** Run `pwd`, then `ls`.\n\n## Step 9. Make, copy, and delete\n\n```\nmkdir practice\n```\n\n```\ncp ex01.py practice/copy.py\n```\n\n```\nuv run practice/copy.py\n```\n\n```\nrm practice\n```\n\n*You should see* an error. `rm` alone does not delete a folder.\n\n```\nrm -r practice\n```\n\n```\nls\n```\n\n**`rm` does not use the Trash or the Recycle Bin.** Read the line before you press Enter.\n\nNow delete a file that Git has a copy of.\n\n```\nrm README.md\n```\n\n```\ngit restore README.md\n```\n\n```\nls\n```\n\n*You should see* `README.md` in the list again.\n\n## Step 10. Stop a program\n\nMake `forever.py`.\n\n```\n# forever.py\nimport time\n\nn = 0\nwhile True:\n    n = n + 1\n    print(n)\n    time.sleep(1)\n```\n\n```\nuv run forever.py\n```\n\nIt does not stop. Press Control-c. On a Mac it is also Control, not Command.\n\n*You should see* a traceback that ends with `KeyboardInterrupt`.\n\n```\nrm forever.py\n```\n\n## Common Student Questions\n\n**Do I commit today?** No. That is B3. Save the evidence file and leave everything where it is.\n\n**Can I use the separate Git Bash window?** Use the terminal in VS Code. It opens in the right folder.\n\n**Where did `git clone` put the folder?** In the folder the terminal was in. For most people that is the home folder, which is `~`.\n\n## Reflection Questions\n\nAnswer in `evidence/B2.md`.\n\n**1.** Run `cd ~`, then `pwd`. What is the full path that `~` stands for on your laptop? What command takes you from there to your project?\n*How to get it:* run both commands, then get back to `python-for-ai` and run `pwd` again.\n\n**2.** `git restore` brought back `README.md`. It could not bring back `ex01.py` today. Why not?\n*How to get it:* run `git status --short` and read the mark beside `ex01.py`.\n\n**3.** Which names did `ls -a` show that `ls` did not? Pick one and say what is in it.\n*How to get it:* compare the two outputs from Step 5, then open the one you picked in VS Code.",
+  "titles": [
+   [
+    null,
+    "The Same Commands on Your Laptop"
+   ]
+  ],
+  "grading": [
+   [
+    "Versions of Git, uv, and Python pasted, and `git status`",
+    2
+   ],
+   [
+    "`ex01.py` runs on your laptop",
+    2
+   ],
+   [
+    "The five predictions and what printed",
+    2
+   ],
+   [
+    "Steps 9 and 10 pasted",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": [],
+  "zip": true
+ },
+ {
+  "n": "B3",
+  "where": "vscode",
+  "day": "W11 Wed",
+  "minutes": 80,
+  "points": 10,
+  "laptop": "Type every command and every program. Do not paste. Every output and answer goes under its heading in `evidence/B3.md`.\n\n**With 35 minutes left in the period, stop and start the cold start, finished or not. Part 2 has to be merged first.**\n\nOpen the `python-for-ai` folder in VS Code. Open a new terminal. Run `pwd` and check that it ends in `python-for-ai`.\n\n## Part 1. Ex 25 · Packages with uv\n\n### Step A. Make the folder a project\n\n```\nuv init --bare\n```\n\n*You should see*\n\n```\nInitialized project `python-for-ai`\n```\n\nOpen the new file, `pyproject.toml`. The line `dependencies = []` means nothing is installed yet.\n\n### Step B. Type this\n\nMake `ex25.py`.\n\n```\n# ex25.py\nimport numpy as np\nimport requests\n\nprint(\"numpy\", np.__version__)\nprint(\"requests\", requests.__version__)\n\ntemps = np.array([68, 71, 75, 79, 74, 66])\nprint(temps.mean())\n```\n\n```\nuv run ex25.py\n```\n\n*You should see* an error that ends with `ModuleNotFoundError: No module named 'numpy'`. The site had NumPy ready for you. Your laptop does not. Paste that line.\n\n### Step C. Add the packages\n\n```\nuv add requests numpy\n```\n\n*You should see* lines that start with ` + `, one for each package. There are more than two, because `requests` needs other packages to work. Paste the ` + ` lines.\n\n```\nuv run ex25.py\n```\n\n### You should see\n\nYour two version numbers may differ.\n\n```\nnumpy 2.5.5\nrequests 2.34.2\n72.16666666666667\n```\n\n### Step D. Add pytest\n\n```\nuv add --dev pytest\n```\n\n```\nuv run pytest test_stats.py\n```\n\n*You should see* a last line that says `6 passed`. This is `test_stats.py` from Ex 24.\n\n### Step E. Delete `.venv`\n\n`.venv` is the folder that holds the installed packages. Predict what happens when you run `ex25.py` without it.\n\n```\nrm -r .venv\n```\n\n```\nuv run ex25.py\n```\n\n*You should see* uv build `.venv` again, and then the same three lines. uv reads `uv.lock` to know what to install.\n\n**This works for `.venv` because uv made it. It does not work for your own files.**\n\n## Part 2. Git\n\n### Step F. Tell Git who you are\n\nUse your own email and name.\n\n```\ngit config --global user.email \"you@example.com\"\n```\n\n```\ngit config --global user.name \"Your Name\"\n```\n\n*You should see* nothing. That is correct.\n\n### Step G. Branch and commit\n\n```\ngit switch -c b3\n```\n\n*You should see* `Switched to a new branch 'b3'`.\n\nTry to commit before you add anything:\n\n```\ngit commit -m \"B3: my programs and the uv project\"\n```\n\n*You should see* a last line that starts with `no changes added to commit`. Paste it. Now add the files and commit again:\n\n```\ngit add *.py pyproject.toml uv.lock evidence/B2.md evidence/B3.md\n```\n\n```\ngit commit -m \"B3: my programs and the uv project\"\n```\n\n*You should see* a line that starts with `[b3` and a line that counts the files changed.\n\n*Windows:* `LF will be replaced by CRLF` is a warning, not an error. Go on.\n\n### Step H. Push\n\n```\ngit push\n```\n\n*You should see* `fatal: The current branch b3 has no upstream branch.` Paste it. GitHub has no branch named `b3` yet. Make one:\n\n```\ngit push -u origin b3\n```\n\n### Step I. Pull request and merge\n\n1. Open the link GitHub prints and click **Create pull request**.\n2. Click **Merge pull request**, then **Confirm merge**.\n\nBack in the terminal:\n\n```\ngit switch main\n```\n\n```\nls\n```\n\nYour programs are gone from the list. Do not make them again.\n\n```\ngit pull\n```\n\n```\nls\n```\n\n*You should see* your programs again.\n\n**This is the loop for every assignment from here on: branch, work, add, commit, push, pull request, merge, pull.**\n\n## Part 3. The cold start\n\n**20 minutes. Closed notes. Graded on its own, out of 10.**\n\nClose this page, `evidence/B3.md`, and VS Code. The task goes on the screen.\n\n## Finish\n\nReopen this page. Answer the Reflection Questions in `evidence/B3.md`. You are still on your cold start branch, and it is already on GitHub, so the last command is short.\n\n```\ngit add evidence/B3.md\n```\n\n```\ngit commit -m \"B3: answers\"\n```\n\n```\ngit push\n```\n\nThe pull request from the cold start picks up the new commit. Do not merge it. A29 starts there.\n\n### Common Student Questions\n\n**Do I commit `.venv`?** No. `.gitignore` already lists it. Commit `pyproject.toml` and `uv.lock`, and anyone can build the same `.venv`.\n\n**Do I run `uv init` again for the next assignment?** No. Once per project.\n\n**Do I run `uv add numpy` again for the next program?** No. Once per project.\n\n## Reflection Questions\n\nAnswer in `evidence/B3.md`.\n\n**1.** You asked for two packages in Step C and uv installed more than two. Which file lists only the ones you asked for, and which file lists all of them?\n*How to get it:* open `pyproject.toml` and `uv.lock` and search each for `idna`.\n\n**2.** In Step I, your programs were missing after `git switch main` and back after `git pull`. Where were they in between?\n*How to get it:* read your two `ls` outputs, then look at the branch menu on GitHub.\n\n**3.** Run `git status --short`. `.venv` holds thousands of files and is not in the list. Which file keeps it out?\n*How to get it:* run the command, then open `.gitignore`.",
+  "titles": [
+   [
+    25,
+    "Packages with uv"
+   ],
+   [
+    null,
+    "The Cold Start"
+   ]
+  ],
+  "grading": [
+   [
+    "Steps B, C, and E pasted",
+    3
+   ],
+   [
+    "Both errors in Part 2 pasted",
+    1
+   ],
+   [
+    "The `b3` pull request is merged, with `pyproject.toml` and `uv.lock` in it",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 29,
+  "where": "vscode",
+  "day": "W11 Fri",
+  "minutes": 80,
+  "points": 10,
+  "laptop": "From here on, the course is about your own data. The work is on your laptop, in VS Code. Every output and answer goes under its heading in `evidence/A29.md`, in your repository.\n\n## Step 1. Merge and branch\n\nOpen your cold start pull request from B3 on GitHub and click **Merge pull request**, then **Confirm merge**. If it is already merged, go on.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a29\n```\n\n*You should see* `Switched to a new branch 'a29'`.\n\n## Step 2. Add the packages\n\nYour programs from the site are already here, from B2. Add the packages the site had ready for you, and make a folder for the pictures:\n\n```\nuv add matplotlib pandas\n```\n\n```\nmkdir plots\n```\n\n```\nuv run ex43.py\n```\n\n*You should see* the same five sections as on the site.\n\n## Ex 44 · Choose Your Dataset\n\nNothing to type in this exercise. `check_dataset.py` and `Choosing a Dataset.md` are in your repository.\n\n## Step A. Read\n\nRead `Choosing a Dataset.md`.\n\n## Step B. Run the checker on a file that passes\n\n```\nuv run check_dataset.py data/mpg.csv mpg\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'mpg' found\nPASS  0.0% of 'mpg' is blank (limit 5%)\nPASS  6 number columns besides the target (need at least 3): ['cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nPASS  'mpg' is a number with 129 different values: a regression problem\nYour dataset passes. Problem type: regression.\n```\n\n## Step C. Run it on a target that fails\n\n```\nuv run check_dataset.py data/mpg.csv name\n```\n\n*You should see*\n\n```\nPASS  read data/mpg.csv: 398 rows, 9 columns\nPASS  file size 0.0 MB (limit 50)\nPASS  398 rows (need at least 200)\nPASS  target column 'name' found\nPASS  0.0% of 'name' is blank (limit 5%)\nPASS  7 number columns besides the target (need at least 3): ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year']\nFAIL  'name' has 305 classes (need 2 to 10): a classification problem\nFAIL  smallest class has 1 rows (need at least 20)\n2 check(s) failed.\n```\n\n## Step D. Find your file\n\nPick a dataset. Put the CSV file in `data/`. Give it a short lowercase name with no spaces, such as `data/nba_games.csv`.\n\n## Step E. Check it\n\n```\nuv run check_dataset.py data/YOUR-FILE.csv YOUR-TARGET\n```\n\nPaste the output under `## Ex 44 checker output`.\n\n*If it broke:* read each `FAIL` line and the table at the bottom of `Choosing a Dataset.md`. Change the target or change the file, and run the checker again. **The last line must say `Your dataset passes.` before you go on to Ex 45.**\n\n## Step F. Describe it\n\nFill in the five lines under `## Ex 44 my dataset` in the evidence file.\n\n## Common Student Questions\n\n**Can I change datasets later?** Until the end of this assignment. After that every exercise builds on it.\n\n**My file has 2 million rows.** Take a sample. Ex 45 shows `df.sample(5000, random_state=0)`.\n\n**What is a good target?** Something you would want to know before it happens, and that the other columns could plausibly hint at.\n\n## Ex 45 · Explore Your Dataset\n\n## Step A. Copy the program\n\n```\ncp ex43.py ex45.py\n```\n\n## Step B. Change six lines\n\nOpen `ex45.py` and make these changes. Type them.\n\n1. Line 1: `# ex43.py` becomes `# ex45.py`.\n2. `PATH` becomes the path of your file.\n3. `TARGET` becomes the name of your target column.\n4. All four `savefig` lines: `ex43_` becomes `ex45_`.\n\n## Step C. Run it\n\n```\nuv run ex45.py\n```\n\n*You should see* the same five numbered sections as Ex 43, about your data, and two new pictures in `plots/`. Paste the output under `## Ex 45 output`.\n\n*If it broke:*\n\n- A last line that starts with `UnicodeDecodeError` means the file is not saved as UTF-8. Change the `read_csv` line to `pd.read_csv(PATH, encoding=\"latin-1\")`.\n- A last line that starts with `KeyError` means `TARGET` does not match a column name. Column names are case sensitive. Copy the name from section 2 of the output.\n- If the file has more than 100,000 rows, add this line under `df = pd.read_csv(PATH)`:\n\n```\ndf = df.sample(5000, random_state=0)\n```\n\n## Step D. Write it up\n\nAnswer the five questions under `## Ex 45 write-up` in the evidence file, one or two sentences each, with numbers from your output.\n\n## Common Student Questions\n\n**My target is a category. Is the output different?** Yes. Section 5 prints the number of rows in each class and the mean of every number column for each class, and the pictures are a bar chart and a box plot.\n\n**A number column printed under text columns in section 4.** It was read as text, usually because of a symbol such as `$` or `,` in the values. Ex 39 has the fix: `.str.replace` and then `pd.to_numeric`.\n\n**Many columns have blanks.** Write down how many rows `dropna()` would remove. You will choose between dropping and filling in Unit 4.\n\n## Step 3. Commit, push, and open a pull request\n\n```\ngit add *.py pyproject.toml uv.lock data/YOUR-FILE.csv plots/ evidence/A29.md\n```\n\n```\ngit commit -m \"A29: my dataset\"\n```\n\n```\ngit push -u origin a29\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A29.md`.\n\n**1.** Which check did your first choice of file or target fail, if any, and what did you change? If it passed the first time, which check came closest to failing?\n*How to get it:* read your checker output, and any earlier run in your terminal history.\n\n**2.** Write one question a model could answer with your dataset, in this form: given (two or three columns), predict (your target). Which of the columns you named did section 5 of your output show to be related to the target?\n*How to get it:* read section 5 of your `ex45.py` output.\n\n**3.** Section 3 of your output lists the columns with blanks. If you dropped every row with a blank, how many rows would be left, and is that still at least 200?\n*How to get it:* subtract the `Rows with any blank` number from the row count in section 1.",
   "titles": [
    [
     44,

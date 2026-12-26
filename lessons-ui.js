@@ -8,7 +8,8 @@ import { esc } from "./editor.js";
 import { videoSlot } from "./quests-ui.js";
 export { lessons };
 const TASK = "python", inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-const id2 = (n) => "A" + String(n).padStart(2, "0"), name = (l) => l.titles.map(([n, t]) => (n === null ? t : `Ex ${n} · ${t}`));
+// An assignment is a number (A05) or, in the command line bridge, a name (B2). slug is how it reads in an address.
+const id2 = (n) => (typeof n === "number" ? "A" + String(n).padStart(2, "0") : n), slug = (l) => String(l.n).toLowerCase(), name = (l) => l.titles.map(([n, t]) => (n === null ? t : `Ex ${n} · ${t}`));
 export const lessonOf = (id) => { const m = /^a(\d\d)$/.exec(id); return m ? lessons.find((l) => l.n === +m[1] && l.exercises) : null; };
 export const workHash = (l) => "work-a" + String(l.n).padStart(2, "0");
 // Code inside a list item is indented in the source.
@@ -61,25 +62,26 @@ export function changed(before, text, status) {
 export async function renderLessonList(view, api) {
   const w = await api.work().catch(() => null);
   view.innerHTML = `<section class="hero"><h1>Assignments</h1>
-      <p class="muted">One for each class. You write and run the Python in the site's editor. When you choose your own dataset, the work moves to VS Code on your laptop.</p></section>
-    ${UNITS.map(([u, title, a, b]) => `<section class="panel"><h2>Unit ${u} · ${esc(title)}</h2><ol class="questlist lessons">${lessons.filter((l) => l.n >= a && l.n <= b).map((l) => { const p = l.exercises ? progress(w, l) : null; return `<li><a href="#lesson-${l.n}"><span class="qdate">${id2(l.n)}<br><span class="small">${esc(l.day)}</span></span><span class="qname">${name(l).map(esc).join("<br>")}</span><span class="qmeta">${l.where === "vscode" ? '<span class="badge">VS Code</span>' : p.got === p.of ? '<span class="badge now">done</span>' : p.got ? `${p.got} of ${p.of} steps` : ""}</span></a></li>`; }).join("")}</ol></section>`).join("")}
+      <p class="muted">One for each class. You write and run the Python in the site's editor. At the command line bridge, the work moves to VS Code on your laptop.</p></section>
+    ${UNITS.map(([u, title]) => `<section class="panel"><h2>${u ? `Unit ${u} · ` : ""}${esc(title)}</h2><ol class="questlist lessons">${lessons.filter((l) => (l.unit ?? null) === u).map((l) => { const p = l.exercises ? progress(w, l) : null; return `<li><a href="#lesson-${slug(l)}"><span class="qdate">${id2(l.n)}<br><span class="small">${esc(l.day)}</span></span><span class="qname">${name(l).map(esc).join("<br>")}</span><span class="qmeta">${l.where !== "site" ? `<span class="badge">${l.where === "game" ? "GameShell" : "VS Code"}</span>` : p.got === p.of ? '<span class="badge now">done</span>' : p.got ? `${p.got} of ${p.of} steps` : ""}</span></a></li>`; }).join("")}</ol></section>`).join("")}
     <section class="panel small muted"><p>Units 4 and 5, Models and the Project, use your own dataset. They come later.</p></section>`;
 }
-export async function renderLesson(view, n, api) {
-  const i = lessons.findIndex((l) => l.n === n); if (i < 0) { location.hash = "lessons"; return; }
+export async function renderLesson(view, id, api) {
+  const i = lessons.findIndex((l) => slug(l) === id); if (i < 0) { location.hash = "lessons"; return; }
   const l = lessons[i], prev = lessons[i - 1], next = lessons[i + 1], w = await api.work().catch(() => null), p = l.exercises ? progress(w, l) : null;
-  const nav = `<nav class="questnav noprint"><a href="#lessons">All assignments</a><span>${prev ? `<a href="#lesson-${prev.n}">← ${id2(prev.n)}</a>` : ""}${next ? `<a href="#lesson-${next.n}">${id2(next.n)} →</a>` : ""}</span></nav>`;
+  const nav = `<nav class="questnav noprint"><a href="#lessons">All assignments</a><span>${prev ? `<a href="#lesson-${slug(prev)}">← ${id2(prev.n)}</a>` : ""}${next ? `<a href="#lesson-${slug(next)}">${id2(next.n)} →</a>` : ""}</span></nav>`;
   view.innerHTML = `<article class="quest">${nav}
     <section class="panel"><p class="small muted">${esc(l.day)} · ${l.minutes} minutes</p><h1>${id2(l.n)} · ${name(l).map(esc).join(" and ")}</h1>
       <p><b>${l.points} points. Due at the start of the next class.</b></p>${l.lead ? md(l.lead) : ""}
       <div id="lvideo" class="noprint"></div>
       ${l.exercises ? `<div class="row noprint"><a class="btn primary" href="#${workHash(l)}">Open the editor</a><span class="muted">${p.got} of ${p.of} steps done</span></div>` : ""}
-      ${l.where === "vscode" ? `<div class="row noprint"><button class="btn primary" id="lzip">Download my files</button><span class="small muted">Every program you wrote on the site, in one .zip file.</span></div>` : ""}</section>
+      ${l.where === "game" ? (api.hasGame() ? '<div class="row noprint"><a class="btn primary" href="#missions">Open GameShell</a></div>' : '<p class="noprint"><b>GameShell is not on your account yet.</b> Ask to have it added.</p>') : ""}
+      ${l.zip ? `<div class="row noprint"><button class="btn primary" id="lzip">Download my files</button><span class="small muted">Every program you wrote on the site, in one .zip file.</span></div>` : ""}</section>
     ${l.exercises ? `<section class="panel"><h2>In the editor</h2><ol>${l.exercises.map((x) => `<li><b>Ex ${x.n} · ${esc(x.title)}.</b> ${x.programs.map((q) => `<code>${esc(q.file)}</code>`).join(" and ")}${x.drills.length ? `, ${x.drills.length} Study Drills` : ""}${x.breaks.length ? `, ${x.breaks.length} ways to break it` : ""}${x.write ? ", and a write-up" : ""}</li>`).join("")}${l.reflect ? `<li><b>Reflection Questions.</b> ${l.reflect.length}</li>` : ""}</ol></section>` : ""}
     ${l.test ? '<section class="panel" id="ltest"></section>' : ""}
-    ${l.laptop ? `<section class="panel laptop"><h2>On your laptop</h2>${md(l.laptop)}</section>` : ""}
+    ${l.laptop ? `<section class="panel laptop"><h2>${l.where === "game" ? "In the game" : "On your laptop"}</h2>${md(l.laptop)}</section>` : ""}
     <section class="panel"><h2>Grading</h2><div class="tablewrap"><table class="ctable"><thead><tr><th></th><th>Points</th></tr></thead><tbody>${l.grading.map(([t, k]) => `<tr><td>${inline(t)}</td><td>${k}</td></tr>`).join("")}</tbody></table></div>${l.gradingNote ? md(l.gradingNote) : ""}</section>${nav}</article>`;
-  await videoSlot(view.querySelector("#lvideo"), l.n, api, `${id2(l.n)}, ${l.titles.map((t) => t[1]).join(" and ")}`, () => renderLesson(view, n, api));
+  await videoSlot(view.querySelector("#lvideo"), typeof l.n === "number" ? l.n : 100 + +l.n.slice(1), api, `${id2(l.n)}, ${l.titles.map((t) => t[1]).join(" and ")}`, () => renderLesson(view, id, api));
   const z = view.querySelector("#lzip"); if (z) z.onclick = async () => { const now = await api.work(), files = Object.fromEntries(Object.entries(now?.files || {}).filter(([f, v]) => v.trim() && f !== "python_test.py")); if (!Object.keys(files).length) return api.toast("There is nothing to download yet."); api.zip("python-for-ai files.zip", files); };
   if (l.test) testPanel(view.querySelector("#ltest"), api);
 }
@@ -130,7 +132,7 @@ export function lessonHTML(l, w, { watching = false } = {}) {
   return `<p class="small"><a href="#lessons">All assignments</a> · <a href="#lesson-${l.n}">Assignment page</a></p><h1>${id2(l.n)}</h1><p class="small muted" id="stepcount">${p.got} of ${p.of} steps done</p>${l.lead ? md(l.lead) : ""}
     ${l.exercises.map(ex).join("")}
     ${l.reflect?.length ? `<section class="ex"><h2 class="exh">Reflection Questions</h2><ol class="variants">${l.reflect.map(([q, h], i) => `<li>${tick(done(`a${l.n}-q${i + 1}`))}<div>${inline(q)}<p class="small muted"><i>How to get it:</i> ${inline(h)}</p>${box(w, `a${l.n}-q${i + 1}`, `Answer to question ${i + 1}`, 3, watching)}</div></li>`).join("")}</ol></section>` : ""}
-    ${l.test ? `<p class="row"><a class="btn" href="#lesson-17">Go to the Python Test</a></p>` : ""}${l.laptop ? `<p class="row"><a class="btn" href="#lesson-${l.n}">Next: on your laptop</a></p>` : ""}`;
+    ${l.test ? `<p class="row"><a class="btn" href="#lesson-17">Go to the Python Test</a></p>` : ""}`;
 }
 
 // ---------------------------------------------------------------- for the teacher

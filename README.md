@@ -12,7 +12,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 |---|---|---|---|
 | AP Computer Science A (F Block) | 393: Unit 1 (123), Unit 2 (172), Unit 3 (35), Unit 4 (63) | 40, from short quizzes to two full AP practice exams | 24 crawler quests, with due dates |
 | Post AP I: Data Structures and Algorithms | 83, grouped by project | none yet | Projects page: Labs 1 to 26, and 12 projects, 4 to 15 |
-| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29 |
+| Python for AI: Classical Machine Learning (A Period) | none yet | none | Assignments page: A01 to A29, with the command line bridge, B1 to B3 |
 | GameShell: The Command Line (Middle School) | none | none | 44 missions, in 14 classes of 45 minutes |
 
 - **Review** is spaced: a missed question comes back in the same set, then over days. No practice test question is in review.
@@ -122,13 +122,16 @@ All four have tests first, and are worth 40 for correct and 50 for counts or tim
 
 ## Python for AI
 
-A01 to A28 are typed and run on the site, except A16. A16 (packages with uv) and everything from A29, when students choose their own dataset, is in VS Code. A01 has both: the first program here, then the laptop setup.
+A01 to A28 are typed and run on the site. There is no A16. **The command line bridge** then moves students to their own laptops: B1 is played in GameShell, and B2 (the same commands on a laptop) and B3 (packages, Git, and the cold start) are in VS Code. So is everything from A29, when students choose their own dataset. Assignments are in the order they are taught, which after A28 is not the order of the numbers.
+
+- **For B1,** each student needs the GameShell course too. Add `shell` to their courses on the roster. Without it, the B1 page says that GameShell is not on their account yet.
+- **The cold start task** in B3 is not in this repository. It is in the answer key.
 
 - **Python runs in the student's browser**, not on a server (`py-core.js`, `py-worker.js`, `python-run.js`). It is Pyodide: Python 3.14 with NumPy, pandas, Matplotlib, and pytest, loaded from `cdn.jsdelivr.net`. It works with `runner` empty. A school filter has to allow that address.
 - **The box under the editor takes the same commands as a terminal**: `uv run ex04.py first second`, `uv run --with pytest pytest test_stats.py`.
 - **What is kept.** A run counts when the output matches the assignment. A Study Drill needs a prediction first, and the prediction locks when the drill runs. Break It keeps the last line of the error. Reflection answers are typed on the page, and pasting is off there too. **Work** shows all of it for each student, by assignment, with the grading table.
 - **The Python Test** (A17) is not in this repository. On test day, open A17 as the teacher, press **Add the three files**, then **Open the test**. The files are in the course folder. Students can read them only while the test is open.
-- **VS Code pages** have **Download my files**, a .zip of every program the student wrote here.
+- **B2** has **Download my files**, a .zip of every program the student wrote here.
 - **The words** are in `course/python/lessons.js`, which `site.py` in the course folder's `_builder` writes from the same specs as the handouts. Do not edit it by hand. `WHERE` in `site.py` says which assignments are in VS Code. After `site.py`, run `node tools/site-output.mjs <pyodide folder>`.
 - **Small differences** from Python on a laptop: whole-number arrays are `int32` and not `int64`, ties can sort in another order (Ex 31, and drill 5 of Ex 35 scores 68 and not 67), and version numbers are a little older.
 - Answers to the drills and questions are only in the answer keys. Never put them here.

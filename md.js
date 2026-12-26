@@ -24,7 +24,7 @@ export function md(src) {
         continue;
       }
       if (lines.every((l) => /^\s*-\s/.test(l))) { out.push(`<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*-\s+/, ""))}</li>`).join("")}</ul>`); continue; }
-      if (lines.every((l) => /^\s*\d+\.\s/.test(l))) { out.push(`<ol>${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\.\s+/, ""))}</li>`).join("")}</ol>`); continue; }
+      if (lines.every((l) => /^\s*\d+\.\s/.test(l))) { const from = parseInt(lines[0], 10); out.push(`<ol${from > 1 ? ` start="${from}"` : ""}>${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+\.\s+/, ""))}</li>`).join("")}</ol>`); continue; }
       out.push(`<p>${lines.map(inline).join("<br>")}</p>`);
     }
   });

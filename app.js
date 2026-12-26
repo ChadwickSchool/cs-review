@@ -265,6 +265,7 @@ const workApi = {
 const lessonApi = {
   get courseId() { return course.id; }, isTeacher: () => questApi.isTeacher(), videos: () => questApi.videos(), saveVideo: (a, b) => questApi.saveVideo(a, b), removeVideo: (a) => questApi.removeVideo(a), toast: (m) => toast(m),
   work: () => backend.loadWork(backend.workId(progressId(), "python")), zip: (name, files) => download(name, zip(files)),
+  hasGame: () => myCourses().some((c) => c.shell),
   getTest: () => backend.getTest(course.id), saveTest: (d) => backend.saveTest(course.id, { ...d, ts: Date.now() }),
 };
 // A course with no review questions yet has no review pages.
@@ -1855,7 +1856,7 @@ async function route() {
 function routeNow() {
   renderBar();
   // Students cannot copy out of, or print, the pages they work from.
-  shield(!!me && !isTeacher() && /^#(quest|project|work|lesson-(?!1$|16$|29$))/.test(location.hash), toast);
+  shield(!!me && !isTeacher() && /^#(quest|project|work|lesson-(?!b\d$|29$))/.test(location.hash), toast);
   if (!location.hash.startsWith("#work-") || location.hash.startsWith("#work-list") || location.hash.startsWith("#work-of-")) leaveWork();
   if (location.hash !== "#play") leaveGame(); leaveCrawler();
   // Setup is open to everyone, before sign-in and before a student is on a roster.
@@ -1910,7 +1911,7 @@ function routeNow() {
   }
   if (r === "lessons" || r.startsWith("lesson-")) {
     if (!course.lessons) { const other = myCourses().find((c) => c.lessons); if (!other) { location.hash = "home"; return; } setCourse(other.id); renderBar(); if (deck.lazy) return route(); }
-    videoCache = null; return r === "lessons" ? renderLessonList(view, lessonApi) : renderLesson(view, +r.slice(7), lessonApi);
+    videoCache = null; return r === "lessons" ? renderLessonList(view, lessonApi) : renderLesson(view, r.slice(7), lessonApi);
   }
   if (course.projects && r === "projects") return renderProjectList(view, projectApi);
   if (course.projects && /^project-\d+$/.test(r)) return renderProject(view, +r.slice(8), projectApi);
