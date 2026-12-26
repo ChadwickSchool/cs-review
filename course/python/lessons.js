@@ -2530,8 +2530,8 @@ export const lessons = [
   "data": []
  },
  {
-  "n": 17,
-  "unit": 1,
+  "n": 18,
+  "unit": 2,
   "where": "site",
   "points": 10,
   "exercises": [
@@ -2543,10 +2543,7 @@ export const lessons = [
      {
       "file": "ex26.py",
       "code": "# ex26.py\nnums = [3, 1, 2]\nword = \"python\"\nrow = {\"species\": \"Adelie\", \"mass\": 3750}\n\nprint(1, 7 // 2, 7 % 2, 7 / 2, 2 ** 3)\nprint(2, word[0], word[-1], word[1:3], word[::2])\nprint(3, len(word), word.upper(), \"th\" in word)\nprint(4, f\"{len(nums)} items, mean {sum(nums) / len(nums):.1f}\")\nprint(5, nums + [4], nums * 2)\nprint(6, sorted(nums), sorted(nums, reverse=True), nums)\nprint(7, [n * n for n in nums if n > 1])\nprint(8, row[\"mass\"], row.get(\"island\"), row.get(\"island\", \"unknown\"))\nprint(9, list(row.keys()), \"mass\" in row, 3750 in row)\nprint(10, {k: len(str(v)) for k, v in row.items()})\nprint(11, (1, 2) + (3,), type((5,)).__name__, type((5)).__name__)\nprint(12, 1 < 2 < 3, not 1 == 1.0, 0 or \"x\", 1 and \"y\")\nprint(13, bool([]), bool([0]), bool(\"0\"), None is None)\nprint(14, list(range(3)), list(range(1, 10, 3)), list(range(3, 0, -1)))\nprint(15, list(enumerate([\"a\", \"b\"])), list(zip(\"ab\", [1, 2])))\nprint(16, max(nums), min(word), sum(nums), round(2.567, 1))\nprint(17, int(\"42\") + 1, str(42) + \"1\", float(\"1.5\") * 2, int(3.9))\nprint(18, \"a,b,c\".split(\",\"), \"-\".join([\"a\", \"b\"]), \"  hi  \".strip())\nprint(19, max([\"uv\", \"numpy\", \"pandas\"], key=len))\nprint(20, (lambda x, y=10: x + y)(5))\n\nfirst, *rest = nums\nprint(21, first, rest)\n\n\ndef add_nine(items):\n    items.append(9)\n\n\nadd_nine(nums)\nprint(22, nums)\n\ntry:\n    print(23, row[\"island\"])\nexcept KeyError as error:\n    print(23, \"KeyError\", error)\n\nprint(24, type(nums).__name__, type(row).__name__, type(word).__name__, type(3.0).__name__)\nprint(25, __name__)\n",
-      "cmd": "uv run ex26.py",
-      "uses": [
-       "stats.py"
-      ]
+      "cmd": "uv run ex26.py"
      }
     ],
     "runs": [
@@ -2561,61 +2558,11 @@ export const lessons = [
     "breaks": [],
     "csq": [],
     "file": "ex26.py"
-   }
-  ],
-  "test": true,
-  "reflect": [
-   [
-    "Which lines of Ex 26 did you predict wrong? Pick one and name the exercise where that symbol first came up.",
-    "compare your predictions with your output."
-   ],
-   [
-    "Line 22 shows a 9 at the end of `nums`, and line 6 showed `nums` unchanged after two calls to `sorted`. What is the difference between what `sorted(nums)` and `add_nine(nums)` did to the list?",
-    "read lines 6 and 22 of your output and the `add_nine` function."
-   ],
-   [
-    "Line 25 prints one word. Add `import stats` at the top and `print(26, stats.__name__)` at the bottom and run it. What are the two words, and which exercise explained them?",
-    "add the two lines and run `uv run ex26.py`."
-   ]
-  ],
-  "grading": [
-   [
-    "Ex 26 prediction table filled in before the run",
-    4
-   ],
-   [
-    "Ex 26 runs and prints 25 lines",
-    3
-   ],
-   [
-    "Reflection Questions",
-    3
-   ]
-  ],
-  "lead": "**Ex 26 comes first. With 45 minutes left in the period, stop Ex 26 and start the Python Test, finished or not.**",
-  "gradingNote": "The Python Test is graded on its own: one sixth of its points for each passing test.",
-  "titles": [
-   [
-    26,
-    "Symbol Review"
-   ],
-   [
-    null,
-    "Python Test"
-   ]
-  ],
-  "data": []
- },
- {
-  "n": 18,
-  "unit": 2,
-  "where": "site",
-  "points": 10,
-  "exercises": [
+   },
    {
     "n": 27,
     "title": "Arrays",
-    "pre": "NumPy is already in your project from Ex 25.",
+    "pre": "",
     "programs": [
      {
       "file": "ex27.py",
@@ -2683,26 +2630,30 @@ export const lessons = [
   ],
   "reflect": [
    [
+    "Line 22 shows a 9 at the end of `nums`, and line 6 showed `nums` unchanged after two calls to `sorted`. What is the difference between what `sorted(nums)` and `add_nine(nums)` did to the list?",
+    "read lines 6 and 22 of your output and the `add_nine` function."
+   ],
+   [
     "Your last three lines show two times and a ratio. How many times faster was the array here, and which line of the program did the same work as the whole list comprehension?",
     "read the last three lines of your output and the two timed blocks."
    ],
    [
-    "`temps * 2` in Ex 25 and `a * 2` here use the same numbers. Copy out the `a + 1, a * 2, a / 2` line of your output. What would `temps + 1` do with the list?",
-    "read that line of your output, then add `print(temps + 1)` at the bottom and run it."
-   ],
-   [
-    "`np.array([1.5, 2, 3]).dtype` printed `float64` though two of the three numbers are whole. Why?",
-    "read the third line of your output."
+    "`a * 2` doubled every number in the array, and `a + 1` added 1 to each. What do `temps * 2` and `temps + 1` do with the list?",
+    "add `print(temps * 2)` at the bottom and run it. Then add `print(temps + 1)`."
    ]
   ],
   "grading": [
    [
-    "The program runs and its output matches",
-    4
+    "Both programs run and both outputs match",
+    3
+   ],
+   [
+    "Ex 26 prediction table filled in before the run",
+    2
    ],
    [
     "Study Drills, each with a prediction written before the run",
-    2
+    1
    ],
    [
     "Break It",
@@ -2715,8 +2666,32 @@ export const lessons = [
   ],
   "titles": [
    [
+    26,
+    "Symbol Review"
+   ],
+   [
     27,
     "Arrays"
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 17,
+  "unit": 2,
+  "where": "site",
+  "points": 10,
+  "test": true,
+  "grading": [
+   [
+    "The Python Test: one sixth of the points for each passing test",
+    10
+   ]
+  ],
+  "titles": [
+   [
+    null,
+    "Python Test"
    ]
   ],
   "data": []
