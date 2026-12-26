@@ -450,20 +450,22 @@ export function examModule(ctx) {
   }
 
   // One row per question: the answer given, the points, and the key (choices) or the rubric rows (written).
+  // The source a question was about (a table, a log), closed until the student opens it, as in practice results.
+  const source = (it) => { const set = it.set && ctx.deck().sets?.[it.set]; return set ? ctx.sourcesHTML(set, false) : ""; };
   function resultsHTML(items, answers, marks) {
     return items.map((it, k) => {
       const a = answers[it.id] || {};
       if (isChoice(it)) {
         const ok = a.choice === it.answer;
         return `<details class="panel" ${ok ? "" : "open"}><summary><span class="chip ${ok ? "good" : "bad"}">${ok ? it.max : 0} / ${it.max}</span> ${k + 1}. ${esc(ctx.skillName(it.skill))}</summary>
-          <div class="stack">${it.stem ? `<p>${ctx.prose(it.stem)}</p>` : ""}${it.classes ? ctx.codeBlock(it.classes) : ""}${it.code ? ctx.codeBlock(it.code) : ""}<p><b>${ctx.prose(it.question)}</b></p>
+          <div class="stack">${source(it)}${it.stem ? `<p>${ctx.prose(it.stem)}</p>` : ""}${it.classes ? ctx.codeBlock(it.classes) : ""}${it.code ? ctx.codeBlock(it.code) : ""}<p><b>${ctx.prose(it.question)}</b></p>
           ${a.choice !== undefined && !ok ? `<div class="feedback no"><span class="verdict">Your answer: ${ctx.choiceText(it.choices[a.choice])}</span><p>${ctx.prose(it.why?.[a.choice] || "")}</p></div>` : a.choice === undefined ? `<div class="feedback no"><span class="verdict">Left blank.</span></div>` : ""}
           <div class="feedback ok"><span class="verdict">Answer: ${ctx.choiceText(it.choices[it.answer])}</span><p>${ctx.prose(it.why?.[it.answer] || "")}</p></div></div></details>`;
       }
       const m = marks[it.id];
       const got = m ? m.score * (it.type === "fr" ? (it.max || 1) : 1) : null;
       return `<details class="panel" open><summary><span class="chip ${got === null ? "" : got === it.max ? "good" : got > 0 ? "warn" : "bad"}">${got === null ? "not marked" : `${got} / ${it.max}`}</span> ${k + 1}. ${esc(it.title || ctx.skillName(it.skill))}</summary>
-        <div class="stack"><b>Your answer</b><div class="your">${esc(a.text || "(blank)")}</div>
+        <div class="stack">${source(it)}<b>Your answer</b><div class="your">${esc(a.text || "(blank)")}</div>
         ${m?.comment ? `<p><b>Comment:</b> ${esc(m.comment)}</p>` : ""}
         ${it.type === "fr" ? ctx.frExamplesHTML(it, m?.score || 0) : it.type === "wr" ? ctx.modelHTML(it, m?.score || 0, (m?.levels || []).every((x) => x === 2)) : it.rows ? ctx.solutionHTML(it, m?.score || 0) : ""}</div></details>`;
     }).join("");

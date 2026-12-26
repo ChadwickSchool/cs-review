@@ -2037,7 +2037,7 @@ function seedDemo(s, people) {
     if (demo) await Promise.all((params.has("lazy") ? allDecks.filter((d) => d.id === "csa") : allDecks).map(ready));
     backend = demo ? demoBackend({ adminGithubIds: teacherGithubIds, seed: seedDemo }) : await firebaseBackend(firebaseConfig, firebaseSdk, { adminGithubIds: teacherGithubIds });
     // Official exams (exams.js) use the page's own question views and scoring rows.
-    exams = examModule({ backend, view, $, $$, esc, toast, isChoice, rowsMax, keyOrders, mountItem, itemHTML, skillName, prose, codeBlock, choiceText,
+    exams = examModule({ backend, view, $, $$, esc, toast, isChoice, rowsMax, keyOrders, mountItem, itemHTML, sourcesHTML, skillName, prose, codeBlock, choiceText,
       frExamplesHTML, modelHTML, solutionHTML, scoreFR, scoreWR, scoreRubric, byLastName, courseById, displayName, teacherCourses,
       deck: () => deck, course: () => course, me: () => me, user: () => user,
       // An exam belongs to a course: open that course (one the person is in or teaches) and its questions first.
