@@ -65,9 +65,8 @@ export async function renderLessonList(view, api) {
   const w = await api.work().catch(() => null);
   view.innerHTML = `<section class="hero"><h1>Assignments</h1>
       <p class="muted">One for each class. You write and run the Python in the site's editor. At the command line bridge, the work moves to VS Code on your laptop.</p></section>
-    ${datesPanel([...lessons.filter((l) => !l.test).map((l) => ({ date: PYTHON_CLASS[l.n][2], name: `${id2(l.n)} · ${l.titles.map((t) => t[1]).join(" and ")}`, href: "#lesson-" + slug(l) })), ...PYTHON_TESTS.map((x) => ({ ...x, test: true }))])}
-    ${UNITS.map(([u, title]) => `<section class="panel"><h2>${u ? `Unit ${u} · ` : ""}${esc(title)}</h2><ol class="questlist lessons">${lessons.filter((l) => (l.unit ?? null) === u).map((l) => { const p = l.exercises ? progress(w, l) : null; return `<li><a href="#lesson-${slug(l)}"><span class="qdate">${id2(l.n)}<br><span class="small">${dayOf(PYTHON_CLASS[l.n][0])}</span></span><span class="qname">${name(l).map(esc).join("<br>")}</span><span class="qmeta">${l.where !== "site" ? `<span class="badge">${l.where === "game" ? "GameShell" : "VS Code"}</span>` : l.test ? '<span class="badge">In class</span>' : p.got === p.of ? '<span class="badge now">done</span>' : p.got ? `${p.got} of ${p.of} steps` : ""}</span></a></li>`; }).join("")}</ol></section>`).join("")}
-    <section class="panel small muted"><p>The rest of Unit 4, and Unit 5, the Project, come later. They use your own dataset.</p></section>`;
+    ${datesPanel([...lessons.filter((l) => !l.test && !l.inclass).map((l) => ({ date: PYTHON_CLASS[l.n][2], name: `${id2(l.n)} · ${l.titles.map((t) => t[1]).join(" and ")}`, href: "#lesson-" + slug(l) })), ...PYTHON_TESTS.map((x) => ({ ...x, test: true }))])}
+    ${UNITS.map(([u, title]) => `<section class="panel"><h2>${typeof u === "number" ? `Unit ${u} · ` : ""}${esc(title)}</h2><ol class="questlist lessons">${lessons.filter((l) => (l.unit ?? null) === u).map((l) => { const p = l.exercises ? progress(w, l) : null; return `<li><a href="#lesson-${slug(l)}"><span class="qdate">${id2(l.n)}<br><span class="small">${dayOf(PYTHON_CLASS[l.n][0])}</span></span><span class="qname">${name(l).map(esc).join("<br>")}</span><span class="qmeta">${l.where !== "site" ? `<span class="badge">${l.where === "game" ? "GameShell" : "VS Code"}</span>` : l.test ? '<span class="badge">In class</span>' : p.got === p.of ? '<span class="badge now">done</span>' : p.got ? `${p.got} of ${p.of} steps` : ""}</span></a></li>`; }).join("")}</ol></section>`).join("")}`;
 }
 export async function renderLesson(view, id, api) {
   const i = lessons.findIndex((l) => slug(l) === id); if (i < 0) { location.hash = "lessons"; return; }
@@ -75,7 +74,7 @@ export async function renderLesson(view, id, api) {
   const nav = `<nav class="questnav noprint"><a href="#lessons">All assignments</a><span>${prev ? `<a href="#lesson-${slug(prev)}">← ${id2(prev.n)}</a>` : ""}${next ? `<a href="#lesson-${slug(next)}">${id2(next.n)} →</a>` : ""}</span></nav>`;
   view.innerHTML = `<article class="quest">${nav}
     <section class="panel"><p class="small muted">${dayOf(PYTHON_CLASS[l.n][0])} · ${PYTHON_CLASS[l.n][1]} minutes</p><h1>${id2(l.n)} · ${name(l).map(esc).join(" and ")}</h1>
-      <p><b>${l.points} points. ${l.test ? "In class." : `Due ${dayOf(PYTHON_CLASS[l.n][2])}, at the start of class.`}</b></p>${l.lead ? md(l.lead) : ""}
+      <p><b>${l.points} points. ${l.test || l.inclass ? "In class." : `Due ${dayOf(PYTHON_CLASS[l.n][2])}, at the start of class.`}</b></p>${l.lead ? md(l.lead) : ""}
       <div id="lvideo" class="noprint"></div>
       ${l.exercises ? `<div class="row noprint"><a class="btn primary" href="#${workHash(l)}">Open the editor</a><span class="muted">${p.got} of ${p.of} steps done</span></div>` : ""}
       ${l.where === "game" ? (api.hasGame() ? '<div class="row noprint"><a class="btn primary" href="#missions">Open GameShell</a></div>' : '<p class="noprint"><b>GameShell is not on your account yet.</b> Ask to have it added.</p>') : ""}

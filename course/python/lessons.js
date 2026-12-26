@@ -1,5 +1,5 @@
 // Generated from the course's specs by site.py in the course folder's _builder. Change the spec, not this file.
-export const UNITS = [[1,"Python"],[2,"NumPy"],[3,"pandas"],[null,"Command Line Bridge"],[4,"Models"]];
+export const UNITS = [[1,"Python"],[2,"NumPy"],[3,"pandas"],[null,"Command Line Bridge"],[4,"Models"],[5,"The Project"],["after","After the Showcase"]];
 export const lessons = [
  {
   "n": 1,
@@ -4780,6 +4780,399 @@ export const lessons = [
    [
     "Study Drills and Break It",
     2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 35,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A35.md`, in your repository.\n\n**If `evidence/A35.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A37 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a35\n```\n\n*You should see* `Switched to a new branch 'a35'`.\n\n## Ex 54 · Nearest Neighbors in scikit-learn\n\nYou wrote nearest neighbors by hand in Ex 35. Here it is two lines, so there is time for a question you could not ask before: how many neighbors should vote?\n\n## Type this\n\nMake `ex54.py`.\n\n```\n# ex54.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.preprocessing import StandardScaler\n\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nTARGET = \"species\"\nSHOW = [1, 3, 5, 10, 25]\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna()\nX_train, X_test, y_train, y_test = train_test_split(df[FEATURES], df[TARGET], test_size=0.3, random_state=0)\nscaler = StandardScaler().fit(X_train)\ntrain_scaled, test_scaled = scaler.transform(X_train), scaler.transform(X_test)\n\nraw, scaled = [], []\nfor k in range(1, 26):\n    model = KNeighborsClassifier(n_neighbors=k)\n    raw.append(model.fit(X_train, y_train).score(X_test, y_test))\n    scaled.append(model.fit(train_scaled, y_train).score(test_scaled, y_test))\n\nprint(\" k   raw scaled\")\nfor k in SHOW:\n    print(f\"{k:2} {raw[k - 1]:5.2f} {scaled[k - 1]:6.2f}\")\n\nplt.plot(range(1, 26), raw, label=\"raw\")\nplt.plot(range(1, 26), scaled, label=\"scaled\")\nplt.xlabel(\"neighbors that vote\")\nplt.ylabel(\"test accuracy\")\nplt.legend()\nplt.savefig(\"plots/ex54_k.png\")\n```\n\n```\nuv run ex54.py\n```\n\n## You should see\n\n```\n k   raw scaled\n 1  0.87   0.98\n 3  0.87   1.00\n 5  0.85   1.00\n10  0.81   1.00\n25  0.79   0.99\n```\n\nOpen `plots/ex54_k.png`. Each line is 25 models.\n\nPaste your output under `## Ex 54 output`.\n\n**Nearest neighbors measures distance, so the units matter.** A penguin's mass is in the thousands and its bill is under 60, so without scaling the mass decides who is near. A tree does not care about units. Nearest neighbors does.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `TARGET` to `\"sex\"`. Predict whether scaling still helps.\n2. Change `range(1, 26)` to `range(1, 234)` in all three places, and `SHOW` to `[1, 25, 100, 150, 233]`. There are 233 train penguins. Predict the scaled score when all 233 vote.\n3. Take `\"body_mass_g\"` out of `FEATURES`. Predict whether the raw scores go up or down.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `range(1, 26)` to `range(0, 26)` in the `for` line that makes the models.\n2. Take `.dropna()` off the `read_csv` line. Paste the line that starts with `ValueError`.\n\n## Common Student Questions\n\n**Why is the scaler fit on the train rows only?** The test rows stand for penguins nobody has measured yet. Their averages cannot be known in advance.\n\n**What does `fit` do here? Nothing is learned.** It keeps the train rows. All the work is in `predict`, which looks for the nearest ones.\n\n**What happens in a tie?** With 2 neighbors that disagree, scikit-learn takes the class that comes first in `classes_`. An odd number avoids most ties between two classes.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex54.py plots/ evidence/A35.md\n```\n\n```\ngit commit -m \"A35: ex54\"\n```\n\n```\ngit push -u origin a35\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A35.md`.\n\n**1.** In the picture, which line is higher at every k, and what happens to the other one as k grows?\n*How to get it:* open `plots/ex54_k.png`, or read the two columns of your output.\n\n**2.** In Drill 2, all 233 train penguins vote on every answer. What does the model say for every test penguin, and why is the score still not 0?\n*How to get it:* add `print(y_train.value_counts())` at the bottom.\n\n**3.** Your Ex 35 also scaled the measurements. What did it do about that, and which line of `ex54.py` does the same job?\n*How to get it:* open `ex35.py` and look for the mean and the standard deviation.",
+  "titles": [
+   [
+    54,
+    "Nearest Neighbors in scikit-learn"
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output is pasted",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    2
+   ],
+   [
+    "Break It lines pasted",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 39,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A39.md`, in your repository.\n\n**If `evidence/A39.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A35 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a39\n```\n\n*You should see* `Switched to a new branch 'a39'`.\n\n## Ex 60 · Pipelines\n\nReal rows have blanks, words, and numbers in different units. A pipeline does every repair in order and then fits the model, all from one `fit`.\n\n## Type this\n\nMake `ex60.py`.\n\n```\n# ex60.py\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nNUMBERS = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nCATEGORIES = [\"species\", \"island\"]\nTARGET = \"sex\"\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=[TARGET])\ndf.loc[df.index[::10], \"body_mass_g\"] = None  # every tenth penguin was not weighed\nX_train, X_test, y_train, y_test = train_test_split(df[NUMBERS + CATEGORIES], df[TARGET], test_size=0.3, random_state=0)\nprint(\"blanks in train:\", X_train.isna().sum().sum(), \"in test:\", X_test.isna().sum().sum())\n\nnumbers = make_pipeline(SimpleImputer(strategy=\"median\"), StandardScaler())\ncolumns = ColumnTransformer([\n    (\"numbers\", numbers, NUMBERS),\n    (\"words\", OneHotEncoder(handle_unknown=\"ignore\"), CATEGORIES),\n])\nmodel = make_pipeline(columns, LogisticRegression())\nmodel.fit(X_train, y_train)\n\nprint(X_train.shape[1], \"columns in,\", columns.transform(X_train).shape[1], \"columns out\")\nprint(columns.get_feature_names_out().tolist())\nfilled = columns.named_transformers_[\"numbers\"][0].statistics_\nprint(\"a blank mass becomes\", filled[3])\nprint(f\"train {model.score(X_train, y_train):.3f} test {model.score(X_test, y_test):.3f}\")\nprint(\"five folds\", cross_val_score(model, X_train, y_train, cv=5).round(3))\n\n# A penguin nobody weighed, from an island that is not in the file.\nnew = pd.DataFrame([[45.0, 18.0, 200, None, \"Gentoo\", \"Deception\"]], columns=NUMBERS + CATEGORIES)\nprint(model.predict(new)[0], model.predict_proba(new).round(2))\n```\n\n```\nuv run ex60.py\n```\n\n## You should see\n\n```\nblanks in train: 24 in test: 10\n6 columns in, 10 columns out\n['numbers__bill_length_mm', 'numbers__bill_depth_mm', 'numbers__flipper_length_mm', 'numbers__body_mass_g', 'words__species_Adelie', 'words__species_Chinstrap', 'words__species_Gentoo', 'words__island_Biscoe', 'words__island_Dream', 'words__island_Torgersen']\na blank mass becomes 4075.0\ntrain 0.910 test 0.910\nfive folds [0.872 0.851 0.872 0.913 0.913]\nmale [[0.29 0.71]]\n```\n\nPaste your output under `## Ex 60 output`.\n\n**Everything a pipeline learns, it learns from the rows given to `fit`.** The median, the means, and the list of islands all come from the train rows. In cross-validation they are learned again for every fold, so no fold sees its own answers early.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `CATEGORIES` to `[\"species\"]`, and take `\"Deception\"` out of the `new` line. Predict how many columns come out.\n2. Change `strategy=\"median\"` to `strategy=\"mean\"`. Predict whether the test score changes.\n3. Add `print(model[-1].coef_.round(2))` at the bottom. `model[-1]` is the last step. Predict how many numbers it prints.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Take out `SimpleImputer(strategy=\"median\"), `. Paste the line that starts with `ValueError`.\n2. Take out `handle_unknown=\"ignore\"`. Paste the last line.\n\n## Common Student Questions\n\n**Why not fill the blanks in pandas first?** You could, but you would use the whole file, test rows included. You would also have to remember to do the same to every new row.\n\n**Why the median and not 0?** A penguin that weighs 0 grams would pull the model. The median is an ordinary penguin.\n\n**What are `numbers__` and `words__` in the names?** The names you gave the two parts of the `ColumnTransformer`, and then the column.\n\n## Ex 61 · A Baseline on Your Dataset\n\nEverything from here to the showcase uses your dataset. `mydata.py` holds it, so every later program can start with `from mydata import`. First you run it on the cars, to see it work.\n\n## Type this first\n\nMake `mydata.py`. It prints nothing by itself.\n\n```\n# mydata.py\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nFILE = \"data/mpg.csv\"\nTARGET = \"mpg\"\nNUMBERS = [\"cylinders\", \"displacement\", \"horsepower\", \"weight\", \"acceleration\", \"model_year\"]\nCATEGORIES = [\"origin\"]\nMETRIC = \"neg_mean_absolute_error\"\n\ndf = pd.read_csv(FILE).dropna(subset=[TARGET])\nif len(df) > 5000:\n    df = df.sample(5000, random_state=0)\nX = df[NUMBERS + CATEGORIES]\ny = df[TARGET]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)\n\ndef prepare(model, numbers=NUMBERS, categories=CATEGORIES):\n    \"\"\"Put the repairs in front of a model.\"\"\"\n    fix_numbers = make_pipeline(SimpleImputer(strategy=\"median\"), StandardScaler())\n    fix_words = make_pipeline(SimpleImputer(strategy=\"most_frequent\"), OneHotEncoder(handle_unknown=\"ignore\"))\n    columns = ColumnTransformer([(\"numbers\", fix_numbers, numbers), (\"words\", fix_words, categories)])\n    return make_pipeline(columns, model)\n\ndef scores(model):\n    \"\"\"Five cross-validated scores on the train rows.\"\"\"\n    return abs(cross_val_score(model, X_train, y_train, cv=5, scoring=METRIC))\n```\n\n## Type this second\n\nMake `ex61.py`.\n\n```\n# ex61.py\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.linear_model import LinearRegression\n\nfrom mydata import METRIC, TARGET, X_test, X_train, prepare, scores\n\nprint(\"predict\", TARGET, \"scored by\", METRIC)\nprint(len(X_train), \"train rows,\", len(X_test), \"test rows put away\")\nfor name, model in [(\"simplest guess\", DummyRegressor()), (\"first model\", LinearRegression())]:\n    five = scores(prepare(model))\n    print(f\"{name:14} {five.mean():.3f}  lowest {five.min():.3f} highest {five.max():.3f}\")\n```\n\n```\nuv run ex61.py\n```\n\n## You should see\n\n```\npredict mpg scored by neg_mean_absolute_error\n318 train rows, 80 test rows put away\nsimplest guess 6.511  lowest 6.245 highest 6.867\nfirst model    2.539  lowest 2.093 highest 2.777\n```\n\n**A baseline is the score of a model that does not look.** `DummyRegressor` always answers the average mileage. A model that cannot beat it has learned nothing.\n\n## Now your dataset\n\n1. In `mydata.py`, change `FILE` and `TARGET`.\n2. Change `NUMBERS` to your number columns. Leave out the target, and leave out ID numbers and row numbers.\n3. Change `CATEGORIES` to your columns of words that have fewer than about 20 different values. Leave out names. If you have none, write `CATEGORIES = []`.\n4. Change `METRIC` with this table.\n\n| Your target is | Change `METRIC` to | It means | Better is |\n|---|---|---|---|\n| a number | `\"neg_mean_absolute_error\"` | the typical miss, in the units of the target | lower |\n| a category | `\"accuracy\"` | the share of right answers | higher |\n\n**If your target is a category,** also change `ex61.py`: `DummyRegressor` becomes `DummyClassifier`, and `LinearRegression` becomes `LogisticRegression`, in the `import` lines and in the `for` line. Write `LogisticRegression(max_iter=1000)` in the `for` line.\n\n```\nuv run ex61.py\n```\n\nPaste the output under `## My baseline`. Then finish this sentence: always guessing scores (number), my first model scores (number), so the columns tell it (something, or nothing) about (target).\n\n*If it broke:*\n\n- `KeyError` and a list of names means a column is spelled wrong. Copy the names from section 2 of your Ex 45 output.\n- `Cannot use median strategy with non-numeric data` means a column of words is in `NUMBERS`. Move it to `CATEGORIES`, or clean it with Ex 39.\n- `Unknown label type: continuous` means your target is a number and the model is for a category. `could not convert string to float` is the opposite.\n- A score of `nan` means `METRIC` is for the other kind of target.\n\n## Common Student Questions\n\n**Why does `scores` use `abs`?** scikit-learn makes every score higher for better, so it makes a miss negative. `abs` turns it back into a miss.\n\n**When do I use the test rows?** Once, in Project 4. Until then every score comes from cross-validation on the train rows.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex60.py ex61.py mydata.py evidence/A39.md\n```\n\n```\ngit commit -m \"A39: ex60, ex61, and a baseline on my data\"\n```\n\n```\ngit push -u origin a39\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A39.md`.\n\n**1.** In `ex60.py`, 6 columns went in and more came out. Which columns turned into several, and how many did each make?\n*How to get it:* count the names that start with `words__` in your output.\n\n**2.** A blank mass was filled with the number in your output. Which penguins was it computed from, and why not from all of them?\n*How to get it:* read the `model.fit` line and look at what it is given.\n\n**3.** Look at the lowest and highest of the five scores of your first model on your own dataset. Is every one of the five better than the average of the simplest guess?\n*How to get it:* read the last two lines of your `## My baseline` output.",
+  "titles": [
+   [
+    60,
+    "Pipelines"
+   ],
+   [
+    61,
+    "A Baseline on Your Dataset"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex60.py` and `ex61.py` run and both outputs are pasted",
+    3
+   ],
+   [
+    "The baseline on your dataset, with the sentence finished",
+    2
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 42,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A42.md`, in your repository.\n\n**If `evidence/A42.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A39 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a42\n```\n\n*You should see* `Switched to a new branch 'a42'`.\n\n## Ex 65 · A Spam Filter\n\nIn Ex 64 you turned twelve messages into counts by hand. `data/sms.csv` has 1,588 real text messages from the early 2000s, and each one is labeled `spam` or `ham`. Ham means not spam.\n\n## Type this\n\nMake `ex65.py`.\n\n```\n# ex65.py\nimport pandas as pd\nfrom sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import make_pipeline\n\ndf = pd.read_csv(\"data/sms.csv\")\nprint(df[\"label\"].value_counts().to_dict())\nX_train, X_test, y_train, y_test = train_test_split(df[\"message\"], df[\"label\"], test_size=0.25, random_state=0)\n\nmodel = make_pipeline(CountVectorizer(), MultinomialNB())\nmodel.fit(X_train, y_train)\npredicted = model.predict(X_test)\nprint(f\"always ham {(y_test == 'ham').mean():.3f} model {model.score(X_test, y_test):.3f}\")\nprint(pd.DataFrame(confusion_matrix(y_test, predicted), index=[\"is ham\", \"is spam\"], columns=[\"says ham\", \"says spam\"]))\n\n# How much more common is each word in spam than in ham?\nwords = model[0].get_feature_names_out()\npush = pd.Series(model[1].feature_log_prob_[1] - model[1].feature_log_prob_[0], index=words)\nprint(\"toward spam:\", push.nlargest(10).index.tolist())\nprint(\"toward ham: \", push.nsmallest(10).index.tolist())\n\nfor message in [\"Congratulations! Claim your free prize now\", \"are you coming to practice\", \"free at lunch?\"]:\n    print(f\"{model.predict_proba([message])[0, 1]:.3f} {message}\")\n```\n\n```\nuv run ex65.py\n```\n\n## You should see\n\n```\n{'ham': 1200, 'spam': 388}\nalways ham 0.778 model 0.972\n         says ham  says spam\nis ham        304          5\nis spam         6         82\ntoward spam: ['claim', 'prize', 'www', 'cash', 'urgent', 'contact', 'mobile', '500', 'guaranteed', 'nokia']\ntoward ham:  ['me', 'how', 'its', 'come', 'going', 'lor', 'my', 'da', 'he', 'day']\n1.000 Congratulations! Claim your free prize now\n0.018 are you coming to practice\n0.085 free at lunch?\n```\n\nPaste your output under `## Ex 65 output`.\n\n**Naive Bayes gives every word a push toward spam or toward ham and adds the pushes up.** It is called naive because it treats each word as if the others were not there.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Write a message of your own that you think will fool the filter, spam that looks like ham. Add it to the list in the `for` line. Predict its number.\n2. Add `print(model.predict_proba([\"xylophone\"])[0].round(3))` at the bottom. The word is not in the file. Predict the two numbers.\n3. Change `CountVectorizer()` to `CountVectorizer(ngram_range=(1, 2))`, so pairs of words count too. Predict whether more spam gets caught.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. In the last line, change `[message]` to `message`. Paste the line that starts with `ValueError`.\n2. Take `CountVectorizer(), ` out of the pipeline. Paste the line that starts with `ValueError`.\n\n## Common Student Questions\n\n**Which mistake is worse, a missed spam or a blocked friend?** You decide. Most filters are set to block fewer friends and let some spam through.\n\n**Where are these messages from?** The SMS Spam Collection, by Almeida and Hidalgo, in the UCI repository. This file is a part of it. Messages that do not belong in a classroom were taken out.\n\n**Would this work on spam today?** Not well. Nobody offers you a ringtone now. A filter has to be trained again as spam changes.\n\n## Ex 66 · How Models Lie\n\nThree experiments, each with a result that looks good. All three are broken. Type them, read the claims, and find what is wrong before you do the drills.\n\n## Type this\n\nMake `ex66.py`.\n\n```\n# ex66.py\nimport numpy as np\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import recall_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\ncars = pd.read_csv(\"data/mpg.csv\").dropna()\n\n# Experiment 1. Predict mileage from what is on the spec sheet.\ncars[\"fuel_for_100_miles\"] = (100 / cars[\"mpg\"]).round(2)\nFEATURES = [\"weight\", \"horsepower\", \"fuel_for_100_miles\"]\nX_train, X_test, y_train, y_test = train_test_split(cars[FEATURES], cars[\"mpg\"], random_state=0)\ntree = DecisionTreeRegressor(random_state=0).fit(X_train, y_train)\nprint(f\"1. R squared on test rows: {tree.score(X_test, y_test):.3f}\")\n\n# Experiment 2. Predict coin flips from five random numbers.\nrng = np.random.default_rng(0)\nX = rng.normal(size=(2200, 5))\nflips = rng.integers(0, 2, size=2200)\nbest = 0\nfor seed in range(200):\n    forest = RandomForestClassifier(n_estimators=3, random_state=seed).fit(X[:150], flips[:150])\n    score = forest.score(X[150:200], flips[150:200])\n    if score > best:\n        best, winner = score, forest\nprint(f\"2. Accuracy on 50 test flips: {best:.2f}\")\n\n# Experiment 3. Find the cars that get 37 miles per gallon or more.\ntarget = cars[\"mpg\"] >= 37\nX_train, X_test, y_train, y_test = train_test_split(cars[[\"acceleration\"]], target, random_state=0)\nfinder = LogisticRegression().fit(X_train, y_train)\nprint(f\"3. Accuracy on test rows: {finder.score(X_test, y_test):.3f}\")\n```\n\n```\nuv run ex66.py\n```\n\n## You should see\n\n```\n1. R squared on test rows: 0.994\n2. Accuracy on 50 test flips: 0.64\n3. Accuracy on test rows: 0.939\n```\n\nWrite what is wrong with each one under `## Ex 66 what is wrong`. Do it before the drills, because the drills show the answers.\n\nPaste your output under `## Ex 66 output`.\n\n**A score is only as honest as the way it was made.** When a result is better than you expected, look for these three before you celebrate.\n\n## Study Drills\n\nEach drill uncovers one lie. Write your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Experiment 1. Take `\"fuel_for_100_miles\"` out of `FEATURES`. Predict the new R squared.\n2. Experiment 2. Add `print(winner.score(X[200:], flips[200:]))` at the bottom. It tests the winner on 2,000 flips that nobody has used. Predict the accuracy.\n3. Experiment 3. Add `print(recall_score(y_test, finder.predict(X_test)), y_test.sum())` at the bottom. Predict how many of the high mileage cars it finds.\n\n## Common Student Questions\n\n**How would I notice a leaked column in my own data?** Ask when each column is known. If it is filled in after the thing you want to predict, or worked out from it, take it out.\n\n**Is trying many models cheating?** No. Choosing with the test rows is. Choose with cross-validation on the train rows, and use the test rows once.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex65.py ex66.py evidence/A42.md\n```\n\n```\ngit commit -m \"A42: ex65 and ex66\"\n```\n\n```\ngit push -u origin a42\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A42.md`.\n\n**1.** In the table from `ex65.py`, how many friends' messages were called spam, and how much spam got through? Which kind of mistake would you rather have?\n*How to get it:* read the two numbers that are not on the diagonal of the table.\n\n**2.** Your third message, \"free at lunch?\", has the word `free` in it. What number did it get? What does the number become when you add the word `prize`?\n*How to get it:* read the last line of your output, then change the message to `free at lunch? prize` and run it.\n\n**3.** Which of the three lies is most likely to happen with your own dataset? Name the column, the step, or the class that could cause it.\n*How to get it:* read `NUMBERS`, `CATEGORIES`, and `TARGET` in `mydata.py`.",
+  "titles": [
+   [
+    65,
+    "A Spam Filter"
+   ],
+   [
+    66,
+    "How Models Lie"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex65.py` and `ex66.py` run and both outputs are pasted",
+    3
+   ],
+   [
+    "What is wrong with each experiment, written before the drills",
+    2
+   ],
+   [
+    "Study Drills and Break It",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 43,
+  "unit": 4,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A43.md`, in your repository.\n\n**If `evidence/A43.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A42 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a43\n```\n\n*You should see* `Switched to a new branch 'a43'`.\n\n## Ex 67 · Who Does the Model Fail?\n\nOne accuracy covers everyone at once. It can hide a group the model gets wrong much more often than the rest.\n\n## Type this\n\nMake `ex67.py`.\n\n```\n# ex67.py\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import KFold, cross_val_predict\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna()\nX = pd.get_dummies(df[FEATURES])\nfolds = KFold(n_splits=5, shuffle=True, random_state=0)\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\n\n# Every penguin is predicted once, by a model that never saw it.\ndf[\"predicted\"] = cross_val_predict(model, X, df[\"sex\"], cv=folds)\ndf[\"wrong\"] = df[\"predicted\"] != df[\"sex\"]\nprint(f\"accuracy {1 - df['wrong'].mean():.3f}\")\n\nfor group in [\"species\", \"sex\", [\"species\", \"sex\"]]:\n    table = df.groupby(group)[\"wrong\"].agg([\"size\", \"sum\", \"mean\"]).round(3)\n    table.columns = [\"penguins\", \"wrong\", \"error rate\"]\n    print(table)\n```\n\n```\nuv run ex67.py\n```\n\n## You should see\n\n```\naccuracy 0.892\n           penguins  wrong  error rate\nspecies                               \nAdelie          146     17       0.116\nChinstrap        68     10       0.147\nGentoo          119      9       0.076\n        penguins  wrong  error rate\nsex                                \nfemale       165     18       0.109\nmale         168     18       0.107\n                  penguins  wrong  error rate\nspecies   sex                                \nAdelie    female        73      5       0.068\n          male          73     12       0.164\nChinstrap female        34      8       0.235\n          male          34      2       0.059\nGentoo    female        58      5       0.086\n          male          61      4       0.066\n```\n\nPaste your output under `## Ex 67 output`.\n\n**The model looks fine overall and fails one small group.** It was never told the species, so it judges a small kind of penguin by rules that fit the others. When models judge people, a gap like this is not a detail.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `df[FEATURES]` to `df[FEATURES + [\"species\"]]`. Now the model knows the species. Predict which group changes most.\n2. Change `[\"species\", \"sex\", [\"species\", \"sex\"]]` to `[\"island\", \"year\"]`. Predict whether one island is much worse than the others.\n\n## Break It\n\nMake one change, run it, paste the last line of the error, and undo the change.\n\n1. Change `[\"species\", \"sex\", [\"species\", \"sex\"]]` to `[\"color\"]`.\n\n## Common Student Questions\n\n**Is a group of 34 enough to judge?** It is enough to look closer. One penguin moves its error rate by 3 points, so a small difference between small groups can be luck.\n\n**Should a model be told the group?** It helped here. With people it depends on the group, on the law, and on what the model decides. Ask before you add such a column.\n\n## Ex 68 · Save It and Ship It\n\nTraining happens once. Predicting happens whenever someone asks. So they are two programs, with a file between them.\n\n## Type this first\n\nMake `ex68.py`. It trains the model and saves it.\n\n```\n# ex68.py\nimport joblib\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nFEATURES = [\"horsepower\", \"weight\", \"model_year\"]\n\ncars = pd.read_csv(\"data/mpg.csv\").dropna()\nmodel = make_pipeline(StandardScaler(), RandomForestRegressor(random_state=0))\nmodel.fit(cars[FEATURES], cars[\"mpg\"])\njoblib.dump(model, \"cars.joblib\")\nprint(\"trained on\", len(cars), \"cars and saved\")\n```\n\n## Type this second\n\nMake `predict_car.py`. It loads the model and answers.\n\n```\n# predict_car.py\nimport sys\n\nimport joblib\nimport pandas as pd\n\nFEATURES = [\"horsepower\", \"weight\", \"model_year\"]\n\nif len(sys.argv) != 4:\n    print(\"Usage: uv run predict_car.py horsepower weight model_year\")\n    sys.exit(1)\n\nmodel = joblib.load(\"cars.joblib\")\ncar = pd.DataFrame([[float(x) for x in sys.argv[1:]]], columns=FEATURES)\nprint(f\"{model.predict(car)[0]:.1f} miles per gallon\")\n```\n\n## Run them in the wrong order\n\n```\nuv run predict_car.py 130 3500 70\n```\n\n*You should see* an error, because there is no model yet. Paste the last line under `## Ex 68 output`.\n\n## Now in the right order\n\n```\nuv run ex68.py\n```\n\n```\nuv run predict_car.py 130 3500 70\n```\n\n## You should see\n\n```\ntrained on 392 cars and saved\n17.6 miles per gallon\n```\n\nPaste both lines under `## Ex 68 output`.\n\n**The saved file holds the whole pipeline.** The scaler's means went into it with the forest, so `predict_car.py` does not have to know that scaling exists.\n\n## Keep the model out of Git\n\n```\necho \"*.joblib\" >> .gitignore\n```\n\n```\ngit status --short\n```\n\n*You should see* `.gitignore` and your two programs, and not `cars.joblib`. Anyone can make that file again by running `ex68.py`.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed.\n\n1. `uv run predict_car.py 65 2000 82`\n2. The same car, built in 1970: `uv run predict_car.py 65 2000 70`\n3. A car from 2027: `uv run predict_car.py 65 2000 2027`. The model has only seen cars from 1970 to 1982. Predict whether it complains.\n4. `uv run predict_car.py 900 9000 70`\n\n## Break It\n\nRun each one and paste the last line.\n\n1. `uv run predict_car.py 130 3500`\n2. `uv run predict_car.py fast 3500 70`\n\n## Common Student Questions\n\n**Can I send someone the `.joblib` file?** Yes, but only open one from a person you trust. Loading it can run code.\n\n**Why does it train on all the cars, with no test rows?** The testing is finished by now. The model you ship should learn from every row you have.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add .gitignore ex67.py ex68.py predict_car.py evidence/A43.md\n```\n\n```\ngit commit -m \"A43: ex67 and ex68\"\n```\n\n```\ngit push -u origin a43\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A43.md`.\n\n**1.** Which species and sex has the highest error rate, and how does it compare with the overall error rate? Would you have found it from the accuracy alone?\n*How to get it:* read the last table of your `ex67.py` output, and subtract the accuracy from 1.\n\n**2.** In Drill 3 of Ex 68, what did the model say about a car from 2027? Compare it with Drill 1, the same car from 1982. Why did it not warn you?\n*How to get it:* read the two lines you pasted.\n\n**3.** Which column of your own dataset would you use to check whether the model fails one group? Why that one?\n*How to get it:* read the names in `CATEGORIES` in `mydata.py`, and pick one where a mistake would matter. If you have none, pick a number column to split at its median.",
+  "titles": [
+   [
+    67,
+    "Who Does the Model Fail?"
+   ],
+   [
+    68,
+    "Save It and Ship It"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex67.py`, `ex68.py`, and `predict_car.py` run and their outputs are pasted",
+    4
+   ],
+   [
+    "Study Drills and Break It",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 46,
+  "unit": 5,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A46.md`, in your repository.\n\n**If `evidence/A46.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A43 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a46\n```\n\n*You should see* `Switched to a new branch 'a46'`.\n\n## Project 1 · Question and Baseline\n\nThe project has five parts, one for each class, and then the showcase. Everything is about your dataset. The outputs shown here are from the cars, so that you can see the shape.\n\n## Step A. Write the question\n\nMake a file named `PROJECT.md` in the top folder. Type this into it.\n\n```\n# A title for your project\n\n## Question\n\nGiven (the columns), predict (the target), so that (who would use it, and for what).\n\n## Data\n\nWhere the file came from, how many rows it has, and what one row is.\n\n## Score\n\nHow the model is scored, why that fits, and the score to beat.\n\n## Features\n\n## Model\n\n## Mistakes\n```\n\nFill in **Question** and **Data**. Take your question from `evidence/A29.md` and make it better. *\"Given a car's weight, power, and year, predict its mileage, so that a buyer can check an ad\"* is a question. *\"Predict mpg\"* is not.\n\n## Step B. Choose the score\n\n| Your target | `METRIC` in `mydata.py` | Use it when |\n|---|---|---|\n| a number | `\"neg_mean_absolute_error\"` | always, for this project |\n| a category | `\"accuracy\"` | the classes are about the same size |\n| a category | `\"balanced_accuracy\"` | one class is more than about 70 percent of the rows |\n\nBalanced accuracy is the average of the recall of each class, so always giving the same answer cannot score well. It would have caught the third lie in Ex 66.\n\n## Step C. Type this\n\nMake `project1.py`.\n\n```\n# project1.py\nfrom sklearn.dummy import DummyClassifier, DummyRegressor\nfrom sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor\n\nfrom mydata import CATEGORIES, METRIC, NUMBERS, TARGET, X_test, X_train, prepare, scores, y_train\n\nNUMBER_TARGET = METRIC == \"neg_mean_absolute_error\"\nif NUMBER_TARGET:\n    guess, tree = DummyRegressor(), DecisionTreeRegressor(max_depth=3, random_state=0)\n    print(y_train.describe().round(2))\nelse:\n    guess, tree = DummyClassifier(), DecisionTreeClassifier(max_depth=3, random_state=0)\n    print(y_train.value_counts(normalize=True).round(3))\n\nprint(len(X_train), \"train rows,\", len(X_test), \"test rows\")\nprint(f\"score to beat {scores(prepare(guess)).mean():.3f}\")\n\nprint(\"one column at a time:\")\nalone = {}\nfor column in NUMBERS + CATEGORIES:\n    numbers = [column] if column in NUMBERS else []\n    words = [column] if column in CATEGORIES else []\n    alone[column] = scores(prepare(tree, numbers, words)).mean()\nfor column in sorted(alone, key=alone.get, reverse=not NUMBER_TARGET):\n    print(f\"{alone[column]:8.3f} {column}\")\n```\n\n```\nuv run project1.py\n```\n\n*You should see,* for the cars:\n\n```\ncount    318.00\nmean      23.57\nstd        7.78\nmin        9.00\n25%       17.50\n50%       23.00\n75%       29.00\nmax       46.60\nName: mpg, dtype: float64\n318 train rows, 80 test rows\nscore to beat 6.511\none column at a time:\n   3.144 horsepower\n   3.265 weight\n   3.302 displacement\n   3.603 cylinders\n   5.067 origin\n   5.171 model_year\n   5.686 acceleration\n```\n\nPaste yours under `## Project 1 output`.\n\n**The last list scores a small tree that sees one column and nothing else.** The best column is first.\n\n## Step D. Look for a leak\n\nA column that is nearly perfect by itself is a warning, not good news. Ask one question about each of your top three columns: would I know this before I know the target? If the answer is no, take it out of `mydata.py` and run `project1.py` again.\n\n## Step E. Write down the score to beat\n\nFill in **Score** in `PROJECT.md`, with your number.\n\n*If it broke:*\n\n- `KeyError` means a column name in `mydata.py` is spelled wrong.\n- A warning about `The least populated class in y` means a class has fewer than 5 rows. Drop its rows under the `df =` line in `mydata.py`: `df = df[df[TARGET] != \"the small class\"]`.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add PROJECT.md project1.py mydata.py evidence/A46.md\n```\n\n```\ngit commit -m \"A46: question, score, and baseline\"\n```\n\n```\ngit push -u origin a46\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A46.md`.\n\n**1.** Say your score to beat in a full sentence, with units or percent, to someone who has not taken this course. What would a model that scores exactly that be doing?\n*How to get it:* read the `score to beat` line of your output.\n\n**2.** Which single column does best alone, and how far is it past the score to beat? Did you expect that one?\n*How to get it:* read the first line of the list and the `score to beat` line.\n\n**3.** Is any column alone no better than the score to beat? Does that mean it is useless?\n*How to get it:* compare the bottom of the list with the `score to beat` line.",
+  "titles": [
+   [
+    null,
+    "Project 1, Question and Baseline"
+   ]
+  ],
+  "grading": [
+   [
+    "`PROJECT.md` has the question, with a user, and the data",
+    3
+   ],
+   [
+    "`project1.py` runs on your dataset and its output is pasted",
+    2
+   ],
+   [
+    "The top three columns checked for leaks",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 47,
+  "unit": 5,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A47.md`, in your repository.\n\n**If `evidence/A47.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A46 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a47\n```\n\n*You should see* `Switched to a new branch 'a47'`.\n\n## Project 2 · Features\n\nToday you find out which columns earn their place, and you make one new column of your own.\n\n## Type this\n\nMake `project2.py`.\n\n```\n# project2.py\nfrom sklearn.ensemble import RandomForestClassifier, RandomForestRegressor\n\nfrom mydata import CATEGORIES, METRIC, NUMBERS, prepare, scores\n\nif METRIC == \"neg_mean_absolute_error\":\n    forest = RandomForestRegressor(n_estimators=50, random_state=0)\nelse:\n    forest = RandomForestClassifier(n_estimators=50, random_state=0)\n\neverything = scores(prepare(forest)).mean()\nprint(f\"{everything:8.3f} with every column\")\nfor column in NUMBERS + CATEGORIES:\n    numbers = [c for c in NUMBERS if c != column]\n    words = [c for c in CATEGORIES if c != column]\n    without = scores(prepare(forest, numbers, words)).mean()\n    print(f\"{without:8.3f} without {column}\")\n```\n\n```\nuv run project2.py\n```\n\n*You should see,* for the cars:\n\n```\n   2.067 with every column\n   2.049 without cylinders\n   2.145 without displacement\n   2.025 without horsepower\n   2.101 without weight\n   2.006 without acceleration\n   2.759 without model_year\n   2.083 without origin\n```\n\nOn a Mac, a score from the forest can differ from these by about 0.02.\n\nPaste yours under `## Before the new column`.\n\n**Each line is a forest trained without one column.** If the score gets worse without it, the forest was using it. For the cars, `model_year` is the one that matters most. The others can cover for each other.\n\n## Make a new column\n\nThink of one column that says something the others do not say directly.\n\n| Idea | Example |\n|---|---|\n| a ratio | weight for each horsepower |\n| a difference | goals scored minus goals allowed |\n| a yes or no | is it a weekend |\n| a part of a date or a word | the month, or the length of a title |\n\n1. Write what you expect it to do in the evidence file.\n2. Add one line to `mydata.py`, above the line that starts with `X =`. For the cars it was this:\n\n```\ndf[\"pounds_per_horsepower\"] = df[\"weight\"] / df[\"horsepower\"]\n```\n\n3. Add its name to `NUMBERS`, or to `CATEGORIES` if it is a word.\n4. Run `project2.py` again and paste the output under `## After the new column`.\n\nFor the cars, the score went from 2.067 to 2.071. **The new column did nothing,** because the forest already had both of its parts. That is a common result, and it is worth writing down.\n\n*If it broke:* `Input X contains infinity` means you divided by 0. Add 1 to the bottom of the fraction.\n\n## Decide\n\nKeep a column only if you can say why. Take out any column that makes the score better when it is gone and that you cannot defend. Then fill in **Features** in `PROJECT.md`: the columns you use, the one that matters most, and what happened to your new one.\n\n**Commit before you tune anything.** From here on, the columns stay the same.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add PROJECT.md project2.py mydata.py evidence/A47.md\n```\n\n```\ngit commit -m \"A47: features\"\n```\n\n```\ngit push -u origin a47\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A47.md`.\n\n**1.** Which column hurt the score most when it was gone? Was it also the best one alone in Project 1?\n*How to get it:* compare your first output with the list in `evidence/A46.md`.\n\n**2.** Name a column whose removal changed almost nothing. Which other column might carry the same information?\n*How to get it:* find the line closest to the `with every column` line.\n\n**3.** Did your new column do what you expected? Say it with the two scores.\n*How to get it:* compare the `with every column` line before and after.",
+  "titles": [
+   [
+    null,
+    "Project 2, Features"
+   ]
+  ],
+  "grading": [
+   [
+    "`project2.py` runs before and after, and both outputs are pasted",
+    3
+   ],
+   [
+    "The new column, with what you expected written first",
+    2
+   ],
+   [
+    "**Features** in `PROJECT.md`",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 48,
+  "unit": 5,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A48.md`, in your repository.\n\n**If `evidence/A48.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A47 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a48\n```\n\n*You should see* `Switched to a new branch 'a48'`.\n\n## Project 3 · Three Models\n\nThree models that think in three different ways: a sum, a vote of the nearest rows, and a crowd of trees.\n\n## Step A. Predict\n\nBefore you type anything, write the order you expect in the evidence file, best to worst, with a reason.\n\n## Step B. Type this\n\nMake `project3.py`.\n\n```\n# project3.py\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import GridSearchCV\nfrom sklearn.neighbors import KNeighborsRegressor\n\nfrom mydata import METRIC, X_train, prepare, scores, y_train\n\nmodels = {\n    \"linear\": LinearRegression(),\n    \"neighbors\": KNeighborsRegressor(),\n    \"forest\": RandomForestRegressor(random_state=0),\n}\nfor name, model in models.items():\n    five = scores(prepare(model))\n    print(f\"{name:10} {five.mean():.3f}  lowest {five.min():.3f} highest {five.max():.3f}\")\n\n# Tune two of them. The names are the step, two underscores, and the setting.\ngrids = {\n    \"neighbors\": {\"kneighborsregressor__n_neighbors\": [3, 5, 10, 20]},\n    \"forest\": {\"randomforestregressor__max_depth\": [4, 8, None], \"randomforestregressor__min_samples_leaf\": [1, 3, 10]},\n}\nfor name, grid in grids.items():\n    search = GridSearchCV(prepare(models[name]), grid, scoring=METRIC, cv=5)\n    search.fit(X_train, y_train)\n    print(f\"{name:10} {abs(search.best_score_):.3f} with {search.best_params_}\")\n```\n\n**If your target is a category,** make these changes as you type:\n\n| For a number | For a category |\n|---|---|\n| `RandomForestRegressor` | `RandomForestClassifier` |\n| `KNeighborsRegressor` | `KNeighborsClassifier` |\n| `from sklearn.linear_model import LinearRegression` | `from sklearn.linear_model import LogisticRegression` |\n| `LinearRegression()` | `LogisticRegression(max_iter=1000)` |\n| `kneighborsregressor__` | `kneighborsclassifier__` |\n| `randomforestregressor__` | `randomforestclassifier__` |\n\n```\nuv run project3.py\n```\n\nIt trains more than 100 models. It can take a minute.\n\n*You should see,* for the cars:\n\n```\nlinear     2.539  lowest 2.093 highest 2.777\nneighbors  2.141  lowest 1.921 highest 2.492\nforest     2.061  lowest 1.840 highest 2.383\nneighbors  2.045 with {'kneighborsregressor__n_neighbors': 3}\nforest     2.061 with {'randomforestregressor__max_depth': None, 'randomforestregressor__min_samples_leaf': 1}\n```\n\nOn a Mac, a score from the forest can differ from these by about 0.02.\n\nPaste yours under `## Project 3 output`.\n\n## Step C. Choose\n\nPick one. The best average is a good reason. These are good reasons too: two models are tied and one is simpler, or one has a much worse lowest score.\n\nFor the cars, neighbors with 3 votes scored 2.045 and the forest scored 2.061. The folds of each one differ by about 0.5, so that is a tie.\n\n## Step D. Write it down as code\n\nMake `model.py`. It holds your choice, and every later program uses it. Put your model and its best settings inside `prepare(...)`.\n\n```\n# model.py\nfrom sklearn.ensemble import RandomForestRegressor\n\nfrom mydata import prepare\n\ndef build():\n    \"\"\"The model I chose in Project 3.\"\"\"\n    return prepare(RandomForestRegressor(random_state=0))\n```\n\nIf the best settings were `max_depth` 8 and `min_samples_leaf` 3, the last line is `return prepare(RandomForestRegressor(max_depth=8, min_samples_leaf=3, random_state=0))`.\n\n```\nuv run model.py\n```\n\n*You should see* nothing. An error here is a typing mistake.\n\nFill in **Model** in `PROJECT.md`: the three scores, the one you chose, and why.\n\n**Do not touch the test rows yet.** You get one look, in Project 4.\n\n*If it broke:* `Invalid parameter` means the name in `grids` does not match the model. It is the name of the class in lowercase, two underscores, and the setting.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add PROJECT.md project3.py model.py evidence/A48.md\n```\n\n```\ngit commit -m \"A48: three models and a choice\"\n```\n\n```\ngit push -u origin a48\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A48.md`.\n\n**1.** How far is your chosen model past the score to beat from Project 1? Say it in units or percent.\n*How to get it:* compare your best line with `evidence/A46.md`.\n\n**2.** Take your best two models. Is the gap between their averages bigger than the gap between the lowest and highest fold of either one? What does that tell you?\n*How to get it:* read the `lowest` and `highest` numbers.\n\n**3.** How much did tuning change the neighbors and the forest? Was it more or less than changing the kind of model?\n*How to get it:* compare the last two lines with the lines above them.",
+  "titles": [
+   [
+    null,
+    "Project 3, Three Models"
+   ]
+  ],
+  "grading": [
+   [
+    "The order predicted, with a reason, before the run",
+    1
+   ],
+   [
+    "`project3.py` runs on your dataset and its output is pasted",
+    3
+   ],
+   [
+    "`model.py` and **Model** in `PROJECT.md`",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 49,
+  "unit": 5,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A49.md`, in your repository.\n\n**If `evidence/A49.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A48 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a49\n```\n\n*You should see* `Switched to a new branch 'a49'`.\n\n## Project 4 · Error Analysis\n\n**This is the one time you use the test rows.** Whatever the score is, it goes in your report. Do not go back and change the model to improve it.\n\n## Step A. Type this\n\nMake `project4.py`. Set `GROUP` to the column you named in `evidence/A43.md`.\n\n**If your target is a number:**\n\n```\n# project4.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\nfrom sklearn.metrics import get_scorer\n\nfrom model import build\nfrom mydata import METRIC, TARGET, X_test, X_train, y_test, y_train\n\nGROUP = \"origin\"\n\nmodel = build()\nmodel.fit(X_train, y_train)\npredicted = model.predict(X_test)\nprint(f\"test score {abs(get_scorer(METRIC)(model, X_test, y_test)):.3f}\")\n\nrows = X_test.copy()\nrows[TARGET] = y_test\nrows[\"predicted\"] = predicted\nrows[\"miss\"] = (rows[TARGET] - rows[\"predicted\"]).abs()\nprint(rows.groupby(GROUP)[\"miss\"].agg([\"size\", \"mean\"]).round(2))\n\nworst = rows.nlargest(20, \"miss\").round(1)\nworst.to_csv(\"worst.csv\")\nprint(worst.head(5).T)\n\nplt.scatter(rows[\"predicted\"], rows[TARGET])\nplt.axline((y_test.mean(), y_test.mean()), slope=1, color=\"black\")\nplt.xlabel(\"predicted \" + TARGET)\nplt.ylabel(\"real \" + TARGET)\nplt.savefig(\"plots/project4.png\")\n```\n\n**If your target is a category, type this one instead:**\n\n```\n# project4.py\nimport pandas as pd\nfrom sklearn.metrics import get_scorer\n\nfrom model import build\nfrom mydata import METRIC, TARGET, X_test, X_train, y_test, y_train\n\nGROUP = \"origin\"\n\nmodel = build()\nmodel.fit(X_train, y_train)\npredicted = model.predict(X_test)\nprint(f\"test score {get_scorer(METRIC)(model, X_test, y_test):.3f}\")\nprint(pd.crosstab(y_test, predicted, rownames=[\"really\"], colnames=[\"predicted\"]))\n\nrows = X_test.copy()\nrows[TARGET] = y_test\nrows[\"predicted\"] = predicted\nrows[\"wrong\"] = rows[TARGET] != rows[\"predicted\"]\nprint(rows.groupby(GROUP)[\"wrong\"].agg([\"size\", \"mean\"]).round(2))\n\nwrong = rows[rows[\"wrong\"]].head(20)\nwrong.to_csv(\"worst.csv\")\nprint(wrong.head(5).T)\n```\n\n*No column to group by?* Add `rows[\"half\"] = rows[\"YOUR COLUMN\"] > rows[\"YOUR COLUMN\"].median()` under the line that starts with `rows[\"miss\"]` or `rows[\"wrong\"]`, and set `GROUP = \"half\"`.\n\n```\nuv run project4.py\n```\n\n*You should see,* for the cars:\n\n```\ntest score 1.868\n        size  mean\norigin            \neurope    12  3.54\njapan     14  2.30\nusa       54  1.38\n                334     309     330   196    54 \ncylinders         3       4       4     4      4\ndisplacement   70.0    98.0    85.0  98.0   72.0\nhorsepower    100.0    76.0     NaN  60.0   69.0\nweight         2420    2144    1835  2164   1613\nacceleration   12.5    14.7    17.3  22.1   18.0\nmodel_year       80      80      80    76     71\norigin        japan  europe  europe   usa  japan\nmpg            23.7    41.5    40.9  24.5   35.0\npredicted      33.1    34.0    33.5  30.1   30.4\nmiss            9.4     7.5     7.4   5.6    4.6\n```\n\nOn a Mac, a score from the forest can differ from these by about 0.02.\n\nPaste yours under `## Project 4 output`. For a number target, open `plots/project4.png` too. A dot on the line is a perfect prediction.\n\n## Step B. Read the rows it got wrong\n\nOpen `worst.csv`. It has up to 20 rows. Read all of them, one at a time, and look for what they share. For the cars, the worst miss is a Mazda sports car with 3 cylinders, a kind of engine almost no other car in the file has. The next two are small European cars from 1980, and the model put both about 7 miles per gallon too low.\n\nWrite three things you noticed, each with the number of rows that show it.\n\n## Step C. Write it up\n\nFill in **Mistakes** in `PROJECT.md`: the test score, the group the model does worst on, and the one column you wish you had.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add PROJECT.md project4.py worst.csv plots/ evidence/A49.md\n```\n\n```\ngit commit -m \"A49: the test score and the mistakes\"\n```\n\n```\ngit push -u origin a49\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A49.md`.\n\n**1.** How does your test score compare with the cross-validated score from Project 3? Give one reason they can differ even when nothing is wrong.\n*How to get it:* read the first line of your output and `evidence/A48.md`.\n\n**2.** Which group does your model do worst on, and how many test rows are in it? Is that enough rows to be sure?\n*How to get it:* read the table under the test score.\n\n**3.** Pick one row from `worst.csv` that you will show at the showcase. What is it, what did the model say, and why do you think it was fooled?\n*How to get it:* read the row across, column by column.",
+  "titles": [
+   [
+    null,
+    "Project 4, Error Analysis"
+   ]
+  ],
+  "grading": [
+   [
+    "`project4.py` runs on your dataset and its output is pasted",
+    3
+   ],
+   [
+    "Three things the wrong rows share, with counts",
+    2
+   ],
+   [
+    "**Mistakes** in `PROJECT.md`, with the test score",
+    2
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 50,
+  "unit": 5,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A50.md`, in your repository.\n\n**If `evidence/A50.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A49 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a50\n```\n\n*You should see* `Switched to a new branch 'a50'`.\n\n## Project 5 · Clean Clone\n\nYour project works on your laptop. Today you prove that it works anywhere.\n\n## Step A. Two programs\n\nMake `train.py`. It trains your model on every row, test rows included, because the testing is over.\n\n```\n# train.py\nimport joblib\n\nfrom model import build\nfrom mydata import TARGET, X, y\n\nmodel = build()\nmodel.fit(X, y)\njoblib.dump(model, \"model.joblib\")\nprint(\"trained on\", len(X), \"rows to predict\", TARGET)\n```\n\nMake `predict.py`. It asks for the columns and answers.\n\n```\n# predict.py\nimport joblib\nimport pandas as pd\n\nfrom mydata import CATEGORIES, NUMBERS, TARGET\n\nmodel = joblib.load(\"model.joblib\")\nanswers = {}\nfor column in NUMBERS:\n    answers[column] = float(input(column + \"? \"))\nfor column in CATEGORIES:\n    answers[column] = input(column + \"? \")\nanswer = model.predict(pd.DataFrame([answers]))[0]\nif isinstance(answer, float):\n    answer = round(answer, 1)\nprint(TARGET, \"is probably\", answer)\n```\n\n```\nuv run train.py\n```\n\n```\nuv run predict.py\n```\n\n*You should see,* for the cars:\n\n```\ntrained on 398 rows to predict mpg\ncylinders? 4\ndisplacement? 100\nhorsepower? 75\nweight? 2300\nacceleration? 16\nmodel_year? 80\norigin? japan\nmpg is probably 33.0\n```\n\n## Step B. The README\n\n```\ncp PROJECT.md README.md\n```\n\nAdd this to the bottom of `README.md`, with one example of what to type.\n\n````\n## How to run it\n\n```\nuv run train.py\n```\n\n```\nuv run predict.py\n```\n````\n\n## Step C. Commit and push\n\n```\ngit add README.md train.py predict.py\n```\n\n```\ngit commit -m \"A50: train, predict, and a README\"\n```\n\n```\ngit push -u origin a50\n```\n\n## Step D. The clean clone\n\nGo up one folder and make a second copy, straight from GitHub. Use your own address.\n\n```\ncd ..\n```\n\n```\ngit clone --branch a50 PASTE-YOUR-ADDRESS-HERE check\n```\n\n```\ncd check\n```\n\n```\nuv run train.py\n```\n\n```\nuv run predict.py\n```\n\nPaste what both programs print under `## The clean clone`.\n\n*If it broke:*\n\n- `No such file or directory: 'data/...'` means your data file was never committed. Go back to `python-for-ai`, `git add` it, commit, and push. Then run `git pull` in `check`.\n- `ModuleNotFoundError: No module named 'mydata'` or `'model'` is the same problem with that file.\n- `No such file or directory: 'model.joblib'` means `predict.py` ran before `train.py`.\n\nGo back when it works, and delete the copy.\n\n```\ncd ../python-for-ai\n```\n\n```\nrm -rf ../check\n```\n\n**Read that last command twice before you press Enter.** `rm -rf` deletes a folder and everything in it, and does not ask.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add evidence/A50.md\n```\n\n```\ngit commit -m \"A50: the clean clone works\"\n```\n\n```\ngit push -u origin a50\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A50.md`.\n\n**1.** Open `ex02.py`, the second program you typed. What do you know now that would have surprised you then? Name one thing about Python and one about models.\n*How to get it:* run `uv run ex02.py`, or open it if you typed it on the site.\n\n**2.** Someone says, \"Our AI is 95 percent accurate.\" Write the three questions you would ask first.\n*How to get it:* read your answers in `evidence/A42.md` and `evidence/A43.md`.\n\n**3.** If you had two more weeks, what would you do first: more rows, a new column, or a different model? Use a number from your project to say why.\n*How to get it:* read **Features**, **Model**, and **Mistakes** in your `README.md`.",
+  "titles": [
+   [
+    null,
+    "Project 5, Clean Clone"
+   ]
+  ],
+  "grading": [
+   [
+    "`train.py` and `predict.py` run",
+    2
+   ],
+   [
+    "`README.md` says what the project is, how good it is, where it fails, and how to run it",
+    3
+   ],
+   [
+    "The clean clone runs, and its output is pasted",
+    2
+   ],
+   [
+    "Course Reflection",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 45,
+  "unit": 5,
+  "where": "vscode",
+  "points": 10,
+  "laptop": "Five minutes each: about four to show your project, and one for questions. There are no slides. You need your terminal and one picture or table.\n\n## Before class\n\n1. Merge your A50 pull request.\n2. Run `uv run train.py`, so that `predict.py` is ready.\n3. Make the text in your terminal bigger. In VS Code, press Control and `=` (Mac: Command and `=`) three times.\n4. Write one line for each part below, on paper. Then say it out loud once, with a timer.\n\n## Your five minutes\n\n| Minutes | What | Where it is |\n|---|---|---|\n| 0 to 1 | **The question.** What you predict, from what, and who would use it. What one row of your data is | `README.md` |\n| 1 to 2 | **The score.** The score to beat, your model's score on the test rows, and what that means in plain words | `README.md` |\n| 2 to 3 | **Live.** Ask the class for the values, and run `predict.py` with them. Let them guess first | the terminal |\n| 3 to 4 | **A mistake.** One row the model got wrong, and why you think it was fooled | `worst.csv` |\n| 4 to 5 | **Questions** | |\n\nSay the score as a sentence. \"It misses by about 2 miles per gallon, and guessing the average misses by 6.5\" is better than \"the error is 1.868.\"\n\n*If it broke in front of everyone:* say what the error means and go on to the mistake. That counts as live.\n\n## While you listen\n\nFill in one row for each project, on paper. Hand it in at the end.\n\n| Project | One thing the model uses | One question I have |\n|---|---|---|\n| | | |\n| | | |\n| | | |\n\nAsk at least one of your questions out loud.",
+  "titles": [
+   [
+    null,
+    "Showcase"
+   ]
+  ],
+  "grading": [
+   [
+    "The question, and who would use the answer",
+    2
+   ],
+   [
+    "The score and the score to beat, said in plain words",
+    2
+   ],
+   [
+    "A live prediction",
+    2
+   ],
+   [
+    "One mistake, with a reason",
+    2
+   ],
+   [
+    "The listening sheet, and one question asked",
+    2
+   ]
+  ],
+  "data": [],
+  "inclass": true
+ },
+ {
+  "n": 44,
+  "unit": "after",
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A44.md`, in your repository.\n\n**If `evidence/A44.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A50 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a44\n```\n\n*You should see* `Switched to a new branch 'a44'`.\n\n## Ex 69 · A Small Neural Network\n\nA neural network is layers of small sums, like the sum in Ex 50, with a bend after each one. This one reads handwritten digits. Each picture is 8 by 8 pixels, so a digit is a row of 64 numbers.\n\n## Type this\n\nMake `ex69.py`.\n\n```\n# ex69.py\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neural_network import MLPClassifier\n\nHIDDEN = 30\n\ndigits = load_digits()\nX = digits.data / 16  # pixels go from 0 to 16\nX_train, X_test, y_train, y_test = train_test_split(X, digits.target, test_size=0.25, random_state=0)\nprint(X_train.shape, X_test.shape)\n\nnetwork = MLPClassifier(hidden_layer_sizes=(HIDDEN,), max_iter=1000, random_state=0)\nnetwork.fit(X_train, y_train)\nweights = sum(w.size for w in network.coefs_ + network.intercepts_)\nprint(\"numbers to learn\", weights, \"passes over the data\", network.n_iter_)\nprint(f\"train {network.score(X_train, y_train):.3f} test {network.score(X_test, y_test):.3f}\")\n\npredicted = network.predict(X_test)\nwrong = [i for i in range(len(y_test)) if predicted[i] != y_test[i]]\nprint(len(wrong), \"wrong of\", len(y_test))\n\nfig, axes = plt.subplots(2, 5, figsize=(10, 5))\nfor ax, i in zip(axes.flat, wrong):\n    ax.imshow(X_test[i].reshape(8, 8), cmap=\"gray_r\")\n    ax.set_title(f\"is {y_test[i]}, says {predicted[i]}\")\n    ax.axis(\"off\")\nplt.savefig(\"plots/ex69_wrong.png\")\n```\n\n```\nuv run ex69.py\n```\n\n## You should see\n\n```\n(1347, 64) (450, 64)\nnumbers to learn 2260 passes over the data 470\ntrain 0.999 test 0.964\n16 wrong of 450\n```\n\nOpen `plots/ex69_wrong.png`. These are ten digits the network got wrong. Would you have read all of them right?\n\nPaste your output under `## Ex 69 output`.\n\n**The network starts with random numbers and nudges them downhill.** That is gradient descent, the loop you wrote in Ex 47, with thousands of numbers in place of two. The models behind chatbots are built from the same parts, with billions of numbers.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `HIDDEN` to `2`. Predict the test score.\n2. Change `HIDDEN` to `200`. Predict the number of weights, within a thousand.\n3. Change `max_iter=1000` to `max_iter=5`. Predict the test score after only five passes. A warning prints too.\n\n## Common Student Questions\n\n**What does the hidden layer do?** It makes 30 new columns out of the 64 pixels. The network decides what they are, and they rarely mean anything to a person.\n\n**Why not always use a neural network?** On tables like the penguins and the cars, a forest usually does as well with less work. Networks do best on pictures, sound, and text.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex69.py plots/ evidence/A44.md\n```\n\n```\ngit commit -m \"A44: ex69\"\n```\n\n```\ngit push -u origin a44\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A44.md`.\n\n**1.** Pick one digit in the picture that you might also have read wrong. What is it, what did the network say, and what makes it hard?\n*How to get it:* open `plots/ex69_wrong.png`.\n\n**2.** Your network has 2,260 numbers to learn. Show where they come from: 64 pixels, 30 hidden, 10 digits.\n*How to get it:* multiply the sizes of the two layers, then add one number for each hidden unit and each digit.\n\n**3.** In Ex 47 you wrote the loop and you could say what each of the two numbers meant. What did you gain here, and what did you lose?\n*How to get it:* open `ex47.py` and compare it with `network.fit`.",
+  "titles": [
+   [
+    69,
+    "A Small Neural Network"
+   ]
+  ],
+  "grading": [
+   [
+    "The program runs and its output is pasted",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    3
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "data": []
+ },
+ {
+  "n": 40,
+  "unit": "after",
+  "where": "vscode",
+  "points": 10,
+  "laptop": "This assignment is on your laptop, in VS Code. Type every program. Every paste, prediction, and answer goes under its heading in `evidence/A40.md`, in your repository.\n\n**If `evidence/A40.md` is not there,** make it and copy the headings from the [template repository](https://github.com/ChadwickSchool/python-for-ai-template/tree/main/evidence).\n\n## Step 1. Merge and branch\n\nOpen your A44 pull request on GitHub and click **Merge pull request**, then **Confirm merge**.\n\n```\ngit switch main\n```\n\n```\ngit pull\n```\n\n```\ngit switch -c a40\n```\n\n*You should see* `Switched to a new branch 'a40'`.\n\n## Ex 62 · Clustering\n\nEvery model so far was given the answers. This one is not. `KMeans` gets the penguins' measurements and is told to find three groups. You check the groups against the species afterward.\n\n## Type this\n\nMake `ex62.py`.\n\n```\n# ex62.py\nimport pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\n\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\nGROUPS = 3\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna()\nX = StandardScaler().fit_transform(df[FEATURES])\n\nmodel = KMeans(n_clusters=GROUPS, n_init=10, random_state=0)\ndf[\"group\"] = model.fit_predict(X)\nprint(df[\"group\"].value_counts().sort_index().to_dict())\nprint(df.groupby(\"group\")[FEATURES].mean().round(1))\n\n# The species was never given to the model.\nprint(pd.crosstab(df[\"species\"], df[\"group\"]))\n\n# How tight are the groups, for 1 to 6 groups?\nfor k in range(1, 7):\n    print(k, round(KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_))\n```\n\n```\nuv run ex62.py\n```\n\n## You should see\n\n```\n{0: 129, 1: 119, 2: 85}\n       bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g\ngroup                                                               \n0                38.3           18.1              188.6       3593.8\n1                47.6           15.0              217.2       5092.4\n2                47.7           18.7              196.9       3898.2\ngroup        0    1   2\nspecies                \nAdelie     124    0  22\nChinstrap    5    0  63\nGentoo       0  119   0\n1 1332\n2 553\n3 371\n4 294\n5 229\n6 200\n```\n\nYour group numbers may be in another order. The numbers are only names.\n\nPaste your output under `## Ex 62 output`.\n\n**A cluster is a group of rows that are near each other. It has no name and no right answer.** The model did not find species. It found three crowds, and you noticed that they are almost the species.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `GROUPS` to `2`. Predict which two species end up together.\n2. Change `GROUPS` to `4`. Predict which species gets split.\n3. Take the scaling out: change the `X` line to `X = df[FEATURES]`. Predict which measurement decides the groups.\n\n## Common Student Questions\n\n**How do I choose the number of groups?** Look at the last six lines. The number always falls. Pick the place where it stops falling fast, which is 2 or 3 here.\n\n**What is `inertia_`?** Add up the squared distance from every penguin to the middle of its group. Small means tight groups.\n\n## Ex 63 · Two Dimensions with PCA\n\nYou cannot plot four measurements at once. `PCA` finds two new columns that keep as much of the spread as two columns can.\n\n## Type this\n\nMake `ex63.py`.\n\n```\n# ex63.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\n\nFEATURES = [\"bill_length_mm\", \"bill_depth_mm\", \"flipper_length_mm\", \"body_mass_g\"]\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna()\nX = StandardScaler().fit_transform(df[FEATURES])\ngroups = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)\n\npca = PCA(n_components=2)\nflat = pca.fit_transform(X)\nprint(X.shape, \"becomes\", flat.shape)\nprint(\"spread kept\", pca.explained_variance_ratio_.round(2), \"total\", pca.explained_variance_ratio_.sum().round(2))\nprint(pd.DataFrame(pca.components_, columns=FEATURES, index=[\"first\", \"second\"]).round(2))\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(12, 5))\nleft.scatter(flat[:, 0], flat[:, 1], c=groups)\nleft.set_title(\"colored by group\")\nfor species in sorted(df[\"species\"].unique()):\n    rows = (df[\"species\"] == species).to_numpy()\n    right.scatter(flat[rows, 0], flat[rows, 1], label=species)\nright.set_title(\"colored by species\")\nright.legend()\nplt.savefig(\"plots/ex63_pca.png\")\n```\n\n```\nuv run ex63.py\n```\n\n## You should see\n\n```\n(333, 4) becomes (333, 2)\nspread kept [0.69 0.19] total 0.88\n        bill_length_mm  bill_depth_mm  flipper_length_mm  body_mass_g\nfirst             0.45           -0.4               0.58         0.55\nsecond            0.60            0.8               0.01         0.08\n```\n\nOpen `plots/ex63_pca.png`. It is the same penguins twice. Look for the ones whose color changes sides.\n\nPaste your output under `## Ex 63 output`.\n\n**Each new column is a mix of the old ones.** The two rows of numbers are the recipe. The picture has lost some of the spread, and the output says how much.\n\n## Study Drills\n\nWrite your prediction before you run each one. Then run it and paste what printed. Undo each change before the next one.\n\n1. Change `n_components=2` to `n_components=4`, and delete everything from the line `print(pd.DataFrame` to the end. Predict the total.\n2. Change the `X` line to `X = df[FEATURES].to_numpy()`, with no scaling. Predict how much the first column keeps.\n\n## Common Student Questions\n\n**Can I use the two new columns in a model?** Yes. Put `PCA` in a pipeline after the scaler. You can no longer say what each column means.\n\n**Your signs are the other way around from mine.** The picture is flipped, which changes nothing. A direction and its opposite are the same line.\n\n## Step 2. Commit, push, and open a pull request\n\n```\ngit add ex62.py ex63.py plots/ evidence/A40.md\n```\n\n```\ngit commit -m \"A40: ex62 and ex63\"\n```\n\n```\ngit push -u origin a40\n```\n\nOpen the link GitHub prints and click **Create pull request**.\n\n## Reflection Questions\n\nAnswer in `evidence/A40.md`.\n\n**1.** Which species matches one group exactly, and how many penguins of the other two ended up in the wrong crowd?\n*How to get it:* read the table of species and groups in your `ex62.py` output.\n\n**2.** How much of the spread did the two new columns keep, and how much is missing from the picture?\n*How to get it:* read the `spread kept` line of your `ex63.py` output.\n\n**3.** If you ran `KMeans` on your own dataset, there would be no species to check against. How would you decide whether the groups mean anything?\n*How to get it:* look at the averages `ex62.py` printed for each group, and think about which averages you would compare.",
+  "titles": [
+   [
+    62,
+    "Clustering"
+   ],
+   [
+    63,
+    "Two Dimensions with PCA"
+   ]
+  ],
+  "grading": [
+   [
+    "`ex62.py` and `ex63.py` run and both outputs are pasted",
+    4
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    3
    ],
    [
     "Reflection Questions",
