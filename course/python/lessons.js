@@ -4400,6 +4400,130 @@ export const lessons = [
   "zip": true
  },
  {
+  "n": 30,
+  "where": "site",
+  "day": "W11 Mon",
+  "minutes": 45,
+  "points": 10,
+  "exercises": [
+   {
+    "n": 46,
+    "title": "A Model Is a Guess",
+    "pre": "A model takes what you know and guesses what you don't. Here it takes a penguin's flipper length and guesses its body mass. The model is a line, and a line has two numbers: a slope and an intercept. Today you pick both by hand.",
+    "programs": [
+     {
+      "file": "ex46.py",
+      "code": "# ex46.py\nimport matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"data/penguins.csv\").dropna(subset=[\"body_mass_g\"])\nx = df[\"flipper_length_mm\"]\ny = df[\"body_mass_g\"]\nprint(len(df), \"penguins, average mass\", round(y.mean()))\n\n\ndef predict(flipper, slope, intercept):\n    return slope * flipper + intercept\n\n\ndef mse(slope, intercept):\n    errors = y - predict(x, slope, intercept)\n    return (errors ** 2).mean()\n\n\n# One penguin, one guess.\nguess = predict(x.iloc[0], 40, -4000)\nprint(\"flipper\", x.iloc[0], \"guess\", guess, \"real\", y.iloc[0], \"error\", y.iloc[0] - guess)\n\n# Four lines, scored on every penguin.\nguesses = [\n    (0, 4200),\n    (40, -4000),\n    (45, -5000),\n    (60, -8000),\n]\nresults = []\nprint(\"slope  intercept      score  typical miss\")\nfor slope, intercept in guesses:\n    score = mse(slope, intercept)\n    results.append((score, slope, intercept))\n    print(f\"{slope:5} {intercept:10} {score:10,.0f} {score ** 0.5:13,.0f}\")\n\nscore, slope, intercept = min(results)\nprint(\"best:\", slope, intercept)\n\nplt.scatter(x, y, s=12)\nplt.plot([170, 235], [predict(170, slope, intercept), predict(235, slope, intercept)], color=\"red\")\nplt.xlabel(\"flipper length (mm)\")\nplt.ylabel(\"body mass (g)\")\nplt.title(\"My best line so far\")\nplt.savefig(\"plots/ex46_line.png\")\n",
+      "cmd": "uv run ex46.py"
+     }
+    ],
+    "runs": [
+     {
+      "cmd": "uv run ex46.py",
+      "expect": "342 penguins, average mass 4202\nflipper 181.0 guess 3240.0 real 3750.0 error 510.0\nslope  intercept      score  typical miss\n    0       4200    641,254           801\n   40      -4000    200,314           448\n   45      -5000    184,657           430\n   60      -8000    197,083           444\nbest: 45 -5000"
+     }
+    ],
+    "seeTail": "One picture is saved: `plots/ex46_line.png`. The red line is the best of your guesses.",
+    "note": "**The score is the mean squared error: square every miss, then take the average. Lower is better.** The score is in squared grams, which nobody can picture. Its square root is back in grams, so the last column is about how far off a guess usually is.",
+    "drillIntro": "Write your prediction, make the change, and run it. In Drills 1, 3, and 5, new guesses go in the list, under `(60, -8000),`.",
+    "drills": [
+     {
+      "text": "Add the guess `(45, -4900)`. It is the same slope, 100 grams higher. Predict whether it beats `(45, -5000)`.",
+      "edit": true
+     },
+     {
+      "text": "Add `print((y - predict(x, 0, 4200)).mean())` at the bottom. It is the average miss of the first line, with no squares. Predict whether it is near 0 or near 800.",
+      "edit": true
+     },
+     {
+      "text": "Take out the guess from Drill 1. Add `(46, -5000)` and `(45, -4999)`. Each one adds 1 to one number of `(45, -5000)`. Predict which one changes the score more.",
+      "edit": true
+     },
+     {
+      "text": "Add `print(predict(0, 45, -5000))` at the bottom. Predict the mass of a penguin with a flipper of 0 mm.",
+      "edit": true
+     },
+     {
+      "text": "Get the score under 156,000. Change the guesses and run it as many times as you need. Write your slope, your intercept, and your score. If you get there early, go for 155,000.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "breaks": [
+     {
+      "text": "Change `x = df[\"flipper_length_mm\"]` to `x = df[\"flipper\"]`.",
+      "edit": true
+     },
+     {
+      "text": "Take the comma out of `(40, -4000)`, so that it says `(40 -4000)`.",
+      "edit": true
+     },
+     {
+      "text": "Change `min(results)` to `max(results)`. This one is not an error. Look at the picture and write what is wrong with the line.",
+      "edit": true,
+      "say": true
+     }
+    ],
+    "csq": [
+     [
+      "How do I make a better guess?",
+      "Look at the picture. Pick two points the line should go through. The slope is the change in mass divided by the change in flipper length. Then the intercept is the mass at one point, minus the slope times its flipper length."
+     ],
+     [
+      "Why is the intercept negative?",
+      "It is what the line says at a flipper of 0 mm, which is far to the left of every penguin. It sets the height of the line. It does not describe a real penguin."
+     ],
+     [
+      "Is there one best line?",
+      "Yes. Ex 47 finds it with a loop."
+     ]
+    ],
+    "file": "ex46.py"
+   }
+  ],
+  "reflect": [
+   [
+    "Use the slope from your best line. The line says that two penguins whose flippers are 10 mm apart differ by how many grams?",
+    "read your best slope from Drill 5, and multiply."
+   ],
+   [
+    "The first line, `(0, 4200)`, guesses 4,200 grams for every penguin and never looks at the flipper. What is its typical miss, what is yours, and what did the flipper length buy you?",
+    "read the last column of the table."
+   ],
+   [
+    "A line misses one penguin by 100 grams and another by 1,000 grams. How many times more does the second miss add to the score? What does that make the best line try hardest to avoid?",
+    "square both numbers and divide."
+   ]
+  ],
+  "grading": [
+   [
+    "`ex46.py` runs and its output matches",
+    3
+   ],
+   [
+    "Study Drills, each with a prediction written before the run",
+    3
+   ],
+   [
+    "Break It",
+    1
+   ],
+   [
+    "Reflection Questions",
+    3
+   ]
+  ],
+  "titles": [
+   [
+    46,
+    "A Model Is a Guess"
+   ]
+  ],
+  "data": [
+   "data/penguins.csv"
+  ]
+ },
+ {
   "n": "B3",
   "where": "vscode",
   "day": "W11 Wed",
