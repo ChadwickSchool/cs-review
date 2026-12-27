@@ -239,7 +239,7 @@ export async function renderWork(view, id, ctx) {
     $$("[data-ans]", el).forEach((t) => {
       const grow = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }; if (t.value) grow();
       t.oninput = () => { (work.answers ||= {})[t.dataset.ans] = t.value; dirty = true; grow(); const now = Date.now(); if (now - typing < 60000) work.ms += now - typing; typing = now; const s = $("#wksaved"); if (s && !slow) s.textContent = "Saving..."; count(); };
-      for (const k of ["paste", "drop"]) t.addEventListener(k, (e) => { e.preventDefault(); e.stopPropagation(); blocked(k, (e.clipboardData?.getData("text/plain") || "").length); });
+      if (!ctx.isTeacher()) for (const k of ["paste", "drop"]) t.addEventListener(k, (e) => { e.preventDefault(); e.stopPropagation(); blocked(k, (e.clipboardData?.getData("text/plain") || "").length); });
       if (t.dataset.ans === on) { t.focus(); try { t.setSelectionRange(at, at); } catch (e) {} }
     });
     $$("[data-open]", el).forEach((b) => (b.onclick = () => { openFile(b.dataset.open); }));
@@ -312,7 +312,7 @@ export async function renderWork(view, id, ctx) {
     const on = $("#wktabs .on"); if (on) $("#wktabs").scrollLeft = Math.max(0, on.offsetLeft - $("#wktabs").offsetLeft - 40);
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };
   }
-  const guard = { clip: "", blocked: (kind, n) => blocked(kind, n) };
+  const guard = ctx.isTeacher() ? null : { clip: "", blocked: (kind, n) => blocked(kind, n) };   // a teacher can paste
   function show() {
     const host = $("#wked"); host.innerHTML = ""; host.className = "";
     ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, watch: watching, lang: langOf(file), onChange: (v) => change(file, v) });

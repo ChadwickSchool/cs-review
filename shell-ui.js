@@ -129,7 +129,7 @@ export async function renderPlay(view, ctx) {
   let clip = "";
   term.onData((d) => { vm.type(d); const t = Date.now(); if (typed && t - typed < 60000) w.ms += t - typed; typed = t; });
   term.onSelectionChange(() => { const s = term.getSelection(); if (s) clip = s; });
-  $("#gsterm").addEventListener("paste", (e) => { const t = e.clipboardData?.getData("text/plain") || ""; if (t && clip.includes(t.trim())) return; e.preventDefault(); e.stopPropagation(); ctx.toast("Pasting from outside is turned off. Type the command. You can still copy and paste inside the game."); }, true);
+  $("#gsterm").addEventListener("paste", (e) => { const t = e.clipboardData?.getData("text/plain") || ""; if (ctx.isTeacher() || (t && clip.includes(t.trim()))) return; e.preventDefault(); e.stopPropagation(); ctx.toast("Pasting from outside is turned off. Type the command. You can still copy and paste inside the game."); }, true);
   $$("[data-key]").forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { vm.type(String.fromCharCode(+b.dataset.key)); term.focus(); }; });
   addEventListener("mousemove", look); addEventListener("beforeunload", bye); document.addEventListener("visibilitychange", back);
   const over = $("#gsover"); over.onclick = async () => {

@@ -27,7 +27,7 @@ It is built on the AP Review site for Sierra Canyon (`Sierra-Canyon/ap-review`),
 The quests, the labs, and Projects 4 and 6 to 10 (Binary Search Tree, Percolation, Deques and Randomized Queues, Collinear Points, 8 Puzzle, and KD Trees) are written on the site. The code is in `workspace.js`. A server compiles and runs it: `server/` in the private `algs-grader` project, with its address in `site.js` (`runner`). Until that is filled in, students can write and save but not run.
 
 - **Tests first.** In a project, only the test file is open. The server runs a student's tests on a correct version and on 14 broken ones, and opens the project when they catch 11. It refuses to run the project before that, whatever the page says. On the **Work** page a teacher can open it for one student.
-- **No pasting.** Text gets in by typing. Code can be moved around inside the editor, not pasted in or copied out. Students cannot select or print the quest and project pages.
+- **No pasting.** Text gets in by typing. Code can be moved around inside the editor, not pasted in or copied out. A teacher can paste, to show a quest in class. Students cannot select or print the quest and project pages.
 - **Quests.** A check sends the quest's own files as they are, so every row shows from the first press and there is no line to delete first. The steps in `course/csa-quests/index.js` say which rows pass after each piece of code. Those were run on the checker one step at a time (12/25), so change a step and its rows together, and do not run `tools/make-quests.mjs` or `tools/make-starters.mjs` again.
 - **Playback.** Every change is kept with its time. **Work** shows each student's time writing, times away from the page, and stopped pastes, and plays the code back as it was typed.
 - **Pairs** (`pairs.js`). On **Work**, choose a driver and a navigator. Both see the code as it is typed. Only the driver can type and run it, and the database rules enforce that. The code, the results, and an opened project save to both accounts. **Swap** changes the roles. If the other student already had different code, it is kept on their page under **Before the pair**, and **Put it back** restores it. `tools/e2e-pairs.mjs` tests this with the grader, and `tools/test-pairs.mjs` tests lost connections, reloads, and swaps.
@@ -153,7 +153,7 @@ A middle school course, 45 minutes on Tuesdays and Thursdays. Students learn the
 - **Saving.** The game saves to the student's account at each `gsh check`. Leaving in the middle of a mission starts that mission again. A student can go on from any computer. If two tabs are open, the older one cannot write over the newer one.
 - **Work** shows the mission each student is on, the checks that failed on it, and the time playing. If a student pressed **Start over**, a teacher can put the old game back.
 - **Stuck?** On the student's computer, type `gsh skip` and the teacher password. The password is not in this repository.
-- **No pasting** from outside the game. Names can be copied and pasted inside it.
+- **No pasting** from outside the game. Names can be copied and pasted inside it. A teacher can paste.
 - **Dates.** Put the first day in `START`, at the top of `course/gameshell/missions.js`, and days with no class in `NO_CLASS`. Until then the page says Class 1, Class 2, and so on. How far a class gets in 45 minutes is a guess until you have taught it. `CLASSES` has the split.
 - `tools/gameshell/README.md` says how the computer is built.
 
