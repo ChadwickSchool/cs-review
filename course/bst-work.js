@@ -1,5 +1,5 @@
 // Project 4, Binary Search Tree, in the editor: what the student reads beside the code, and the files they start with.
-const start = (cls, body) => `import static org.junit.Assert.*;\n\nimport java.util.Iterator;\nimport java.util.NoSuchElementException;\nimport org.junit.Test;\n\npublic class ${cls}Test {\n\n${body}\n    // A test for an exception looks like this:\n    //     @Test(expected = IllegalArgumentException.class)\n    //     public void nameOfTheTest() { ... one line that should throw ... }\n\n}\n`;
+import { treesTest, searchTreeTest } from "./bst-tests.js";
 const F = "```";
 export const bst = {
   task: "bst", n: 4, title: "Binary Search Tree",
@@ -97,12 +97,12 @@ You may use \`java.lang\`, \`StdIn\`, \`StdOut\`, \`Stack\`, and \`Queue\` from 
 
 Your tests run on a correct \`Trees\`, where all of them must pass. Then they run on 14 broken ones. Catch at least 10, with at least 8 tests.
 
-1. Draw a tree on paper with 7 or more nodes, and one that is not the same on both sides. Write a method that builds it.
-2. Write the three orders on paper **before** you write any code. Then test each one.
-3. \`depth\` for one node, and for a tree that is deeper on the right.
-4. \`isBalanced\` when the difference is exactly the tolerance, and when only a node farther down is out of balance.
-5. \`isBST\` for a value that is fine with its parent and wrong with a node farther up. Then an equal value on each side.
-6. \`next\` at the end, null, and a tolerance under 0.`,
+\`TreesTest.java\` has one finished test for each kind: depth, balance, search trees, the three orders, and exceptions. It also draws the trees for the tests that are yours. Each one starts with \`YOUR TEST\`.
+
+1. Read the finished test and the method that builds its tree, \`three()\`. The code for a tree has the same shape as its drawing.
+2. Pick a \`YOUR TEST\`. Work out the answer on the drawing **before** you write any code.
+3. Write a test with \`node\` and \`@Test\` under the drawing, and give it a name that says what it checks.
+4. Run your tests after every two or three. The list of broken versions shows which kinds are still missing.`,
     building: `**Your Trees tests are accepted. Write Trees.**
 
 1. \`depth\` first. A private method that returns -1 for null saves you a lot of checks.
@@ -116,12 +116,11 @@ Your tests run on a correct \`Trees\`, where all of them must pass. Then they ru
 
 There are 14 broken versions. Catch at least 10, with at least 8 tests.
 
-1. Add ten values in a mixed up order, some of them four levels down. Check the size and the order of the iterator.
-2. Add the same value twice. Which side of the root is it on? What is the size?
-3. \`contains\` for a value far down, and for values that are too small and too big.
-4. \`remove\` a leaf, a node with one child, and a node with two. After each one, check that **all** of the others are still there.
-5. \`remove\` a value that is there twice, one that is not there, and the only one.
-6. \`min\` and \`max\`, also for an empty tree. Then null.`,
+\`SearchTreeTest.java\` works the same way: one finished test for each kind, and a drawing for each test that is yours.
+
+1. \`of(6, 3, 8)\` adds those values in that order. Which order gives the tree in the drawing? The root comes first, and each parent comes before its children.
+2. For \`remove\`, draw the tree afterward. Then check the size, and check with the iterator that **all** of the others are still there.
+3. Run your tests after every two or three, and look at which kinds are still missing.`,
     building: `**Your SearchTree tests are accepted. Write SearchTree.**
 
 1. Two instance variables: the root and the size.
@@ -132,8 +131,8 @@ There are 14 broken versions. Catch at least 10, with at least 8 tests.
 
 When both sets of tests pass, press **Submit**. **Run main** shows a tree in three orders, and how deep a tree gets when the values come in order.` }],
   starters: {
-    "TreesTest.java": start("Trees", `    @Test\n    public void depthOfThreeNodes() {\n        Node<Integer> root = new Node<>(2, new Node<>(1), new Node<>(3));\n        assertEquals(1, Trees.depth(root));\n    }\n`),
+    "TreesTest.java": treesTest,
     "Trees.java": `import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class Trees {\n\n    public static <T> int depth(Node<T> root) {\n        return 0;\n    }\n\n    public static <T> boolean isBalanced(Node<T> root, int tolerance) {\n        return false;\n    }\n\n    public static <T extends Comparable<T>> boolean isBST(Node<T> root) {\n        return false;\n    }\n\n    public static <T> Iterator<T> preorder(Node<T> root) {\n        return null;\n    }\n\n    public static <T> Iterator<T> inorder(Node<T> root) {\n        return null;\n    }\n\n    public static <T> Iterator<T> postorder(Node<T> root) {\n        return null;\n    }\n}\n`,
-    "SearchTreeTest.java": start("SearchTree", `    @Test\n    public void addTwo() {\n        SearchTree<Integer> t = new SearchTree<>();\n        t.add(5);\n        t.add(2);\n        assertEquals(2, t.size());\n        assertTrue(t.contains(2));\n    }\n`),
+    "SearchTreeTest.java": searchTreeTest,
     "SearchTree.java": `import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class SearchTree<T extends Comparable<T>> implements Iterable<T> {\n\n    public SearchTree() {\n\n    }\n\n    public void add(T x) {\n\n    }\n\n    public boolean contains(T x) {\n        return false;\n    }\n\n    public boolean remove(T x) {\n        return false;\n    }\n\n    public int size() {\n        return 0;\n    }\n\n    public boolean isEmpty() {\n        return true;\n    }\n\n    public T min() {\n        return null;\n    }\n\n    public T max() {\n        return null;\n    }\n\n    public Node<T> root() {\n        return null;\n    }\n\n    public Iterator<T> iterator() {\n        return null;\n    }\n}\n` },
 };
