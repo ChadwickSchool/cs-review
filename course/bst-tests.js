@@ -1,4 +1,159 @@
-// Project 4: the two test files a student starts with. Each kind of test has one that is done, and a drawing for each of the others.
+// Project 4: the test files a student starts with. Each kind of test has one that is done, and a drawing for each of the others.
+export const searchTest = String.raw`import static org.junit.Assert.*;
+
+import java.util.NoSuchElementException;
+import org.junit.Test;
+
+public class BinarySearchTreeTest {
+
+    // Each part below starts with a test that is done. Then it draws the trees for the
+    // tests you write. Work out each answer on the drawing before you write the test.
+
+    // Makes a tree by inserting these values in this order.
+    private static BinarySearchTree<Integer> of(int... values) {
+        BinarySearchTree<Integer> t = new BinarySearchTree<>();
+        for (int v : values) {
+            t.insert(v);
+        }
+        return t;
+    }
+
+    private static BinarySearchTree<Integer> big() {
+        //                    50
+        //              /        \
+        //        30                70
+        //      /   \             /   \
+        //     20    40          60    80
+        //              \                \
+        //                 45             90
+        //               /
+        //              42
+        return of(50, 30, 70, 20, 40, 60, 80, 45, 42, 90);
+    }
+
+    // ---------- insert and size ----------
+
+    @Test
+    public void insertThree() {
+        //        6
+        //      /   \
+        //     3     8
+        BinarySearchTree<Integer> t = new BinarySearchTree<>();
+        assertTrue(t.insert(6));
+        assertTrue(t.insert(3));
+        assertTrue(t.insert(8));
+        assertEquals(3, t.size());
+    }
+
+    // YOUR TEST: insert 3 again. What does insert return? What is the size?
+    //        6
+    //      /   \
+    //     3     8
+
+    // YOUR TEST: the size of big(). Count the nodes first.
+    //                    50
+    //              /        \
+    //        30                70
+    //      /   \             /   \
+    //     20    40          60    80
+    //              \                \
+    //                 45             90
+    //               /
+    //              42
+
+    // YOUR TEST: a tree where every node has only a right child. Draw it, and then check the size.
+    //     2
+    //       \
+    //        4
+    //          \
+    //           7
+
+    // ---------- isEmpty ----------
+
+    @Test
+    public void aNewTreeIsEmpty() {
+        assertTrue(new BinarySearchTree<Integer>().isEmpty());
+    }
+
+    // YOUR TEST: one value.
+    //     5
+
+    // ---------- search ----------
+
+    @Test
+    public void searchForTheRoot() {
+        //        6
+        //      /   \
+        //     3     8
+        assertEquals(Integer.valueOf(6), of(6, 3, 8).search(6));
+    }
+
+    // YOUR TEST: in big(), the value that is farthest down, and one where the path turns.
+    //                    50
+    //              /        \
+    //        30                70
+    //      /   \             /   \
+    //     20    40          60    80
+    //              \                \
+    //                 45             90
+    //               /
+    //              42
+
+    // YOUR TEST: values that are not in the tree: one too small, one too big, and one in between.
+    //        6
+    //      /   \
+    //     3     8
+
+    // YOUR TEST: search gives back the element in the tree, not the one you call it with. Put
+    // a String in a tree of Strings, and search with new String("oak"). Use assertSame.
+    //     "oak"
+
+    // ---------- getMin and getMax ----------
+
+    @Test
+    public void minOfThree() {
+        //        6
+        //      /   \
+        //     3     8
+        assertEquals(Integer.valueOf(3), of(6, 3, 8).getMin());
+    }
+
+    // YOUR TEST: getMin, where the smallest value is more than one step from the root.
+    //              6
+    //           /    \
+    //        3        8
+    //      /   \
+    //     1     4
+
+    // YOUR TEST: getMax, where the biggest value is more than one step from the root.
+    //        6
+    //      /   \
+    //     3     8
+    //             \
+    //              9
+
+    // YOUR TEST: getMin when the root has no left child, and getMax when it has no right child.
+    //     2
+    //       \
+    //        4
+    //
+    //        2
+    //      /
+    //     1
+
+    // ---------- exceptions ----------
+
+    @Test(expected = NullPointerException.class)
+    public void insertNull() {
+        of(6, 3, 8).insert(null);
+    }
+
+    // YOUR TEST: search for null.
+
+    // YOUR TEST: getMin and getMax of an empty tree. Which exception is it? Each needs its own test.
+}
+`;
+
 export const treesTest = String.raw`import static org.junit.Assert.*;
 
 import java.util.Iterator;
@@ -138,7 +293,7 @@ public class TreesTest {
     //            /   \
     //           3     9
 
-    // YOUR TEST: equal values. Which of these two is a search tree?
+    // YOUR TEST: equal values. Read what isBST promises first. What is the answer for each of these?
     //        5
     //      /
     //     5
@@ -251,145 +406,110 @@ public class TreesTest {
 }
 `;
 
-export const searchTreeTest = String.raw`import static org.junit.Assert.*;
+export const removerTest = String.raw`import static org.junit.Assert.*;
 
-import java.util.Iterator;
-import java.util.NoSuchElementException;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.Test;
 
-public class SearchTreeTest {
+public class RemoverTest {
 
     // Each part below starts with a test that is done. Then it draws the trees for the
     // tests you write. Draw what the tree looks like afterward before you write the test.
 
-    // Makes a tree by adding these values in this order.
-    private static SearchTree<Integer> of(int... values) {
-        SearchTree<Integer> t = new SearchTree<>();
-        for (int v : values) {
-            t.add(v);
+    // Makes a node. In the code, as in a drawing, the left child comes first.
+    private static Node<Integer> node(Node<Integer> left, int value, Node<Integer> right) {
+        return new Node<>(value, left, right);
+    }
+
+    // Checks that a tree has exactly these values, and that they come in this order, inorder.
+    private static void assertHas(Node<Integer> root, Integer... values) {
+        List<Integer> found = new ArrayList<>();
+        collect(root, found);
+        assertEquals(List.of(values), found);
+    }
+
+    private static void collect(Node<Integer> t, List<Integer> found) {
+        if (t != null) {
+            collect(t.left(), found);
+            found.add(t.data());
+            collect(t.right(), found);
         }
-        return t;
     }
 
-    // Checks that an iterator gives exactly these values, in this order.
-    private static void assertGives(Iterator<Integer> it, int... values) {
-        for (int v : values) {
-            assertTrue("It stopped before " + v, it.hasNext());
-            assertEquals(v, (int) it.next());
-        }
-        assertFalse("It has too many values", it.hasNext());
-    }
-
-    private static SearchTree<Integer> big() {
-        //                    50
-        //              /        \
-        //        30                70
-        //      /   \             /   \
-        //     20    40          60    80
-        //              \                \
-        //                 45             90
-        //               /
-        //              42
-        return of(50, 30, 70, 20, 40, 60, 80, 45, 42, 90);
-    }
-
-    // ---------- add, size, and isEmpty ----------
-
-    @Test
-    public void addThree() {
-        //        6
-        //      /   \
-        //     3     8
-        SearchTree<Integer> t = of(6, 3, 8);
-        assertEquals(3, t.size());
-        assertFalse(t.isEmpty());
-        assertEquals(6, (int) t.root().data());
-        assertEquals(3, (int) t.root().left().data());
-        assertEquals(8, (int) t.root().right().data());
-    }
-
-    // YOUR TEST: a new tree. What are its size and its root?
-
-    // YOUR TEST: add 5 a second time. Where does it go? What is the size?
-    //     5
-
-    // ---------- contains ----------
-
-    @Test
-    public void containsTheRoot() {
-        //        6
-        //      /   \
-        //     3     8
-        assertTrue(of(6, 3, 8).contains(6));
-    }
-
-    // YOUR TEST: in big(), the value that is farthest down.
-    //                    50
-    //              /        \
-    //        30                70
-    //      /   \             /   \
-    //     20    40          60    80
-    //              \                \
-    //                 45             90
-    //               /
-    //              42
-
-    // YOUR TEST: values that are not in big(): one too small, one too big, and one in between.
-    //                    50
-    //              /        \
-    //        30                70
-    //      /   \             /   \
-    //     20    40          60    80
-    //              \                \
-    //                 45             90
-    //               /
-    //              42
-
-    // ---------- iterator ----------
-
-    @Test
-    public void smallToBig() {
-        //        6
-        //      /   \
-        //     3     8
-        assertGives(of(6, 3, 8).iterator(), 3, 6, 8);
-    }
-
-    // YOUR TEST: big(). Then an empty tree.
-    //                    50
-    //              /        \
-    //        30                70
-    //      /   \             /   \
-    //     20    40          60    80
-    //              \                \
-    //                 45             90
-    //               /
-    //              42
-
-    // ---------- remove ----------
+    // ---------- a leaf ----------
 
     @Test
     public void removeALeaf() {
-        // Before              After remove(4)
-        //              6                6
-        //           /    \            /   \
-        //        3        8          3     8
-        //      /   \               /
-        //     1     4             1
-        SearchTree<Integer> t = of(6, 3, 8, 1, 4);
-        assertTrue(t.remove(4));
-        assertEquals(4, t.size());
-        assertGives(t.iterator(), 1, 3, 6, 8);
+        // Before
+        //              6
+        //           /    \
+        //        3        8
+        //      /   \
+        //     1     4
+        // After remove(root, 4)
+        //           6
+        //         /   \
+        //        3     8
+        //      /
+        //     1
+        Node<Integer> root = node(node(node(null, 1, null), 3, node(null, 4, null)), 6, node(null, 8, null));
+        assertHas(Remover.remove(root, 4), 1, 3, 6, 8);
     }
 
-    // YOUR TEST: a node with one child: 8.
-    //        6
+    // YOUR TEST: a leaf on the left side of its parent: 1.
+    //              6
+    //           /    \
+    //        3        8
     //      /   \
-    //     3     8
-    //             \
-    //              9
+    //     1     4
 
-    // YOUR TEST: a node with two children: 6. Are all of the others still there?
+    // ---------- one child ----------
+
+    @Test
+    public void removeANodeWithOnlyARightChild() {
+        // Before
+        //        6
+        //      /   \
+        //     3     8
+        //             \
+        //              9
+        // After remove(root, 8)
+        //        6
+        //      /   \
+        //     3     9
+        Node<Integer> root = node(node(null, 3, null), 6, node(null, 8, node(null, 9, null)));
+        assertHas(Remover.remove(root, 8), 3, 6, 9);
+    }
+
+    // YOUR TEST: a node with only a left child: 3.
+    //           6
+    //         /   \
+    //        3     8
+    //      /
+    //     1
+
+    // ---------- two children ----------
+
+    @Test
+    public void removeANodeWithTwoLeaves() {
+        // Before
+        //              6
+        //           /    \
+        //        3        8
+        //      /   \
+        //     1     4
+        // After remove(root, 3)
+        //           6
+        //        /    \
+        //     1        8
+        //       \
+        //        4
+        Node<Integer> root = node(node(node(null, 1, null), 3, node(null, 4, null)), 6, node(null, 8, null));
+        assertHas(Remover.remove(root, 3), 1, 4, 6, 8);
+    }
+
+    // YOUR TEST: 6. What happens to 3? Are all of the others still there, once each?
     //                    9
     //                 /    \
     //              6        10
@@ -400,64 +520,59 @@ public class SearchTreeTest {
     //         /
     //        3
 
-    // YOUR TEST: the root, when it has two children, one child, and none.
-    //        6
-    //      /   \
-    //     3     8
-    //
+    // YOUR TEST: 6. This time the left child has nothing on its right.
+    //           6
+    //         /   \
+    //        3     8
+    //      /
+    //     1
+
+    // ---------- the root ----------
+
+    @Test
+    public void removeTheRootWithTwoLeaves() {
+        // Before
+        //        6
+        //      /   \
+        //     3     8
+        // After remove(root, 6)
+        //     3
+        //       \
+        //        8
+        Node<Integer> root = node(node(null, 3, null), 6, node(null, 8, null));
+        assertHas(Remover.remove(root, 6), 3, 8);
+    }
+
+    // YOUR TEST: the root, when it has one child. Try a left child, and then a right child.
     //        6
     //      /
     //     3
     //
     //     6
+    //       \
+    //        8
 
-    // YOUR TEST: one of two equal values. How many are left?
-    //           7
-    //         /
-    //        5
-    //      /
-    //     5
+    // YOUR TEST: the only node. What does remove return?
+    //     6
 
-    // YOUR TEST: a value that is not there. What does remove return? What is the size?
-    //        6
-    //      /   \
-    //     3     8
-
-    // ---------- min and max ----------
+    // ---------- a value that is not there, and exceptions ----------
 
     @Test
-    public void minOfFive() {
-        //              6
-        //           /    \
-        //        3        8
+    public void removeAValueThatIsTooBig() {
+        //        6
         //      /   \
-        //     1     4
-        assertEquals(1, (int) of(6, 3, 8, 1, 4).min());
+        //     3     8
+        Node<Integer> root = node(node(null, 3, null), 6, node(null, 8, null));
+        assertHas(Remover.remove(root, 9), 3, 6, 8);
     }
 
-    // YOUR TEST: max, where the biggest value is more than one step from the root.
+    // YOUR TEST: a value between two others: 4.
     //        6
     //      /   \
     //     3     8
-    //             \
-    //              9
 
-    // YOUR TEST: min and max of a tree where the root has no left child.
-    //     2
-    //       \
-    //        4
-    //          \
-    //           7
+    // YOUR TEST: an empty tree. The root is null.
 
-    // ---------- exceptions ----------
-
-    @Test(expected = NoSuchElementException.class)
-    public void maxOfAnEmptyTree() {
-        new SearchTree<Integer>().max();
-    }
-
-    // YOUR TEST: min of an empty tree.
-
-    // YOUR TEST: null, for add, contains, and remove. Each needs its own test.
+    // YOUR TEST: a value that is null. Look up which exception it is.
 }
 `;

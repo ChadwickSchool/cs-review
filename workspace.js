@@ -12,7 +12,7 @@ import { quests } from "./course/csa-quests/index.js";
 import { starters } from "./course/csa-quests/starters.js";
 import { FINAL } from "./course/csa-final.js";
 import { startPair, swapPair, endPair, watchPair, roleOf, partner } from "./pairs.js";
-import { bst } from "./course/bst-work.js";
+import { bst1, bst2 } from "./course/bst-work.js";
 import { percolation } from "./course/percolation-work.js";
 import { queues } from "./course/queues-work.js";
 import { collinear } from "./course/collinear-work.js";
@@ -36,11 +36,13 @@ import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const inline = (s) => md(s).replace(/^<p>([\s\S]*)<\/p>$/, "$1");
-export const PROJECT_WORK = { 4: bst, 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
+// The name "4b" is Part 2 of Project 4, as in PROJECT_DUE.
+export const PROJECT_WORK = { 4: bst1, "4b": bst2, 6: percolation, 7: queues, 8: collinear, 9: puzzle, 10: kdtree };
 // Labs. Those with lab: true (1, 2, 5, and 6) have no tests to write first. The others work like projects. The student writes one program, then answers questions about machines that only the server can run.
 export const LAB_WORK = [mystery, counts, faster, eggs, bytes, sorts, twosorts, shell, shuffle, atwork, merge, inversions, orders, fewest, quick, select, equals, jars, heap, heapsort, stream, meals, table, words, ranktree, range];
-const projectOf = (task) => [...Object.values(PROJECT_WORK), ...LAB_WORK].find((p) => p.task === task);
-const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(Object.values(PROJECT_WORK).map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])), ...Object.fromEntries(LAB_WORK.map((p) => [p.task, { course: "dsa", title: `Lab ${p.n}. ${p.title}` }])) };
+const allProjects = Object.values(PROJECT_WORK).sort((a, b) => a.n - b.n || (a.part || 0) - (b.part || 0));
+const projectOf = (task) => [...allProjects, ...LAB_WORK].find((p) => p.task === task);
+const TASKS = { crawler: { course: "csa", title: "Quests" }, python: { course: "ml", title: "Assignments" }, ...Object.fromEntries(allProjects.map((p) => [p.task, { course: "dsa", title: `Project ${p.n}. ${p.title}` }])), ...Object.fromEntries(LAB_WORK.map((p) => [p.task, { course: "dsa", title: `Lab ${p.n}. ${p.title}` }])) };
 // A project's gates: tests for one class, and the files they open. work.passes has the server's pass for each one that is open.
 const openGates = (proj, work) => proj.gates.filter((g) => work?.passes?.[g.test]);
 // Which project the teacher's pages show, for each course.

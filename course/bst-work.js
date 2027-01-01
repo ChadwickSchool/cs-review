@@ -1,12 +1,83 @@
-// Project 4, Binary Search Tree, in the editor: what the student reads beside the code, and the files they start with.
-import { treesTest, searchTreeTest } from "./bst-tests.js";
+// Project 4, Binary Search Tree, in the editor: what the student reads beside the code, and the files they start with. It has two parts.
+// Part 1 is the class from the fall, with the names and rules of that assignment. Part 2 is new.
+import { searchTest, treesTest, removerTest } from "./bst-tests.js";
 const F = "```";
-export const bst = {
-  task: "bst", n: 4, title: "Binary Search Tree",
-  main: { file: "SearchTree.java", args: "go", label: "what to run", choices: ["go"] },
-  teach: `### A tree of nodes
+export const bst1 = {
+  task: "bst1", n: 4, part: 1, title: "Binary Search Tree, Part 1",
+  main: { file: "BinarySearchTree.java", args: "go", label: "what to run", choices: ["go"] },
+  teach: `### You have most of this already
 
-A **binary tree** is a node with up to two children, and each child is a tree too. The node at the top is the **root**. A node with no children is a **leaf**.
+This is the \`BinarySearchTree\` from your Collections project, with the same methods and the same rules. Type your class into the editor here. The tests are new, and they come first.
+
+### The rule of a search tree
+
+${F}
+        8
+      /   \\
+     3     10
+    / \\      \\
+   1   6      14
+${F}
+
+Everything on the left side of a node is smaller than it, and everything on the right side is bigger. So \`insert\` and \`search\` follow one path down. At each node, one compare says which way to go.
+
+[[ask Where does 7 go in this tree? || Left at 8, right at 3, right at 6. It is the right child of 6.]]
+
+### Recursion on a path
+
+\`insert\`, \`search\`, \`getMin\`, and \`getMax\` each have a public method with no node in it. It calls a private method that takes a node. The private one looks at its node, and then it is done or it calls itself for **one** child.
+
+[[ask What are the two base cases of search? || There is no node, so the element is not in the tree. Or the node has an equal element, so this is the one.]]
+
+[[ask How do you know that you are at the smallest element? || There is no left child.]]`,
+  read: `### BinarySearchTree
+
+\`public class BinarySearchTree<E extends Comparable<E>>\`
+
+| | what it promises |
+|---|---|
+| \`BinarySearchTree()\` | An empty tree. |
+| \`boolean insert(E element)\` | Puts the element in as a new leaf, and returns true. If an equal one is there already, nothing changes, and it returns false. |
+| \`E search(E element)\` | Returns the element **in the tree** that is equal to this one, or null if there is none. |
+| \`E getMin()\`, \`E getMax()\` | The smallest and the biggest element. |
+| \`boolean isEmpty()\`, \`int size()\` | Is the tree empty? How many elements does it have? |
+
+- Write \`Node<E>\` as a private class inside \`BinarySearchTree\`.
+- Use recursion, with no loops. The hidden tests check this for \`insert\` and \`search\`.
+- \`insert(null)\` and \`search(null)\` are a \`NullPointerException\`. \`getMin\` and \`getMax\` of an empty tree are a \`NoSuchElementException\`.
+- One \`insert\` takes at most 4 compares for each level of the tree, and one \`search\` at most 3. \`getMin\` and \`getMax\` need none.
+
+You may use \`java.lang\`, \`StdIn\` and \`StdOut\` from \`algs4\`, and \`NoSuchElementException\`. The collections of \`java.util\` are not allowed.`,
+  gates: [{
+    test: "BinarySearchTreeTest", cls: "BinarySearchTree", opens: ["BinarySearchTree.java"],
+    testing: `**First, the tests.** \`BinarySearchTree.java\` opens when they are good enough.
+
+Your tests run on a correct \`BinarySearchTree\`, where all of them must pass. Then they run on 14 broken ones. Catch at least 10, with at least 8 tests.
+
+\`BinarySearchTreeTest.java\` has one finished test for each kind: insert and size, isEmpty, search, getMin and getMax, and exceptions. It also draws the trees for the tests that are yours. Each one starts with \`YOUR TEST\`.
+
+1. Read the finished test. \`of(6, 3, 8)\` inserts those values in that order. Which order gives the tree in the drawing? Each parent comes before its children.
+2. Pick a \`YOUR TEST\`. Work out the answer on the drawing **before** you write any code.
+3. Write a test with \`@Test\` under the drawing, and give it a name that says what it checks.
+4. Run your tests after every two or three. The list of broken versions shows which kinds are still missing.`,
+    building: `**Your tests are accepted. Type in your BinarySearchTree.**
+
+1. Start with \`Node\`, the instance variables, \`isEmpty\`, and \`size\`.
+2. Add one method at a time, and run your tests after each one.
+3. If a test fails, draw its tree and follow your code on the drawing.
+4. Check the null cases and the empty tree last.
+
+When your tests pass, press **Submit**. **Run main** shows how long a search gets when the values are inserted in order.` }],
+  starters: {
+    "BinarySearchTreeTest.java": searchTest,
+    "BinarySearchTree.java": `import java.util.NoSuchElementException;\n\npublic class BinarySearchTree<E extends Comparable<E>> {\n\n    private static class Node<E> {\n\n    }\n\n    public BinarySearchTree() {\n\n    }\n\n    public boolean insert(E element) {\n        return false;\n    }\n\n    public E search(E element) {\n        return null;\n    }\n\n    public E getMin() {\n        return null;\n    }\n\n    public E getMax() {\n        return null;\n    }\n\n    public boolean isEmpty() {\n        return true;\n    }\n\n    public int size() {\n        return 0;\n    }\n}\n` },
+};
+export const bst2 = {
+  task: "bst2", n: 4, part: 2, title: "Binary Search Tree, Part 2",
+  main: { file: "Remover.java", args: "go", label: "what to run", choices: ["go"] },
+  teach: `### Depth
+
+In Part 1 the nodes were hidden inside your class. Here you work on the nodes themselves, and the trees can have any shape.
 
 The **depth** of a tree is how many steps it is from the root to the farthest node. A tree with only a root has depth 0.
 
@@ -40,9 +111,19 @@ Preorder is the easy one. The stack starts with the root. Each call of \`next\` 
 
 [[ask What goes on the stack at the start for inorder? || The root, then its left child, then the left child of that, down to the end. The smallest value is on top.]]
 
-### Search trees
+### Taking a node out
 
-In a **binary search tree**, every value on the left side of a node is less than or equal to its value, and every value on the right side is greater. So a search follows one path down, and inorder gives the values from small to big.`,
+To take a node out of a search tree, count its children.
+
+| Children | What to do |
+|---|---|
+| None | The place is empty now. |
+| One | The child moves up into the place. |
+| Two | Find the biggest value on its left side. Put that value here, and take out the node it came from. |
+
+[[ask Why is the biggest value on the left side safe to put there? || It is bigger than everything else on the left, and smaller than everything on the right.]]
+
+[[ask How many children can the node it came from have? || At most one, on the left. If it had a right child, that one would be bigger.]]`,
   read: `### Node
 
 Given, and not yours to change.
@@ -62,7 +143,7 @@ Six static methods that work on any binary tree.
 |---|---|
 | \`<T> int depth(Node<T> root)\` | The depth. 0 for one node. |
 | \`<T> boolean isBalanced(Node<T> root, int tolerance)\` | At **every** node, do the depths of the two sides differ by at most \`tolerance\`? A side that is not there has depth -1. |
-| \`<T extends Comparable<T>> boolean isBST(Node<T> root)\` | Is it a search tree? Equal values belong on the left. |
+| \`<T extends Comparable<T>> boolean isBST(Node<T> root)\` | Is it a search tree? Everything on the left is smaller and everything on the right is bigger, so a tree with two equal values is not one. |
 | \`<T> Iterator<T> preorder(Node<T> root)\` | Goes through the values in preorder. |
 | \`<T> Iterator<T> inorder(Node<T> root)\` | The same, in inorder. |
 | \`<T> Iterator<T> postorder(Node<T> root)\` | The same, in postorder. |
@@ -72,23 +153,16 @@ Six static methods that work on any binary tree.
 - No method changes the tree.
 - A root that is null is an \`IllegalArgumentException\`, and so is a tolerance under 0. \`next\` with no more values is a \`NoSuchElementException\`.
 
-### SearchTree
-
-\`public class SearchTree<T extends Comparable<T>> implements Iterable<T>\`
+### Remover
 
 | | what it promises |
 |---|---|
-| \`SearchTree()\` | An empty tree. |
-| \`void add(T x)\` | Adds the value as a new leaf. If it is there already, it is added again. Equal values go to the **left**. |
-| \`boolean contains(T x)\` | Is it there? |
-| \`boolean remove(T x)\` | Takes out **one** x and returns true. If it is not there, nothing changes, and it returns false. |
-| \`int size()\`, \`boolean isEmpty()\` | How many values there are, each copy counted. |
-| \`T min()\`, \`T max()\` | The smallest and the biggest value. |
-| \`Node<T> root()\` | The root, or null for an empty tree. |
-| \`Iterator<T> iterator()\` | Goes through the values from small to big. |
+| \`static <T extends Comparable<T>> Node<T> remove(Node<T> root, T x)\` | Takes x out of the search tree, and returns the root of what is left. That is null when x was the only value. If x is not there, nothing changes. |
 
-- One \`add\`, \`contains\`, or \`remove\` calls \`left\` and \`right\` at most 6 times for each level.
-- A null value is an \`IllegalArgumentException\`. \`min\` and \`max\` of an empty tree are a \`NoSuchElementException\`.
+- The tree you get is a search tree with no duplicates, and the tree you return has to be one too.
+- It can change the nodes it is given. It does not have to make new ones.
+- One \`remove\` calls \`left\` and \`right\` at most 8 times for each level.
+- \`remove(null, x)\` is null, because the tree is empty. An x that is null is an \`IllegalArgumentException\`.
 
 You may use \`java.lang\`, \`StdIn\`, \`StdOut\`, \`Stack\`, and \`Queue\` from \`algs4\`, and \`Iterator\`, \`NoSuchElementException\`, and the usual lists, stacks, and queues from \`java.util\`. \`TreeSet\` and \`TreeMap\` are not allowed.`,
   gates: [{
@@ -111,28 +185,28 @@ Your tests run on a correct \`Trees\`, where all of them must pass. Then they ru
 4. \`preorder\` is described in How it works. Write a private static class for it, with a stack.
 5. \`inorder\`: write a small method that pushes a node and all of its left children. Where do you need it?
 6. \`postorder\` is the hard one. When a node comes off the stack, look at the node now on top. Is the one you took out its left child?` }, {
-    test: "SearchTreeTest", cls: "SearchTree", opens: ["SearchTree.java"],
-    testing: `**Now, tests for SearchTree.** \`SearchTree.java\` opens when they are good enough.
+    test: "RemoverTest", cls: "Remover", opens: ["Remover.java"],
+    testing: `**Now, tests for Remover.** \`Remover.java\` opens when they are good enough.
 
-There are 14 broken versions. Catch at least 10, with at least 8 tests.
+There are 10 broken versions. Catch at least 7, with at least 7 tests.
 
-\`SearchTreeTest.java\` works the same way: one finished test for each kind, and a drawing for each test that is yours.
+\`RemoverTest.java\` works the same way: one finished test for each kind, and a drawing for each test that is yours.
 
-1. \`of(6, 3, 8)\` adds those values in that order. Which order gives the tree in the drawing? The root comes first, and each parent comes before its children.
-2. For \`remove\`, draw the tree afterward. Then check the size, and check with the iterator that **all** of the others are still there.
-3. Run your tests after every two or three, and look at which kinds are still missing.`,
-    building: `**Your SearchTree tests are accepted. Write SearchTree.**
+1. Draw the tree afterward. The finished tests show both drawings.
+2. Use \`assertHas\` with **all** of the values that should be left, from small to big.
+3. \`remove\` returns the root. Check what it returns, because the root can change.
+4. Run your tests after every two or three, and look at which kinds are still missing.`,
+    building: `**Your Remover tests are accepted. Write Remover.**
 
-1. Two instance variables: the root and the size.
-2. \`add\` and \`contains\` follow one path. Compare once for each node, and keep the result.
-3. \`iterator\` is one line, with \`Trees.inorder\`. What about an empty tree?
-4. \`remove\` has three cases. Draw them first. With two children, put the biggest value of the left side in its place, and take that node out in place of it. It has at most one child.
-5. Check \`remove\` for the root in each of the three cases.
+1. Go down to the node first. \`root.setLeft(remove(root.left(), x))\` takes x out of the left side and puts back what is left of it.
+2. When you are at the node, do the cases with no children and with one child. What does each one return?
+3. For two children, find the biggest value on the left side. Which method takes it out of there?
+4. Compare once for each node, and keep the result.
 
-When both sets of tests pass, press **Submit**. **Run main** shows a tree in three orders, and how deep a tree gets when the values come in order.` }],
+When both sets of tests pass, press **Submit**. **Run main** shows a tree in three orders, and then takes its root out.` }],
   starters: {
     "TreesTest.java": treesTest,
     "Trees.java": `import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class Trees {\n\n    public static <T> int depth(Node<T> root) {\n        return 0;\n    }\n\n    public static <T> boolean isBalanced(Node<T> root, int tolerance) {\n        return false;\n    }\n\n    public static <T extends Comparable<T>> boolean isBST(Node<T> root) {\n        return false;\n    }\n\n    public static <T> Iterator<T> preorder(Node<T> root) {\n        return null;\n    }\n\n    public static <T> Iterator<T> inorder(Node<T> root) {\n        return null;\n    }\n\n    public static <T> Iterator<T> postorder(Node<T> root) {\n        return null;\n    }\n}\n`,
-    "SearchTreeTest.java": searchTreeTest,
-    "SearchTree.java": `import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class SearchTree<T extends Comparable<T>> implements Iterable<T> {\n\n    public SearchTree() {\n\n    }\n\n    public void add(T x) {\n\n    }\n\n    public boolean contains(T x) {\n        return false;\n    }\n\n    public boolean remove(T x) {\n        return false;\n    }\n\n    public int size() {\n        return 0;\n    }\n\n    public boolean isEmpty() {\n        return true;\n    }\n\n    public T min() {\n        return null;\n    }\n\n    public T max() {\n        return null;\n    }\n\n    public Node<T> root() {\n        return null;\n    }\n\n    public Iterator<T> iterator() {\n        return null;\n    }\n}\n` },
+    "RemoverTest.java": removerTest,
+    "Remover.java": `public class Remover {\n\n    public static <T extends Comparable<T>> Node<T> remove(Node<T> root, T x) {\n        return root;\n    }\n}\n` },
 };

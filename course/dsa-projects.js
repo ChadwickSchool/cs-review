@@ -1,18 +1,19 @@
 // The Post AP I projects, in order. Everything here is written for this site; the full assignment for Projects 6 to 15 is
 // Princeton's (algs4, by Robert Sedgewick, Kevin Wayne, and others), linked on each page, and is not copied here.
-// Due dates are in course/schedule.js. For a Classroom link, add accept: "https://...".
+// Due dates are in course/schedule.js. A project in parts has a due date for each one, under the key of the part. For a Classroom link, add accept: "https://...".
 export const OWNER = "jd12";   // the GitHub account the project repositories are in
 const P = "https://coursera.cs.princeton.edu/algs4/assignments/";
 const spec = (x) => ({ spec: P + x + "/specification.php", faq: P + x + "/faq.php" });
 
 export const projects = [
   { n: 4, title: "Binary Search Tree", repo: "binary-search-tree", topic: "Trees, recursion, iterators, generics",
-    intro: "First write tools that work on any binary tree: its depth, its balance, and three ways to go through it. Then build a search tree with them.",
-    files: ["`Trees.java`", "`SearchTree.java`", "your own tests in `TreesTest.java` and `SearchTreeTest.java`, which come first"],
+    intro: "This project has two parts. Part 1 is the `BinarySearchTree` you started in the fall, now with tests. Part 2 is new: tools that work on any binary tree, and a way to take a value out of a search tree.",
+    parts: [{ key: "4", name: "Part 1" }, { key: "4b", name: "Part 2" }],
+    files: ["Part 1: your tests in `BinarySearchTreeTest.java`, and then `BinarySearchTree.java`", "Part 2: your tests in `TreesTest.java`, and then `Trees.java`", "Part 2: your tests in `RemoverTest.java`, and then `Remover.java`"],
     know: ["Recursion on a tree: a base case for an empty tree, then the left and right subtrees", "Preorder, inorder, and postorder traversals, and using a stack in place of recursion", "`Comparable` and generic classes"],
-    steps: ["Write tests for `Trees`. Draw a tree on paper first, and write down its three orders.", "Write `depth`, `isBalanced`, and `isBST`.", "Write the three iterators. Each one keeps a stack.", "Write tests for `SearchTree`.", "Write `SearchTree`. Do `add`, `contains`, `size`, and the iterator before `remove`. Then do `remove`, one case at a time."],
-    goals: ["Each iterator is ready at once, even for a big tree. It works out the next value only when asked.", "`isBalanced` visits each node once."],
-    hints: ["Draw a tree with two equal values. Equal values go on the left. Check that `add`, `contains`, and `remove` agree.", "For `remove`, draw the three cases before writing code: no children, one child, two children.", "For `isBST`, comparing each node with its two children is not enough. Find a tree that shows why."],
+    steps: ["**Part 1.** Write the missing tests. Each one has a drawing of its tree.", "Type in your `BinarySearchTree` from the fall, and fix what the tests find. Press **Submit**.", "**Part 2.** Write tests for `Trees`. Then write `depth`, `isBalanced`, and `isBST`.", "Write the three iterators. Each one keeps a stack.", "Write tests for `Remover`. Then write `remove`, one case at a time."],
+    goals: ["`insert` and `search` use recursion, and follow one path down.", "Each iterator is ready at once, even for a big tree. It works out the next value only when asked.", "`isBalanced` visits each node once."],
+    hints: ["When a test fails, draw its tree and follow your code on the drawing, one node at a time.", "For `isBST`, comparing each node with its two children is not enough. Find a tree that shows why.", "For `remove`, draw the three cases before writing code: no children, one child, two children."],
     test: "TreesTest" },
   { n: 5, title: "Priority Queue", repo: "priority-queue-student", topic: "Heaps, comparators, abstract classes",
     intro: "Build a heap in an array, with the order decided by a comparator. Then use one heap class to make both a min queue and a max queue.",
@@ -103,3 +104,5 @@ export const projects = [
     hints: ["Do not store n strings of n characters. Store where each one starts.", "Close `BinaryStdOut` at the end, or the last bytes are never written.", "To look at bytes, use the `HexDump` program in `algs4.jar`. A text editor will not show them."],
     test: "CircularSuffixArrayTest" },
 ];
+/** Every due date of the projects, with one line for each part. */
+export const projectDates = (due) => projects.flatMap((p) => (p.parts || [{ key: p.n }]).filter((x) => due[x.key]).map((x) => ({ n: p.n, date: due[x.key], title: p.title + (x.name ? ", " + x.name : "") })));

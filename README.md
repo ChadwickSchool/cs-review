@@ -37,7 +37,7 @@ The quests, the labs, and Projects 4 and 6 to 10 (Binary Search Tree, Percolatio
 
 ## Labs
 
-Labs 1 to 5, on the analysis of algorithms, come after Project 4 and before Project 6. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 19 to 22, on priority queues, come after Project 8 and before Project 9. Labs 23 to 26, on symbol tables and search trees, come after Project 9 and before Project 10. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
+Project 4 has two parts, `bst1` and `bst2` in `course/bst-work.js`. Part 1 is the `BinarySearchTree` the students brought from the fall, with the names and rules of that assignment. Part 2 is `Trees` and `Remover`. Labs 1 to 4, on the analysis of algorithms, come after Part 1, and Lab 5 comes after Part 2. Labs 6 to 10, on elementary sorts, come after Project 7. Labs 11 to 14, on mergesort, come after those and before Project 8. Labs 15 to 18, on quicksort, come after mergesort. Labs 19 to 22, on priority queues, come after Project 8 and before Project 9. Labs 23 to 26, on symbol tables and search trees, come after Project 9 and before Project 10. Labs 1, 2, 5, and 6 have no tests to write first. The others do. **Work** shows the score and every answer. A pair shares the driver's questions, and both get the score.
 
 ### Lab 1, Mystery Machines (`course/mystery-work.js`)
 
@@ -111,7 +111,7 @@ All four have tests first, and are worth 40 for correct and 50 for counts, memor
 
 ### Labs 23 to 26, symbol tables and search trees (`course/table-work.js`)
 
-All four have tests first, and are worth 40 for correct and 50 for counts or time. Project 4 has the plain search tree (nodes, traversals, `remove`), so these go on from there.
+All four have tests first, and are worth 40 for correct and 50 for counts or time. Project 4 has the plain search tree, traversals, and `remove`, so these go on from there.
 
 | Lab | What students do | Limit |
 |---|---|---|

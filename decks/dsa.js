@@ -3,7 +3,7 @@
 // To hold a project's questions back until it starts, give it a date in OPENS ("YYYY-MM-DD").
 import review from "./dsa/review.js";
 import more from "./dsa/projects.js";
-import { projects } from "../course/dsa-projects.js";
+import { projects, projectDates } from "../course/dsa-projects.js";
 import { DSA_TESTS, PROJECT_DUE } from "../course/schedule.js";
 
 const OPENS = { /* p13: "2027-04-01" */ };
@@ -26,7 +26,7 @@ export default {
   id: "dsa",
   course: "Post AP I",
   title: "Data Structures and Algorithms",
-  dates: [...DSA_TESTS.map(({ name, date, note }) => ({ name: name + (note ? ` (${note.toLowerCase()})` : ""), date })), ...projects.filter((p) => PROJECT_DUE[p.n]).map((p) => ({ name: `Project ${p.n}: ${p.title}`, date: PROJECT_DUE[p.n] }))],
+  dates: [...DSA_TESTS.map(({ name, date, note }) => ({ name: name + (note ? ` (${note.toLowerCase()})` : ""), date })), ...projectDates(PROJECT_DUE).map((p) => ({ name: `Project ${p.n}: ${p.title}`, date: p.date }))],
   lang: "java",
   typeNames: { mcq: "Multiple choice", output: "Type the output", code: "Free response" },
   focus: [
