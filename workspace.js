@@ -30,7 +30,7 @@ import { table, words, ranktree, range } from "./course/table-work.js";
 import { withFigures, mountFigures } from "./figures.js";
 import { bytes, ITEMS, objectOf } from "./course/bytes-work.js";
 import { reportGuide } from "./course/report-guide.js";
-import { lessons, lessonOf, lessonHTML, stepsOf, isDone, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
+import { lessons, lessonOf, lessonHTML, stepsOf, isDone, lockedIn, activeDrill, nextDrill, waitsFor, progress, compare, changed, listScore, answersHTML, testLesson, testHTML, TEST_ID } from "./lessons-ui.js";
 import { openGame } from "./game-ui.js";
 import { prepare, addFiles, runPython, stopPython } from "./python-run.js";
 
@@ -154,7 +154,7 @@ export async function renderWork(view, id, ctx) {
     <section class="wk-code${role === "solo" ? "" : " paired"}" aria-label="${watching ? "The code" : "Your code"}">
       ${role === "solo" ? "" : '<div class="wk-pair" id="wkpair"></div>'}
       <div class="wk-tabs" role="tablist" id="wktabs"></div>
-      <div class="wk-ed"><div id="wked"></div></div>
+      <div class="wk-ed"><div class="wk-lock" id="wklock" role="status" hidden></div><div id="wked"></div></div>
       <div class="wk-bar" id="wkbar"></div>
       <div class="wk-out" id="wkout" role="status" tabindex="0" aria-label="Results"></div>
       <div class="wk-away" id="wkaway" hidden><div><h2>You left this page</h2><p id="wkawaytext"></p><button class="btn primary big" id="wkback">Continue</button></div></div>
@@ -245,6 +245,8 @@ export async function renderWork(view, id, ctx) {
       if (t.dataset.ans === on) { t.focus(); try { t.setSelectionRange(at, at); } catch (e) {} }
     });
     $$("[data-open]", el).forEach((b) => (b.onclick = () => { openFile(b.dataset.open); }));
+    $$("[data-lock]", el).forEach((b) => (b.onclick = () => predicted(b.dataset.lock)));
+    $$("[data-again]", el).forEach((b) => (b.onclick = () => { work.did[b.dataset.again].open = Date.now(); openDrill(b.dataset.again); }));
     $$("[data-rec]", el).forEach((b) => (b.onclick = () => record(b.dataset.rec)));
     $$("[data-back]", el).forEach((b) => (b.onclick = () => putBack(les.exercises.find((x) => x.n === +b.dataset.back))));
     el.scrollTop = y;
@@ -255,11 +257,28 @@ export async function renderWork(view, id, ctx) {
   function openFile(f) { if (f !== file) { file = f; cmd = mainCmd(f); tabs(); show(); bar(); push(); } ed.textarea.focus(); }
   const filesOf = (x) => x.programs.flatMap((p) => [...(p.uses || []), p.file]);
   const readyFor = (x) => x.runs.every((_, i) => work.did?.[`${x.n}-r${i + 1}`]);
+  const drillName = (key) => `Study Drill ${key.match(/\d+$/)[0]}`, waiting = () => (les && !les.isTest ? waitsFor(les, work, file) : null);
+  const toPrediction = (key) => { const t = $(`[data-ans="${key}"]`); t.scrollIntoView({ block: "center" }); t.focus({ preventScroll: true }); };
+  /** The prediction is final, and the editor opens for that drill. */
+  function predicted(key) {
+    if (running || watching) return; const x = stepsOf(les).find((k) => k.key === key).x, on = activeDrill(work, x);
+    if (!readyFor(x)) return ctx.toast(`First run Ex ${x.n} and match the output.`);
+    if (on) return ctx.toast(`Run ${drillName(on)} first.`);
+    if (!(work.answers?.[key] || "").trim()) { ctx.toast("Write your prediction first."); return toPrediction(key); }
+    (work.did ||= {})[key + "p"] = { t: Date.now() }; openDrill(key);
+  }
+  /** Shows the editor open for a drill, here and on a partner's screen, and saves. */
+  function openDrill(key) {
+    const x = stepsOf(les).find((k) => k.key === key).x; if (!filesOf(x).includes(file)) { file = x.programs[x.programs.length - 1].file; cmd = mainCmd(file); tabs(); bar(); }
+    if (mate) Object.assign(mate, { answers: { ...mate.answers, ...work.answers }, did: { ...mate.did, ...work.did } });
+    dirty = true; push(); readLesson($("#wkread")); show(); ed.textarea.focus(); flush();
+  }
   /** Runs what is in the editor and keeps what it printed as the result of one drill or break. */
   function record(key) {
     const s = stepsOf(les).find((k) => k.key === key), x = s.x, mine = filesOf(x);
     if (!readyFor(x)) return ctx.toast(`First run Ex ${x.n} and match the output.`);
-    if (s.kind === "drill" && !(work.answers?.[key] || "").trim()) { ctx.toast("Write your prediction first."); $(`[data-ans="${key}"]`).focus(); return; }
+    if (s.kind === "drill" && !lockedIn(work, key)) return predicted(key);
+    if (s.kind === "break" && nextDrill(work, x)) return ctx.toast("Finish the Study Drills first.");
     if (s.d.edit && mine.every((f) => work.good?.[f] === undefined || text(f).trimEnd() === work.good[f].trimEnd())) return ctx.toast("Make the change in the editor first.");
     if (!mine.includes(file)) { file = x.programs[x.programs.length - 1].file; cmd = mainCmd(file); tabs(); show(); bar(); }
     runCommand(key);
@@ -267,8 +286,9 @@ export async function renderWork(view, id, ctx) {
   function putBack(x) { let n = 0; for (const f of filesOf(x)) { const g = work.good?.[f]; if (g !== undefined && g !== text(f)) { change(f, g); n++; } } if (n) show(); ctx.toast(n ? "Your program is back the way it was." : readyFor(x) ? "Nothing has changed." : "The output has not matched yet, so there is nothing to put back."); }
   /** A run, with a line to type in when the program asks. A program that asks starts again with everything typed so far. */
   async function runCommand(key, typed = []) {
-    if (running || watching) return; const line = cmd.trim() || mainCmd(file), x = les.exercises.find((e) => e.predict && e.runs[0].cmd === line);
+    if (running || watching) return; const line = (cmd.trim() || mainCmd(file)).replace(/\s+/g, " "), x = les.exercises.find((e) => e.predict && e.runs[0].cmd === line);
     if (x && !isDone(work, stepsOf(les).find((s) => s.key === x.n + "-p"))) { ctx.toast(`Fill in all ${x.predict} predictions first.`); $$(`[data-ans^="${x.n}-p"]`).find((t) => !t.value.trim())?.focus(); return; }
+    if (x && !work.did?.[x.n + "-p"]) { (work.did ||= {})[x.n + "-p"] = { t: Date.now() }; dirty = true; readLesson($("#wkread")); }
     if (les.isTest && !ctx.isTeacher()) { const t = await ctx.getTest().catch(() => null); if (!t?.open) { ctx.toast("The test is closed."); await flush(); location.hash = "lesson-17"; return; } }
     running = true; bar(); const out = $("#wkout"); if (!typed.length) { out.innerHTML = `<p class="muted">Running...</p>`; flush(); }
     const files = les.isTest ? { "python_test.py": text("python_test.py") } : Object.fromEntries([...new Set([...Object.keys(work.files).filter((f) => f !== "python_test.py"), ...names()])].map((f) => [f, text(f)]));
@@ -290,18 +310,18 @@ export async function renderWork(view, id, ctx) {
       work.test = { got, of, t: now }; good = got === of; ran(line, good); const el = $("#tscore"); if (el) { el.hidden = false; el.innerHTML = `<b>${got} of ${of} tests pass.</b>`; }
     } else if (key) {
       const s = stepsOf(les).find((k) => k.key === key), base = s.x.runs.findIndex((k) => k.cmd === line), i = base < 0 ? s.x.runs.length - 1 : base, before = s.x.runs[i].expect ?? did[`${s.x.n}-r${i + 1}`]?.full;
-      did[key] = { t: now, out: changed(before, r.text, r.status) }; ran(line, good); good = true; say = `<p class="big-ok">Kept as <b>${key.includes("-d") ? "Study Drill" : "Break It"} ${key.match(/\d+$/)[0]}</b>. Undo the change before the next one, unless the assignment says to leave it.</p>`;
+      const was = did[key]; did[key] = { t: now, out: changed(before, r.text, r.status), ...(was && s.kind === "drill" ? { again: (was.again || 0) + 1 } : {}) }; ran(line, good); good = true; say = `<p class="big-ok">Kept as <b>${key.includes("-d") ? "Study Drill" : "Break It"} ${key.match(/\d+$/)[0]}</b>. ${s.kind === "drill" && nextDrill(work, s.x) ? `The editor is locked. Lock in your prediction for ${drillName(nextDrill(work, s.x))} to open it.` : ""} Undo the change before the next one, unless the assignment says to leave it.</p>`;
       if (s.kind === "drill" && !isDone(work, s)) say += "<p>Now write what you saw.</p>";
     } else {
       const tries = les.exercises.flatMap((x) => x.runs.map((k, i) => ({ x, k, id: `${x.n}-r${i + 1}` }))).filter(({ k }) => k.cmd === line.replace(/\s+/g, " ")).map((e) => ({ ...e, off: compare(e.k, r.text, r.status) }));
       const hit = tries.find((e) => !e.off); ran(line, hit ? true : good);
-      if (hit) { const fresh = !did[hit.id]; if (fresh || hit.k.last) { (work.good ||= {}); for (const f of filesOf(hit.x)) work.good[f] = text(f); } if (fresh) did[hit.id] = { t: now, ...(hit.k.lines ? { full: r.text.slice(0, 4000) } : {}) }; good = true; say = `<p class="big-ok"><b>${hit.k.lines ? `${hit.k.lines} lines. Compare them with your predictions.` : hit.k.last ? `The last line says ${esc(hit.k.last)}.` : "The output matches."}</b></p>`; }
+      if (hit) { const fresh = !did[hit.id]; if (fresh || hit.k.last) { (work.good ||= {}); for (const f of filesOf(hit.x)) work.good[f] = text(f); } if (fresh) did[hit.id] = { t: now, ...(hit.k.lines ? { full: r.text.slice(0, 4000) } : {}) }; good = true; say = `<p class="big-ok"><b>${hit.k.lines ? `${hit.k.lines} lines. Compare them with your predictions.` : hit.k.last ? `The last line says ${esc(hit.k.last)}.` : "The output matches."}</b>${readyFor(hit.x) && nextDrill(work, hit.x) && !activeDrill(work, hit.x) ? ` The editor is locked. Lock in your prediction for ${drillName(nextDrill(work, hit.x))} to open it.` : ""}</p>`; }
       else if (tries.length && !did[tries[tries.length - 1].id]) { const o = tries.find((e) => !did[e.id])?.off; if (o) say = o.line ? `<p><b>Not the same yet.</b> Look at line ${o.line} of the output.</p><table class="two"><tr><th>Yours</th><td><code>${o.got === undefined ? "nothing" : esc(o.got) || "a blank line"}</code></td></tr><tr><th>Expected</th><td><code>${o.want === undefined ? "nothing" : esc(o.want) || "a blank line"}</code></td></tr></table>` : o.say ? `<p>${inline(o.say)}</p>` : ""; }
     }
     dirty = true; const pics = (r.wrote || []).filter((f) => f.png).map((f) => ({ name: f.name, url: f.url || dataURL(f.png) })), docs = (r.wrote || []).filter((f) => !f.png);
     const shown = { py: 1, ok: good, say, text: r.text.slice(0, 60000), pics, docs };
     if (mate) { Object.assign(mate, { answers: { ...mate.answers, ...work.answers }, did: { ...mate.did, ...did }, good: work.good, runs: [...(mate.runs || []), { t: now, a: line, ok: good, pair: 1 }].slice(-400) }); const small = JSON.stringify(shown).length < 700000 ? shown : { ...shown, pics: [] }; ctx.backend.saveLive(pair.id, "result", { r: JSON.stringify(small), label: "Running", at: now }).catch(() => {}); ctx.backend.saveLive(pair.id, "code", { files: JSON.stringify(work.files), answers: JSON.stringify(work.answers || {}), did: JSON.stringify(did), file, sel: [0, 0], seq: ++seq }).catch(() => {}); }
-    flush(); readLesson($("#wkread")); const out = $("#wkout"); out.innerHTML = result(shown); out.scrollTop = 0; out.classList.toggle("bad", !good); jumps(out);
+    flush(); readLesson($("#wkread")); if (shutNow !== waiting()) show(); const out = $("#wkout"); out.innerHTML = result(shown); out.scrollTop = 0; out.classList.toggle("bad", !good); jumps(out);
   }
   const dataURL = (b) => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return "data:image/png;base64," + btoa(s); };
   const pyResult = (r) => `${r.say}<pre>${esc(r.text || "It printed nothing.").replace(/File &quot;\/python-for-ai\/(\w+\.py)&quot;, line (\d+)/g, (m, f, n) => (names().includes(f) ? `<button class="linkish" data-file="${f}" data-line="${n}">${m}</button>` : m))}</pre>
@@ -314,11 +334,13 @@ export async function renderWork(view, id, ctx) {
     const on = $("#wktabs .on"); if (on) $("#wktabs").scrollLeft = Math.max(0, on.offsetLeft - $("#wktabs").offsetLeft - 40);
     const add = $("#wknew"); if (add) add.onclick = () => { const n = prompt("Name your class, with a capital letter first:"); if (n === null) return; const c = n.trim().replace(/\.java$/, ""); if (!/^[A-Z][A-Za-z0-9]{0,30}$/.test(c)) return ctx.toast("Use letters and numbers, starting with a capital letter."); const f = `src/mine/${c}.java`; if (names().includes(f)) return ctx.toast("You already have that file."); change(f, `package mine;\n\npublic class ${c} {\n\n}\n`); file = f; tabs(); show(); };
   }
+  let shutNow = null;   // the drill this file waits for, when the editor is locked
   const guard = ctx.isTeacher() ? null : { clip: "", blocked: (kind, n) => blocked(kind, n) };   // a teacher can paste
   function show() {
-    const host = $("#wked"); host.innerHTML = ""; host.className = "";
-    ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, watch: watching, lang: langOf(file), onChange: (v) => change(file, v) });
-    if (role === "driver") for (const t of ["keyup", "click"]) ed.textarea.addEventListener(t, () => push());
+    const host = $("#wked"), pane = host.parentElement, y = pane.dataset.f === file ? pane.scrollTop : 0; pane.dataset.f = file; host.innerHTML = ""; host.className = ""; shutNow = waiting();
+    const note = $("#wklock"); note.hidden = !shutNow; if (shutNow) { note.innerHTML = `<b>🔒 The editor is locked.</b> ${watching ? `It opens when ${esc(other)} locks in a prediction for ${drillName(shutNow)}.` : `Write your prediction for ${drillName(shutNow)}, then press <b>Lock it in</b>. <button class="btn small">Go to it</button>`}`; const go = $("button", note); if (go) go.onclick = () => toPrediction(shutNow); }
+    ed = makeEditor(host, { code: text(file), label: base(file), minLines: 18, guard, watch: watching || !!shutNow, lang: langOf(file), onChange: (v) => change(file, v) });
+    pane.scrollTop = y; if (role === "driver") for (const t of ["keyup", "click"]) ed.textarea.addEventListener(t, () => push());
   }
   function change(f, v) {
     if (watching) return; const was = text(f); if (was === v) return; const now = Date.now();
@@ -447,7 +469,7 @@ export async function renderWork(view, id, ctx) {
   }
   let theirs = null;
   function take(d) {
-    if (les && d.answers) { const now = d.answers + d.did; if (take.was !== now) { take.was = now; work.answers = JSON.parse(d.answers); work.did = JSON.parse(d.did); readLesson($("#wkread")); } }
+    if (les && d.answers) { const now = d.answers + d.did; if (take.was !== now) { take.was = now; work.answers = JSON.parse(d.answers); work.did = JSON.parse(d.did); readLesson($("#wkread")); if (shutNow !== waiting()) show(); } }
     if (lab && d.answers) { const now = d.answers + d.did; if (take.lab !== now) { take.lab = now; work.answers = JSON.parse(d.answers); work.lab = JSON.parse(d.did); read(); } }
     theirs = d; const files = JSON.parse(d.files), before = names().join(); work.files = files; const moved = follow && d.file && d.file !== file && names().includes(d.file); if (moved) file = d.file;
     if (moved || names().join() !== before) { tabs(); if (moved) show(); }

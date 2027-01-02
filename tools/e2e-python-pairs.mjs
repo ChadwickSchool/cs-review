@@ -1,5 +1,5 @@
 // Pair programming in a Python for AI assignment. Serve the site as for e2e-python.mjs, then PLAYWRIGHT_FROM=... node tools/e2e-python-pairs.mjs [folder for pictures]
-import { createRequire } from "node:module"; 
+import { createRequire } from "node:module"; import { lessons } from "../course/python/lessons.js";
 const { chromium } = createRequire((process.env.PLAYWRIGHT_FROM || process.cwd() + "/node_modules") + "/")("playwright");
 const out = process.argv[2] || "/tmp/shots", B = "http://localhost:8765/index.html?demo&course=ml&pyodide=/pyodide/";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("  FAIL: " + m); } };
@@ -19,5 +19,9 @@ await Z.waitForFunction(() => /from the driver/.test(document.querySelector("#wk
 await Z.waitForFunction(() => document.querySelector("[data-ans='10-d1']").value === "a guess", null, { timeout: 8000 }).then(() => ok(true), () => ok(false, "and the prediction"));
 await Z.screenshot({ path: out + "/pp-navigator.png" }); await A.waitForTimeout(800);
 const w = (await T.evaluate(() => JSON.parse(localStorage.getItem("cs-review-demo-work")))).work, ks = Object.keys(w).filter((k) => /python/.test(k)); ok(ks.length === 2 && ks.every((k) => w[k].answers?.["10-d1"] === "a guess" && /from the driver/.test(w[k].files["ex10.py"])), "both accounts have the code and the answers");
+// the lock between drills, on both screens
+const ten = lessons.find((l) => l.n === 7).exercises[0].programs[0].code, note = (p, on) => p.waitForFunction((x) => document.querySelector("#wklock").hidden !== x, on, { timeout: 15000 }).then(() => true, () => false);
+await A.click(ta); await A.keyboard.press("ControlOrMeta+A"); await A.keyboard.press("Delete"); let auto = 0; for (const l of ten.trimEnd().split("\n")) { const w = /^ */.exec(l)[0].length; if (l.trim()) { for (let k = auto; k > w; k -= 4) await A.keyboard.press("Backspace"); if (w > auto) await A.keyboard.type(" ".repeat(w - auto)); await A.keyboard.type(l.slice(w)); auto = w + (/:\s*(#.*)?$/.test(l) ? 4 : 0); } await A.keyboard.press("Enter"); }
+await A.click(".wk-cmd button"); ok(await note(A, true) && await note(Z, true) && /opens when Demo Student/.test(await Z.textContent("#wklock")), "both see the lock: " + await A.textContent("#wkout")); await A.click("[data-lock='10-d1']"); ok(await note(A, false) && await note(Z, false), "and both see it open"); ok(await Z.$eval(ta, (e) => e.readOnly), "the navigator still cannot type");
 await go(T, "home", ".hero, .choices-home"); await go(T, "work-list", "[data-swap]"); await T.click("[data-swap]"); ok(await says(Z, /You are driving/), "swapped"); ok(!!(await Z.$(".wk-cmd")), "the new driver can run it");
 await b.close(); console.log(`${n - bad} of ${n} checks pass`); process.exit(bad ? 1 : 0);

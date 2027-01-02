@@ -36,6 +36,19 @@ export function isDone(w, s) {
   const words = (s.parts || []).every((k) => filled(w, k));
   return s.kind === "run" || s.kind === "drill" || s.kind === "break" ? !!w?.did?.[s.key] && words : words;
 }
+// Study Drills go one at a time. A student locks in a prediction (did["8-d1p"]), which opens the editor for that drill. The run
+// closes it again until the next prediction. A drill that was run can be opened once more to fix the change (did["8-d1"].open).
+const drillKeys = (x) => x.drills.map((_, i) => `${x.n}-d${i + 1}`);
+export const lockedIn = (w, k) => !!(w?.did?.[k + "p"] || w?.did?.[k]);
+/** The drill the editor is open for, or undefined. */
+export const activeDrill = (w, x) => drillKeys(x).find((k) => (w?.did?.[k] ? w.did[k].open : w?.did?.[k + "p"]));
+export const nextDrill = (w, x) => drillKeys(x).find((k) => !w?.did?.[k]);
+/** Is this file shut until the next prediction? Gives the drill that comes next. An exercise whose program does not work yet keeps its files open. */
+export function waitsFor(l, w, file) {
+  const mine = (l.exercises || []).filter((x) => x.programs.some((p) => p.file === file || (p.uses || []).includes(file)));
+  if (mine.some((x) => !x.runs.every((_, i) => w?.did?.[`${x.n}-r${i + 1}`]) || activeDrill(w, x))) return null;
+  return mine.map((x) => nextDrill(w, x)).find(Boolean) || null;
+}
 export const progress = (w, l) => { const s = stepsOf(l); return { got: s.filter((x) => isDone(w, x)).length, of: s.length }; };
 
 const clean = (s) => s.replace(/0x[0-9a-f]+/g, "0x").replace(/[ \t]+$/gm, "").trimEnd();
@@ -116,19 +129,19 @@ const tick = (on) => `<span class="tick ${on ? "on" : ""}" role="img" aria-label
 export function lessonHTML(l, w, { watching = false } = {}) {
   const all = stepsOf(l), done = (k) => isDone(w, all.find((s) => s.key === k)), did = (k) => w.did?.[k], p = progress(w, l);
   const variants = (x, list, c) => `<ol class="variants">${list.map((d, i) => { const k = `${x.n}-${c}${i + 1}`, r = did(k); return `<li>${tick(done(k))}<div>${item(d.text)}
-      ${c === "d" ? `<label class="small">Prediction</label>${box(w, k, `Prediction, drill ${i + 1}`, 1, !!r || watching)}` : ""}
-      ${watching ? "" : `<button class="btn small" data-rec="${k}">${r ? "Run it again" : c === "d" ? "Run this drill" : "Run it broken"}</button>`}
+      ${c === "d" ? `<label class="small">Prediction</label>${box(w, k, `Prediction, drill ${i + 1}`, 1, lockedIn(w, k) || watching)}` : ""}
+      ${watching ? "" : c === "b" ? `<button class="btn small" data-rec="${k}">${r ? "Run it again" : "Run it broken"}</button>` : !lockedIn(w, k) ? `<button class="btn small" data-lock="${k}">Lock it in</button>` : !r || r.open ? `<button class="btn small primary" data-rec="${k}">Run this drill</button>` : activeDrill(w, x) ? "" : `<button class="btn small ghost" data-again="${k}">Fix my change</button>`}
       ${r ? `<pre class="printed" aria-label="What printed">${esc(r.out)}</pre>` : ""}${d.say ? `<label class="small">${c === "d" ? "What you saw" : "In your words"}</label>${box(w, k + "s", "What you saw", 2, watching)}` : ""}</div></li>`; }).join("")}</ol>`;
   const back = (x) => (watching ? "" : `<p class="row"><button class="btn small ghost" data-back="${x.n}">Put my program back</button><span class="small muted">The way it was when the output matched.</span></p>`);
   const ex = (x) => `<section class="ex"><h2 class="exh">Ex ${x.n} · ${esc(x.title)}</h2>${x.pre ? md(x.pre) : ""}
     ${x.programs.map((q) => `<h3>${esc(q.head || "Type this")}</h3><p>${q.pre ? inline(q.pre) + " " : ""}Type it in <button class="linkish" data-open="${esc(q.file)}">${esc(q.file)}</button>.</p><pre class="code ap prog">${esc(q.code.trimEnd())}</pre>`).join("")}
-    ${x.predict ? `<h3>${tick(done(x.n + "-p"))} Predictions</h3><div class="preds">${Array.from({ length: x.predict }, (_, i) => `<label>${i + 1}${box(w, `${x.n}-p${i + 1}`, `Prediction for line ${i + 1}`, 1, !!did(x.n + "-r1") || watching)}</label>`).join("")}</div>` : ""}
+    ${x.predict ? `<h3>${tick(done(x.n + "-p"))} Predictions</h3><div class="preds">${Array.from({ length: x.predict }, (_, i) => `<label>${i + 1}${box(w, `${x.n}-p${i + 1}`, `Prediction for line ${i + 1}`, 1, !!did(x.n + "-p") || !!did(x.n + "-r1") || watching)}</label>`).join("")}</div><p class="small muted">Your predictions lock the first time you run it.</p>` : ""}
     ${x.runs.map((r, i) => `${r.before ? md(r.before) : i === 0 && x.runNote ? `<p>${inline(x.runNote)}</p>` : ""}<pre class="code ap">${esc(r.cmd)}</pre>${i === 0 && x.typeNote ? md(x.typeNote) : ""}
       <h3>${tick(done(`${x.n}-r${i + 1}`))} You should see</h3>${r.see ? md(r.see) : r.expect !== undefined ? `<pre class="code ap">${esc(r.expect)}</pre>${r.loose ? "<p>The times will differ on every run. The array should be several times faster.</p>" : ""}` : md(x.see)}${r.after ? md(r.after) : ""}
       ${r.table ? `<h3>${tick(done(x.n + "-t"))} The six errors</h3><div class="tablewrap"><table class="ctable tb"><thead><tr><th>Run</th>${r.table.cols.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${Array.from({ length: r.table.rows }, (_, a) => `<tr><td>${a + 1}</td>${r.table.cols.map((c, b) => `<td>${box(w, `${x.n}-t${a * r.table.cols.length + b + 1}`, `Run ${a + 1}, ${c}`, 1, watching)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}`).join("")}
     ${x.seeTail ? md(x.seeTail) : ""}${x.note ? md(x.note) : ""}${x.after ? md(x.after) : ""}
     ${x.write ? `<h3>${tick(done(x.n + "-w"))} ${esc(x.write.title)}</h3><p>${inline(x.write.intro)}</p><ol>${x.write.items.map((q, i) => `<li>${inline(q)}${box(w, `${x.n}-w${i + 1}`, q, 2, watching)}</li>`).join("")}</ol>` : ""}
-    ${x.drills.length ? `<h3>Study Drills</h3><p>${inline(x.drillIntro || "Write your prediction, make the change, and run it. The prediction locks when you run.")}</p>${variants(x, x.drills, "d")}${x.drillOutro ? md(x.drillOutro) : ""}${back(x)}` : ""}
+    ${x.drills.length ? `<h3>Study Drills</h3><p>${inline((x.drillIntro || "Write your prediction, make the change, and run it.").replace("Make one change, predict, and run.", "Predict, make one change, and run."))}</p><p>The editor is locked between drills. Press <b>Lock it in</b> under your prediction to open it. You cannot change the prediction after that.</p>${variants(x, x.drills, "d")}${x.drillOutro ? md(x.drillOutro) : ""}${back(x)}` : ""}
     ${x.breaks.length ? `<h3>Break It</h3><p>${inline(x.breakIntro || "Make one change, run it, read the last line of the error, and undo the change.")}</p>${variants(x, x.breaks, "b")}${x.breakOutro ? md(x.breakOutro) : ""}${back(x)}` : ""}
     ${x.csq?.length ? `<h3>Common Student Questions</h3>${x.csq.map(([q, a]) => `<details><summary>${inline(q)}</summary>${md(a)}</details>`).join("")}` : ""}</section>`;
   return `<p class="small"><a href="#lessons">All assignments</a> · <a href="#lesson-${l.n}">Assignment page</a></p><h1>${id2(l.n)}</h1><p class="small muted" id="stepcount">${p.got} of ${p.of} steps done</p>${l.lead ? md(l.lead) : ""}
@@ -141,7 +154,7 @@ export function lessonHTML(l, w, { watching = false } = {}) {
 export const listScore = (w) => [...lessons.filter((l) => l.exercises).map((l) => ({ l, p: progress(w, l) })).filter(({ p }) => p.got).slice(-3).map(({ l, p }) => `${id2(l.n)} ${p.got}/${p.of}`), ...(w.test ? [`Python Test ${w.test.got}/${w.test.of}`] : [])].join(", ");
 export function answersHTML(w, n) {
   const l = lessons.find((x) => x.n === n), a = (k) => esc(w.answers?.[k] || "") || '<span class="muted">blank</span>', p = progress(w, l), at = (r) => (r ? new Date(r.t).toLocaleString("en-US", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
-  const rows = (x, list, c) => list.map((d, i) => { const k = `${x.n}-${c}${i + 1}`, r = w.did?.[k]; return `<tr><td>${item(d.text)}</td><td>${c === "d" ? a(k) : ""}${d.say ? `${c === "d" ? "<br>" : ""}<span class="small muted">In their words:</span> ${a(k + "s")}` : ""}</td><td>${r ? `<pre class="printed">${esc(r.out)}</pre><span class="small muted">${at(r)}</span>` : '<span class="muted">not run</span>'}</td></tr>`; }).join("");
+  const rows = (x, list, c) => list.map((d, i) => { const k = `${x.n}-${c}${i + 1}`, r = w.did?.[k]; return `<tr><td>${item(d.text)}</td><td>${c === "d" ? a(k) : ""}${d.say ? `${c === "d" ? "<br>" : ""}<span class="small muted">In their words:</span> ${a(k + "s")}` : ""}</td><td>${r ? `<pre class="printed">${esc(r.out)}</pre><span class="small muted">${at(r)}${r.again ? `, run ${r.again + 1} times` : ""}</span>` : '<span class="muted">not run</span>'}</td></tr>`; }).join("");
   return `<p>${p.got} of ${p.of} steps done.</p>${l.exercises.map((x) => `<h3>Ex ${x.n} · ${esc(x.title)}</h3><p>${x.runs.map((r, i) => { const d = w.did?.[`${x.n}-r${i + 1}`]; return `<code>${esc(r.cmd)}</code> ${d ? `matched ${at(d)}` : "has not matched yet"}`; }).join("<br>")}</p>
     ${x.predict ? `<details><summary>${x.predict} predictions</summary><ol>${Array.from({ length: x.predict }, (_, i) => `<li>${a(`${x.n}-p${i + 1}`)}</li>`).join("")}</ol>${w.did?.[`${x.n}-r1`]?.full ? `<pre class="printed">${esc(w.did[`${x.n}-r1`].full)}</pre>` : ""}</details>` : ""}
     ${x.runs.filter((r) => r.table).map((r) => `<div class="tablewrap"><table class="ctable"><tbody>${Array.from({ length: r.table.rows }, (_, i) => `<tr><td>${i + 1}</td>${r.table.cols.map((_, b) => `<td>${a(`${x.n}-t${i * r.table.cols.length + b + 1}`)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
