@@ -54,12 +54,13 @@ You may use \`java.lang\`, \`StdIn\` and \`StdOut\` from \`algs4\`, and \`NoSuch
 
 Your tests run on a correct \`BinarySearchTree\`, where all of them must pass. Then they run on 14 broken ones. Catch at least 10, with at least 8 tests.
 
-\`BinarySearchTreeTest.java\` has one finished test for each kind: insert and size, isEmpty, search, getMin and getMax, and exceptions. It also draws the trees for the tests that are yours. Each one starts with \`YOUR TEST\`.
+\`BinarySearchTreeTest.java\` has one finished test for each kind: insert and size, isEmpty, search, getMin and getMax, and exceptions. It also draws the trees for the tests that start with \`YOUR TEST\`. Each kind ends with \`YOUR OWN TEST\`, which you make up.
 
 1. Read the finished test. \`of(6, 3, 8)\` inserts those values in that order. Which order gives the tree in the drawing? Each parent comes before its children.
 2. Pick a \`YOUR TEST\`. Work out the answer on the drawing **before** you write any code.
 3. Write a test with \`@Test\` under the drawing, and give it a name that says what it checks.
-4. Run your tests after every two or three. The list of broken versions shows which kinds are still missing.`,
+4. For \`YOUR OWN TEST\`, draw your tree in the comment first. The steps there show a way to start.
+5. Run your tests after every two or three. The list of broken versions shows which kinds are still missing.`,
     building: `**Your tests are accepted. Type in your BinarySearchTree.**
 
 1. Start with \`Node\`, the instance variables, \`isEmpty\`, and \`size\`.
@@ -171,12 +172,13 @@ You may use \`java.lang\`, \`StdIn\`, \`StdOut\`, \`Stack\`, and \`Queue\` from 
 
 Your tests run on a correct \`Trees\`, where all of them must pass. Then they run on 14 broken ones. Catch at least 10, with at least 8 tests.
 
-\`TreesTest.java\` has one finished test for each kind: depth, balance, search trees, the three orders, and exceptions. It also draws the trees for the tests that are yours. Each one starts with \`YOUR TEST\`.
+\`TreesTest.java\` has one finished test for each kind: depth, balance, search trees, the three orders, and exceptions. It also draws the trees for the tests that start with \`YOUR TEST\`. Each kind ends with \`YOUR OWN TEST\`, which you make up.
 
 1. Read the finished test and the method that builds its tree, \`three()\`. The code for a tree has the same shape as its drawing.
 2. Pick a \`YOUR TEST\`. Work out the answer on the drawing **before** you write any code.
 3. Write a test with \`node\` and \`@Test\` under the drawing, and give it a name that says what it checks.
-4. Run your tests after every two or three. The list of broken versions shows which kinds are still missing.`,
+4. For \`YOUR OWN TEST\`, draw your tree in the comment first. The steps there show a way to start.
+5. Run your tests after every two or three. The list of broken versions shows which kinds are still missing.`,
     building: `**Your Trees tests are accepted. Write Trees.**
 
 1. \`depth\` first. A private method that returns -1 for null saves you a lot of checks.
@@ -190,12 +192,13 @@ Your tests run on a correct \`Trees\`, where all of them must pass. Then they ru
 
 There are 10 broken versions. Catch at least 7, with at least 7 tests.
 
-\`RemoverTest.java\` works the same way: one finished test for each kind, and a drawing for each test that is yours.
+\`RemoverTest.java\` works the same way: one finished test for each kind, drawings for the tests that are yours, and a \`YOUR OWN TEST\` at the end of each kind.
 
 1. Draw the tree afterward. The finished tests show both drawings.
 2. Use \`assertHas\` with **all** of the values that should be left, from small to big.
 3. \`remove\` returns the root. Check what it returns, because the root can change.
-4. Run your tests after every two or three, and look at which kinds are still missing.`,
+4. For \`YOUR OWN TEST\`, draw your tree in the comment first. The steps there show a way to start.
+5. Run your tests after every two or three, and look at which kinds are still missing.`,
     building: `**Your Remover tests are accepted. Write Remover.**
 
 1. Go down to the node first. \`root.setLeft(remove(root.left(), x))\` takes x out of the left side and puts back what is left of it.
